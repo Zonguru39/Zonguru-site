@@ -589,7 +589,7 @@ input:focus{
 <script>
 
 const API_URL =
-  "https://zonguru-jack-api.onrender.com";
+  "https://zonguru-vip-staging-backend.onrender.com";
 
 
 /* =========================
@@ -1161,6 +1161,9 @@ document.getElementById(
       "Logging in...";
 
 
+    const loginController = new AbortController();
+    const loginTimeout = setTimeout(() => loginController.abort(), 20000);
+
     try{
 
       const response =
@@ -1169,7 +1172,7 @@ document.getElementById(
           "/api/auth/login",
           {
             method:"POST",
-
+            signal:loginController.signal,
             headers:{
               "Content-Type":
                 "application/json"
@@ -1182,6 +1185,8 @@ document.getElementById(
             })
           }
         );
+
+      clearTimeout(loginTimeout);
 
 
       const data =
@@ -1245,9 +1250,11 @@ document.getElementById(
 
     }catch(error){
 
+      clearTimeout(loginTimeout);
       message.textContent =
-        error.message ||
-        "Unable to login.";
+        error.name === "AbortError"
+          ? "Login request timed out. Please try again."
+          : (error.message || "Unable to login.");
 
       message.className =
         "message error";
