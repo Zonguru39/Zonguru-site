@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - "dashboard.html"
+      - "package.json"
       - ".github/workflows/vip-channel-validation.yml"
 jobs:
   syntax:
@@ -20,7 +21,7 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('dashboard.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
           if (!scripts.length) throw new Error('No inline scripts found');
           scripts.forEach((source, index) => {
             try { new Function(source); }
@@ -28,39 +29,16 @@ jobs:
           });
           console.log('Validated ' + scripts.length + ' inline script(s).');
           NODE
-      - name: Install dependencies without lifecycle scripts
-        run: npm install --ignore-scripts
-      - name: Apply non-breaking dependency security fixes
-        run: npm audit fix --ignore-scripts
-      - name: Report npm audit findings
-        run: |
-          node <<'NODE'
-          const { execFileSync } = require('node:child_process');
-          let output = '{}';
-          try {
-            output = execFileSync('npm', ['audit', '--json'], {
-              encoding: 'utf8',
-              stdio: ['ignore', 'pipe', 'pipe']
-            });
-          } catch (error) {
-            output = String(error.stdout || '{}');
-          }
-          const report = JSON.parse(output);
-          const vulnerabilities = report.vulnerabilities || {};
-          for (const [name, item] of Object.entries(vulnerabilities)) {
-            console.log(
-              `${String(item.severity || 'unknown').toUpperCase()} ${name} | direct=${item.isDirect} | range=${item.range} | fix=${JSON.stringify(item.fixAvailable)}`
-            );
-            for (const via of item.via || []) {
-              if (typeof via === 'string') console.log(`  via: ${via}`);
-              else console.log(`  via: ${via.name} — ${via.title} — ${via.range}`);
-            }
-          }
-          console.log('Audit summary:', JSON.stringify(report.metadata?.vulnerabilities || {}));
-          if (!Object.keys(vulnerabilities).length) console.log('No known vulnerabilities found.');
-          NODE
-      - name: Preview non-breaking audit fixes
-        run: npm audit fix --dry-run --ignore-scripts || true
+      - name: Install dependencies
+        run: npm install
+      - name: Audit dependencies
+        run: npm audit --audit-level=low
+      - name: Prepare Capacitor web assets
+        run: node scripts/prepare-capacitor.js
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Sync Capacitor
+        run: npx cap sync android
       - name: Upload audited dependency lockfile
         uses: actions/upload-artifact@v4
         with:
