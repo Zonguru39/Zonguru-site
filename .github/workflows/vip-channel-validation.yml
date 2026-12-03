@@ -1,5 +1,8 @@
 name: VIP Channel validation
 on:
+  push:
+    branches:
+      - release/vip-channel-production
   pull_request:
     paths:
       - "dashboard.html"
