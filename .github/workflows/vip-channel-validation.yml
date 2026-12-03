@@ -30,6 +30,8 @@ jobs:
           NODE
       - name: Install dependencies without lifecycle scripts
         run: npm install --ignore-scripts
+      - name: Apply non-breaking dependency security fixes
+        run: npm audit fix --ignore-scripts
       - name: Report npm audit findings
         run: |
           node <<'NODE'
@@ -59,3 +61,9 @@ jobs:
           NODE
       - name: Preview non-breaking audit fixes
         run: npm audit fix --dry-run --ignore-scripts || true
+      - name: Upload audited dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-package-lock
+          path: package-lock.json
+          if-no-files-found: error
