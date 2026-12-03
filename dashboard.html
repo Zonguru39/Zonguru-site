@@ -719,6 +719,7 @@ async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
 let vipChannelItems=[],vipChannelFilter='all';
+let vipChannelBalanceUSDT=0;
 function showVipChannelLockModal(mode){
  const modal=document.getElementById('vipChannelLockModal');if(!modal)return;
  const setup=mode==='setup';document.getElementById('vipChannelPinSetup').style.display=setup?'block':'none';document.getElementById('vipChannelPinVerify').style.display=setup?'none':'block';
@@ -830,7 +831,7 @@ function updateVipChannelDemoOrderSummary(){
  const v=Math.max(0,Number(document.getElementById('vcEventOrderPoints')?.value||0));
  const count=document.getElementById('vcEventOrderCount'),sum=document.getElementById('vcEventOrderSum'),bal=document.getElementById('vcEventOrderBalance');
  if(count)count.textContent='Total 1 item';if(sum)sum.textContent='Amount '+v.toFixed(2);
- if(bal)bal.textContent=vipChannelActiveActivation?'Activation in progress':'Balance checked by server';
+ if(bal)bal.textContent='Balance '+vipChannelBalanceUSDT.toFixed(2)+' USDT'+(vipChannelActiveActivation?' · Activation in progress':'');
 }
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
@@ -859,6 +860,7 @@ function updateVipChannelActivationCountdown(){
 }
 async function loadVipChannelActivations(){
  const d=await api('/api/me/vip-channel/activations');
+ vipChannelBalanceUSDT=Number(d.balanceUSDT||0);
  const previousActiveId=vipChannelActiveActivation?String(vipChannelActiveActivation._id):'';
  vipChannelActiveActivation=d.active||null;
  if(previousActiveId&&!vipChannelActiveActivation)showVipChannelActivationCompleted();
