@@ -521,8 +521,8 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
   <button type="button" data-vc-nav="favorites" onclick="setVipChannelFilter('favorites')"><span>♥</span><small data-i18n="Favorites">Favorites</small></button>
   <button type="button" data-vc-nav="hot" onclick="setVipChannelFilter('hot')"><span>♧</span><small data-i18n="Hot">Hot</small></button>
   <button type="button" class="active" data-vc-nav="home" onclick="setVipChannelFilter('all')"><span>⌂</span><small data-i18n="Home">Home</small></button>
-  <button type="button" data-vc-nav="messages" onclick="showPage('messagesPage')"><span>☷</span><small data-i18n="Messages">Messages</small></button>
-  <button type="button" data-vc-nav="my" onclick="showPage('accountPage')"><span>♙</span><small data-i18n="My Account">My Account</small></button>
+  <button type="button" data-vc-nav="messages" onclick="openVipChannelSubPage('messagesPage')"><span>☷</span><small data-i18n="Messages">Messages</small></button>
+  <button type="button" data-vc-nav="my" onclick="openVipChannelSubPage('accountPage')"><span>♙</span><small data-i18n="My Account">My Account</small></button>
  </nav>
 </section>
 
@@ -549,7 +549,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 </div>
 <section class="page" id="productsPage"><div class="card"><h2 class="section-title" data-i18n="Products">Products</h2><div class="vip-panel"><div class="vip-title">Nivel de miembro / Member Level</div><div class="vip-level" id="productVipLevel">VIP 0</div><div class="vip-stats"><div><b id="vipCompleted">0</b><span>Completado</span></div><div><b id="vipTotal">5</b><span>Pedidos</span></div><div><b id="vipIncomplete">5</b><span>Incompleto</span></div></div></div><div id="taskSummary" style="font-weight:700">Task 0/5</div><div class="task-progress" id="taskProgress"></div><div id="productList"><div class="empty">Loading...</div></div></div></section>
 <section class="page" id="transactionsPage"><div class="card"><h2 class="section-title" data-i18n="History">History</h2><div class="history-filters" style="display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding:2px 0 4px"><button class="history-filter selected" id="historyAll" onclick="setHistoryFilter('all')" data-i18n="All">All</button><button class="history-filter" id="historyDeposit" onclick="setHistoryFilter('deposit')" data-i18n="Deposit">Deposit</button><button class="history-filter" id="historyWithdrawal" onclick="setHistoryFilter('withdrawal')" data-i18n="Withdrawal">Withdrawal</button><button class="history-filter" id="historyOrder" onclick="setHistoryFilter('order')" data-i18n="Order History">Order History</button><button class="history-filter" id="historySpin" onclick="loadSpinHistory(true)" data-i18n="Spin History">Spin History</button></div><div id="transactionList"><div class="empty">Loading...</div></div><div id="orderHistoryList" style="display:none"><div class="empty">Loading orders...</div></div><div id="spinHistoryList" style="display:none;margin-top:12px"></div></div></section>
-<section class="page" id="messagesPage"><div class="card"><h2 class="section-title" data-i18n="Messages">Messages</h2><div id="messageList"><div class="empty">Loading...</div></div></div></section>
+<section class="page" id="messagesPage"><div class="card"><button type="button" class="secondary" onclick="returnToVipChannel()" style="margin-bottom:14px">‹ Back to VIP Channel</button><h2 class="section-title" data-i18n="Messages">Messages</h2><div id="messageList"><div class="empty">Loading...</div></div></div></section>
 <section class="page" id="aboutPage"><div class="card" style="padding:0;overflow:hidden">
 <div style="padding:28px 20px;background:linear-gradient(135deg,#39b7a6,#4fc3b2 55%,#ef5570);color:#fff">
 <div style="font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.9">ZONGURU</div>
@@ -580,6 +580,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 <section class="page" id="teamPage"><div class="card team-invite-card"><h2 class="section-title" data-i18n="Invite Friends">Invite Friends</h2><p style="margin:0;color:#667" data-i18n="inviteTitle">Invite friends to join Zonguru and earn bonus points.</p><div class="team-code-box" style="margin-top:12px"><div class="team-code" id="referralCode">Loading...</div></div><div class="team-share-grid"><button onclick="copyReferral()" data-i18n="Copy Invite Code">Copy Invite Code</button><button onclick="shareReferral()" data-i18n="Share Invite">Share Invite</button></div><div class="team-note"><b data-i18n="inviteBonusTitle">🎁 Referral Bonus</b><br><span data-i18n="inviteBonusText">When your friend registers with your invite code, you both receive 20 bonus points. The bonus is added automatically after successful registration.</span></div><div class="team-stats"><div class="team-stat"><b id="referralCount">0</b><span data-i18n="Successful Referrals">Successful Referrals</span></div><div class="team-stat"><b id="referralBonus">0</b><span data-i18n="Bonus Points Earned">Bonus Points Earned</span></div></div><div id="teamList" style="margin-top:12px"><div class="empty">Loading...</div></div></div></section>
 <section class="page" id="accountPage">
 <div class="card">
+  <button type="button" class="secondary" onclick="returnToVipChannel()" style="margin-bottom:14px">‹ Back to VIP Channel</button>
   <h2 class="section-title" data-i18n="Account">Account</h2>
   <div class="invite-profile-card"><div style="font-weight:900" data-i18n="Your Invite Code">Your Invite Code</div><div style="font-size:12px;color:#777;margin-top:3px" data-i18n="Share this code with friends">Share this code with friends to invite them to Zonguru.</div><div class="invite-code-box"><b id="profileInviteCode">Loading...</b><button class="invite-mini-btn" onclick="copyReferral()" data-i18n="Copy">Copy</button></div></div>
   <div class="account-actions">
@@ -752,6 +753,15 @@ async function verifyVipChannelLock(){
  if(!/^\d{6}$/.test(pin)){setVipChannelLockMessage(T('Enter your 6-digit PIN.'));return}
  try{const data=await api('/api/me/vip-channel/pin/verify',{method:'POST',body:JSON.stringify({pin})});enterVipChannel(data)}
  catch(e){setVipChannelLockMessage(T(e.message||'Incorrect PIN.'))}
+}
+function openVipChannelSubPage(id){
+ if(!['accountPage','messagesPage'].includes(id))return;
+ document.body.classList.remove('vip-channel-mode');
+ showPage(id);
+}
+function returnToVipChannel(){
+ if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');return;}
+ showPage('homePage');
 }
 function lockVipChannel(){sessionStorage.removeItem('zonguru_vip_channel_token');vipChannelItems=[];showPage('homePage')}
 async function vipChannelApi(path){
