@@ -890,7 +890,22 @@ async function activateVipChannelDemoOrder(){
   showVipChannelActivationSuccess();if(result)result.textContent='';
   const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+d.activation.orderNumber;
   await loadVipChannelActivations();
- }catch(e){if(result)result.textContent=e.message||'Activation failed.';}
+ }catch(e){
+  const message=e.message||'Activation failed.';
+  if(/activation is already in progress/i.test(message)){
+   try{
+    await loadVipChannelActivations();
+    if(result)result.textContent='An activation is already in progress. Your existing order is shown in Activation Records.';
+    if(typeof showToast==='function')showToast('An activation is already in progress. Check Activation Records.');
+   }catch(refreshError){
+    if(result)result.textContent='An activation is already in progress, but records could not refresh. Please reopen Activation Records.';
+    console.warn('Refresh existing VIP Channel activation failed',refreshError);
+   }
+  }else{
+   if(result)result.textContent=message;
+   if(typeof showToast==='function')showToast(message);
+  }
+ }
  finally{if(button)button.disabled=false;}
 }
 
