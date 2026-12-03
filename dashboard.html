@@ -314,7 +314,7 @@ body.dark-mode .notification-security-warning{background:#3b2c1d;color:#fed7aa;b
 @media(max-width:520px){.notification-panel{top:62px;right:8px;width:calc(100vw - 16px)}}
 
 
-.vc-activation-success-toast{position:fixed;z-index:100005;top:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:13px 20px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;font-size:14px;box-shadow:0 12px 34px #0004;opacity:0;pointer-events:none;transition:opacity .2s ease,top .2s ease}.vc-activation-success-toast.show{top:34px;opacity:1}.vc-activation-success-toast .check{width:23px;height:23px;border-radius:50%;background:#fff;color:#16a34a;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.vc-activation-success-toast{position:fixed;z-index:2147483000;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:calc(100vw - 36px);min-height:66px;padding:18px 26px;border:1px solid #86efac;border-radius:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:900;font-size:17px;text-align:center;box-shadow:0 18px 60px #0008;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility .2s}.vc-activation-success-toast.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}.vc-activation-success-toast .check{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#fff;color:#16a34a;display:inline-flex;align-items:center;justify-content:center;font-size:19px}
 /* VIP Channel Girl — isolated black and gold theme */
 body.vip-channel-mode{background:#0b0b0b!important;color:#f1dfb9!important;padding-bottom:0!important}
 body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}
@@ -839,11 +839,18 @@ function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRec
 function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
- const completed=items.filter(r=>r.status==='completed');
- host.innerHTML=completed.length?completed.map(r=>'<article class="vc-event-record-card"><span class="vc-event-record-status">Completed</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(Number(r.displayAmount||0).toFixed(2))+' '+esc(r.currency||'USDT')+'</span></div><div class="vc-event-record-line"><b>Profit Rate</b> '+esc(Number(r.profitRate||0))+'%</div><div class="vc-event-record-line"><b>Profit</b> '+esc(Number(r.profitUSDT||0).toFixed(2))+' USDT</div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div><div class="vc-event-record-value">Completed</div></article>').join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No completed activation records yet.</div>';
+ host.innerHTML=items.length?items.map(r=>{
+  const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
+  const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
+  return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(amount.toFixed(2))+' '+esc(r.currency||'USDT')+'</span></div><div class="vc-event-record-line"><b>Profit Rate</b> '+esc(Number(r.profitRate||0))+'%</div><div class="vc-event-record-line"><b>Profit</b> '+(active?'—':esc(profit.toFixed(2)+' USDT'))+'</div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
+ }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
 }
 function showVipChannelActivationCompleted(){
  const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='Activation completed. Record saved.';
+ const toast=document.getElementById('vcActivationSuccessToast');
+ if(toast){toast.querySelector('span:last-child').textContent='Activation Successful';toast.classList.add('show');clearTimeout(window._vcActivationToastTimer);window._vcActivationToastTimer=setTimeout(()=>toast.classList.remove('show'),3200);}
 }
 function showVipChannelActivationSuccess(){
  let toast=document.getElementById('vcActivationSuccessToast');
@@ -856,6 +863,7 @@ function updateVipChannelActivationCountdown(){
  const left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());
  const mins=String(Math.floor(left/60000)).padStart(2,'0'),secs=String(Math.floor((left%60000)/1000)).padStart(2,'0');
  el.textContent=left>0?'Time remaining '+mins+':'+secs:'Completing…';
+ document.querySelectorAll('[data-activation-countdown]').forEach(node=>{if(String(node.getAttribute('data-activation-countdown'))===String(vipChannelActiveActivation._id))node.textContent=left>0?mins+':'+secs:'Completing…';});
  if(left<=0&&!window._vcActivationSettlementRequested){window._vcActivationSettlementRequested=true;loadVipChannelActivations().finally(()=>{window._vcActivationSettlementRequested=false;});}
 }
 async function loadVipChannelActivations(){
