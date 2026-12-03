@@ -314,6 +314,7 @@ body.dark-mode .notification-security-warning{background:#3b2c1d;color:#fed7aa;b
 @media(max-width:520px){.notification-panel{top:62px;right:8px;width:calc(100vw - 16px)}}
 
 
+.vc-activation-success-toast{position:fixed;z-index:100005;top:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:13px 20px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;font-size:14px;box-shadow:0 12px 34px #0004;opacity:0;pointer-events:none;transition:opacity .2s ease,top .2s ease}.vc-activation-success-toast.show{top:34px;opacity:1}.vc-activation-success-toast .check{width:23px;height:23px;border-radius:50%;background:#fff;color:#16a34a;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
 /* VIP Channel Girl — isolated black and gold theme */
 body.vip-channel-mode{background:#0b0b0b!important;color:#f1dfb9!important;padding-bottom:0!important}
 body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}
@@ -827,7 +828,16 @@ function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRec
 function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
- host.innerHTML=items.length?items.map(r=>'<article class="vc-event-record-card"><span class="vc-event-record-status">'+(r.status==='completed'?'Completed':'In Progress')+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(Number(r.displayAmount||0).toFixed(2))+' '+esc(r.currency||'USDT')+'</span></div><div class="vc-event-record-line"><b>Profit Rate</b> '+esc(Number(r.profitRate||0))+'%</div><div class="vc-event-record-line"><b>Profit</b> '+esc(Number(r.profitUSDT||0).toFixed(2))+' USDT</div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div><div class="vc-event-record-value">'+(r.status==='completed'?'Completed':'Pending')+'</div></article>').join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
+ const completed=items.filter(r=>r.status==='completed');
+ host.innerHTML=completed.length?completed.map(r=>'<article class="vc-event-record-card"><span class="vc-event-record-status">Completed</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(Number(r.displayAmount||0).toFixed(2))+' '+esc(r.currency||'USDT')+'</span></div><div class="vc-event-record-line"><b>Profit Rate</b> '+esc(Number(r.profitRate||0))+'%</div><div class="vc-event-record-line"><b>Profit</b> '+esc(Number(r.profitUSDT||0).toFixed(2))+' USDT</div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div><div class="vc-event-record-value">Completed</div></article>').join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No completed activation records yet.</div>';
+}
+function showVipChannelActivationCompleted(){
+ const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='Activation completed. Record saved.';
+}
+function showVipChannelActivationSuccess(){
+ let toast=document.getElementById('vcActivationSuccessToast');
+ if(!toast){toast=document.createElement('div');toast.id='vcActivationSuccessToast';toast.className='vc-activation-success-toast';toast.innerHTML='<span class="check">✓</span><span>Activation Successful</span>';document.body.appendChild(toast);}
+ toast.classList.add('show');clearTimeout(window._vcActivationToastTimer);window._vcActivationToastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
 }
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
@@ -835,11 +845,13 @@ function updateVipChannelActivationCountdown(){
  const left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());
  const mins=String(Math.floor(left/60000)).padStart(2,'0'),secs=String(Math.floor((left%60000)/1000)).padStart(2,'0');
  el.textContent=left>0?'Time remaining '+mins+':'+secs:'Completing…';
- if(left<=0)loadVipChannelActivations();
+ if(left<=0&&!window._vcActivationSettlementRequested){window._vcActivationSettlementRequested=true;loadVipChannelActivations().finally(()=>{window._vcActivationSettlementRequested=false;});}
 }
 async function loadVipChannelActivations(){
  const d=await api('/api/me/vip-channel/activations');
+ const previousActiveId=vipChannelActiveActivation?String(vipChannelActiveActivation._id):'';
  vipChannelActiveActivation=d.active||null;
+ if(previousActiveId&&!vipChannelActiveActivation)showVipChannelActivationCompleted();
  renderVipChannelDemoRecords(d.items||[]);
  const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent=vipChannelActiveActivation?'Order ID '+vipChannelActiveActivation.orderNumber:'Order ID —';
  updateVipChannelActivationCountdown();
@@ -855,7 +867,7 @@ async function activateVipChannelDemoOrder(){
  if(button)button.disabled=true;
  try{
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USDT',title:vipChannelDemoItemTitle,choice:vipChannelDemoChoice})});
-  if(result)result.textContent='✓ Activation Successful';
+  showVipChannelActivationSuccess();if(result)result.textContent='';
   const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+d.activation.orderNumber;
   await loadVipChannelActivations();
  }catch(e){if(result)result.textContent=e.message||'Activation failed.';}
