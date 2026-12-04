@@ -406,7 +406,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 body.vip-channel-mode{background:#100410!important;color:#fff!important;padding-bottom:92px!important}
 body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}
 body.vip-channel-mode .container{max-width:none!important;padding:0 14px 100px!important}
-body.vip-channel-mode .page:not(#homePage):not(#vipChannelPage){display:none!important}
+body.vip-channel-mode .page:not(#homePage):not(#vipChannelPage){display:none!important}body.vip-channel-mode.subpage-view .page.active{display:block!important}body.vip-channel-mode.subpage-view #homePage,body.vip-channel-mode.subpage-view #vipChannelPage{display:none!important}
 body.vip-channel-mode #homePage,body.vip-channel-mode #vipChannelPage{display:none!important}
 body.vip-channel-mode.profile-view #homePage{display:block!important}
 body.vip-channel-mode.video-view #vipChannelPage{display:block!important}
@@ -828,7 +828,7 @@ async function vipChannelApi(path){
  return data;
 }
 async function loadVipChannelContent(){
- try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl}
+ try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();if(typeof renderVipVideoFeed==='function')renderVipVideoFeed();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl}
  catch(e){
   if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return}
   const gallery=document.getElementById('vipChannelGallery');if(gallery)gallery.innerHTML='<div class="vc-empty">'+esc(T(e.message||'Unable to load VIP Channel content.'))+'</div>';
@@ -1125,7 +1125,7 @@ async function selectCurrency(code){
   }
 }
 let _syncBusy=false,_lastServerState='';
-async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
+async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileName=document.getElementById('vcProfileName');if(profileName)profileName.textContent=name;const profileLevel=document.getElementById('vcProfileVipLevel');if(profileLevel)profileLevel.textContent=String(u.vipLevel||u.vip_level||'VIP 1').toUpperCase();const profileAvatar=document.getElementById('vcProfileAvatar');const profilePhoto=u.avatar||u.avatarUrl||u.photo||u.profileImage;if(profileAvatar&&profilePhoto)profileAvatar.innerHTML='<img src=\"'+String(profilePhoto).replace(/\"/g,'&quot;')+'\" alt=\"Profile\">';const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
 let depositMethod='',depositCoin='',depositNetwork='';
 let depositAddresses={};
 async function loadDepositAddresses(){
@@ -1976,8 +1976,19 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   if(typeof originalShowPage!=='function'){console.error('VIP Channel page router is unavailable');return;}
   window.showPage=function(id){
     document.body.classList.add('vip-channel-mode');
-    if(id!=='vipChannelPage')return;
-    return originalShowPage.call(window,'vipChannelPage');
+    if(id==='vipChannelPage'){
+      document.body.classList.remove('profile-view','subpage-view');
+      document.body.classList.add('video-view');
+      return originalShowPage.call(window,'vipChannelPage');
+    }
+    if(id==='homePage'){
+      document.body.classList.remove('video-view','subpage-view');
+      document.body.classList.add('profile-view');
+      return originalShowPage.call(window,'homePage');
+    }
+    document.body.classList.remove('profile-view','video-view');
+    document.body.classList.add('subpage-view');
+    return originalShowPage.call(window,id);
   };
   window.openVipChannelSubPage=function(){
     document.body.classList.add('vip-channel-mode');
@@ -1998,22 +2009,7 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   const profilePage=document.getElementById('homePage');
   if(profilePage)profilePage.classList.add('active');
   if(typeof syncStandaloneProfile==='function')syncStandaloneProfile();
-  if(typeof openVipChannel==='function'){
-    fetch(API+'/api/me/vip-channel/status',{headers:{Authorization:'Bearer '+localStorage.getItem('zonguru_token')}})
-      .then(function(response){
-        if(response.status===401){
-          localStorage.removeItem('zonguru_token');
-          localStorage.removeItem('zonguru_user');
-          sessionStorage.removeItem('zonguru_vip_channel_token');
-          location.replace('vip-channel-login.html');
-          return null;
-        }
-        if(!response.ok)throw new Error('VIP Channel login check failed');
-        return response.json();
-      })
-      .then(function(data){if(data&&data.success&&typeof openVipChannel==='function')openVipChannel();})
-      .catch(function(){if(typeof openVipChannel==='function')openVipChannel();});
-  }
+  if(typeof loadUser==='function')loadUser();
 })();
 </script>
 
@@ -2027,8 +2023,8 @@ function switchStandaloneTab(tab){
  document.body.classList.toggle('profile-view',tab==='profile');
  document.getElementById('vcNavVideo')?.classList.toggle('active',tab==='video');
  document.getElementById('vcNavProfile')?.classList.toggle('active',tab==='profile');
- if(tab==='video'){loadVipChannelContent();renderVipVideoFeed();}
- if(tab==='profile'){syncStandaloneProfile();refreshUser();}
+ if(tab==='video'){window.showPage('vipChannelPage');loadVipChannelContent();renderVipVideoFeed();}
+ if(tab==='profile'){window.showPage('homePage');syncStandaloneProfile();loadUser();}
  window.scrollTo(0,0);
 }
 function syncStandaloneProfile(){
