@@ -401,7 +401,47 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 </style><script src="./branding.js?v=1" defer></script>
 
 <style id="vipStandaloneIsolation">body.vip-channel-mode .page:not(#vipChannelPage){display:none!important}body.vip-channel-mode #vipChannelPage{display:block!important}body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}body.vip-channel-mode .container{max-width:none!important}</style>
-</head>
+
+<style id="vipProfileVideoNavStyles">
+body.vip-channel-mode{background:#100410!important;color:#fff!important;padding-bottom:92px!important}
+body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}
+body.vip-channel-mode .container{max-width:none!important;padding:0 14px 100px!important}
+body.vip-channel-mode .page:not(#homePage):not(#vipChannelPage){display:none!important}
+body.vip-channel-mode #homePage,body.vip-channel-mode #vipChannelPage{display:none!important}
+body.vip-channel-mode.profile-view #homePage{display:block!important}
+body.vip-channel-mode.video-view #vipChannelPage{display:block!important}
+body.vip-channel-mode #homePage .card{background:linear-gradient(145deg,#261327,#35172f)!important;border:1px solid #56334f!important;color:#fff!important;box-shadow:0 8px 24px #0005!important}
+body.vip-channel-mode #homePage .balance-label,body.vip-channel-mode #homePage .quick span{color:#e9d8e5!important}
+body.vip-channel-mode #homePage .balance{color:#fff!important}
+body.vip-channel-mode #homePage .balance-line{background:linear-gradient(90deg,#ed5a9b,#ffb25e)!important}
+body.vip-channel-mode #homePage .start-btn,body.vip-channel-mode #homePage .vip-home-link,body.vip-channel-mode #homePage .vip-channel-entry-card,body.vip-channel-mode #homePage .card:has(.realtime-grid){display:none!important}
+body.vip-channel-mode .vc-bottom-nav{display:none!important}
+.vc-profile-hero{margin:0 -14px 14px;padding:26px 18px 20px;background:radial-gradient(ellipse at 85% 20%,#54204a 0,transparent 45%),linear-gradient(135deg,#160817,#2a0b27 65%,#120611);border-bottom:1px solid #4c2846}
+.vc-profile-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.vc-profile-avatar{width:76px;height:76px;border-radius:50%;border:4px solid #ef8b9f;background:linear-gradient(135deg,#ed5b9b,#ffb05f);display:grid;place-items:center;font-size:30px;overflow:hidden;flex:none}
+.vc-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.vc-profile-user{font-size:24px;font-weight:900}
+.vc-profile-vip{display:inline-block;margin-top:8px;padding:5px 13px;border-radius:20px;background:#ffffff2b;font-weight:800}
+.vc-profile-wallet{display:grid;grid-template-columns:1fr 1fr;background:#ffffff18;border:1px solid #ffffff38;border-radius:12px;overflow:hidden}
+.vc-profile-wallet button{border:0;background:transparent;color:#fff;padding:16px 8px;font-size:18px;font-weight:800}
+.vc-profile-wallet button+button{border-left:1px solid #ffffff55}
+.vc-profile-links{padding:8px 18px!important}
+.vc-profile-links button{display:flex;width:100%;align-items:center;gap:14px;padding:17px 4px;background:none;border:0;color:#fff;text-align:left;font-size:18px}
+.vc-profile-links button+button{border-top:1px solid #ffffff10}
+.vc-profile-links .link-icon{width:30px;color:#f18aab;font-size:23px;text-align:center}
+.vc-profile-links .link-arrow{margin-left:auto;color:#bfa9bb;font-size:26px}
+.vc-main-nav{position:fixed;left:0;right:0;bottom:0;z-index:11000;display:grid;grid-template-columns:1fr 1fr;height:78px;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(180deg,#1b0718,#310d29);border-top:1px solid #633553;box-shadow:0 -8px 25px #0008}
+.vc-main-nav button{border:0;background:transparent;color:#bdaaba;font-size:15px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.vc-main-nav button.active{color:#f07aa7}
+.vc-main-nav .nav-icon{font-size:25px;line-height:1}
+body.vip-channel-mode.video-view #vipChannelPage .vc-gallery-heading,body.vip-channel-mode.video-view #vipChannelPage #vipChannelGallery{display:none!important}
+.vc-video-feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 0 100px}
+.vc-video-card{min-width:0;color:#fff}
+.vc-video-card video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#261327}
+.vc-video-card strong{display:block;padding:8px 4px 0;font-size:15px;line-height:1.35}
+.vc-video-empty{grid-column:1/-1;text-align:center;color:#c5afc1;padding:35px 12px;background:#261327;border:1px solid #51314b;border-radius:15px}
+@media(max-width:420px){.vc-profile-user{font-size:22px}.vc-video-feed{gap:12px}.vc-video-card strong{font-size:14px}}
+</style></head>
 <body>
 <div class="tools"><button class="tool icon-tool" onclick="openChat()" aria-label="Customer Service" title="Customer Service">💬<span class="chat-badge" id="chatBadge">0</span></button><div class="lang-wrap"><button class="tool icon-tool" onclick="toggleLang()" aria-label="Language" title="Language">🌐</button><div class="lang-menu" id="langMenu"><button class="lang-item" onclick="setLang('en')">🇬🇧 English</button><button class="lang-item" onclick="setLang('es')">🇪🇸 Español</button><button class="lang-item" onclick="setLang('pt')">🇵🇹 Português</button><button class="lang-item" onclick="setLang('ar')">🇸🇦 العربية</button><button class="lang-item" onclick="setLang('my')">🇲🇲 မြန်မာ</button><button class="lang-item" onclick="setLang('ur')">🇵🇰 اردو (Pakistan)</button></div></div><button class="tool icon-tool notification-bell" id="notificationBell" type="button" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span></button></div>
 <div class="notification-panel" id="notificationPanel" aria-hidden="true"><div class="notification-head"><b data-i18n="Notifications">Notifications</b><button type="button" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button></div><div id="notificationItems" class="notification-items"><div class="empty" data-i18n="Loading notifications">Loading notifications...</div></div></div>
@@ -417,11 +457,23 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 <main class="container">
 <section class="page active" id="homePage">
 
+<div class="vc-profile-hero">
+ <div class="vc-profile-head"><div class="vc-profile-avatar" id="vcProfileAvatar">👤</div><div><div class="vc-profile-user" id="vcProfileName">VIP Member</div><div class="vc-profile-vip">💎 <span id="vcProfileVipLevel">VIP 1</span></div></div></div>
+ <div class="vc-profile-wallet"><button type="button" onclick="showPage('depositPage')">👛　Wallet</button><button type="button" onclick="showPage('withdrawPage')">📩　Withdraw</button></div>
+</div>
+
 <div class="card balance-card">
 <div class="balance-label" data-i18n="Available Balance">Available Balance</div>
 <button class="balance balance-click" type="button" onclick="openCurrencyPicker()" aria-label="Change currency"><span id="balance">0.00</span> <span class="usdt" id="balanceCurrency">USDT</span><span class="currency-chevron">⌄</span></button>
 <div class="balance-line"></div>
 <button class="start-btn" onclick="showPage('productsPage')"><span data-i18n="Start Earning">Start Earning</span></button>
+</div>
+<div class="card vc-profile-links">
+ <button type="button" onclick="showPage('transactionsPage')"><span class="link-icon">▤</span>Fund Overview<span class="link-arrow">›</span></button>
+ <button type="button" onclick="showPage('transactionsPage')"><span class="link-icon">▣</span>Activation records<span class="link-arrow">›</span></button>
+ <button type="button" onclick="openAccountDetail('edit')"><span class="link-icon">♟</span>Personal Info<span class="link-arrow">›</span></button>
+ <button type="button" onclick="showPage('messagesPage')"><span class="link-icon">▤</span>Message Center<span class="link-arrow">›</span></button>
+ <button type="button" onclick="openChat()"><span class="link-icon">☏</span>Customer Service<span class="link-arrow">›</span></button>
 </div>
 <div class="card"><div class="quick-grid quick-grid-five">
 <button class="quick" onclick="showPage('depositPage')"><div class="quick-icon q1">▣</div><span data-i18n="Deposit">Deposit</span></button>
@@ -509,6 +561,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
    <button type="button" onclick="lockVipChannel()" aria-label="Lock VIP Channel">🔒</button>
   </header>
   <div class="vc-search-row"><input id="vipChannelSearch" type="search" placeholder="Search" data-i18n-placeholder="Search VIP Channel" oninput="renderVipChannelContent()"><button type="button" onclick="loadVipChannelContent()" aria-label="Refresh VIP Channel">↻</button></div>
+  <div class="vc-video-feed" id="vcVideoFeed"><div class="vc-video-empty">Loading videos…</div></div>
   <div class="vc-tabs">
    <button type="button" class="active" data-vc-filter="all" onclick="setVipChannelFilter('all')" data-i18n="Recommended">Recommended</button>
    <button type="button" data-vc-filter="hot" onclick="setVipChannelFilter('hot')" data-i18n="Hot">Hot</button>
@@ -1940,10 +1993,11 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     localStorage.removeItem('zonguru_user');
     location.href='vip-channel-login.html';
   };
-  document.body.classList.add('vip-channel-mode');
+  document.body.classList.add('vip-channel-mode','profile-view');
   document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
-  const vipPage=document.getElementById('vipChannelPage');
-  if(vipPage)vipPage.classList.add('active');
+  const profilePage=document.getElementById('homePage');
+  if(profilePage)profilePage.classList.add('active');
+  if(typeof syncStandaloneProfile==='function')syncStandaloneProfile();
   if(typeof openVipChannel==='function'){
     fetch(API+'/api/me/vip-channel/status',{headers:{Authorization:'Bearer '+localStorage.getItem('zonguru_token')}})
       .then(function(response){
@@ -1961,6 +2015,43 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
       .catch(function(){if(typeof openVipChannel==='function')openVipChannel();});
   }
 })();
+</script>
+
+<nav class="vc-main-nav" id="vcMainNav" aria-label="Main navigation">
+ <button type="button" id="vcNavVideo" onclick="switchStandaloneTab('video')"><span class="nav-icon">▶</span><span>Video</span></button>
+ <button type="button" id="vcNavProfile" class="active" onclick="switchStandaloneTab('profile')"><span class="nav-icon">♟</span><span>Profile</span></button>
+</nav>
+<script id="vipProfileVideoBoot">
+function switchStandaloneTab(tab){
+ document.body.classList.toggle('video-view',tab==='video');
+ document.body.classList.toggle('profile-view',tab==='profile');
+ document.getElementById('vcNavVideo')?.classList.toggle('active',tab==='video');
+ document.getElementById('vcNavProfile')?.classList.toggle('active',tab==='profile');
+ if(tab==='video'){loadVipChannelContent();renderVipVideoFeed();}
+ if(tab==='profile'){syncStandaloneProfile();refreshUser();}
+ window.scrollTo(0,0);
+}
+function syncStandaloneProfile(){
+ let user={};try{user=JSON.parse(localStorage.getItem('zonguru_user')||'{}')}catch(e){}
+ const name=document.getElementById('vcProfileName');
+ if(name)name.textContent=String(user.username||user.name||user.email||'VIP Member');
+ const level=document.getElementById('vcProfileVipLevel');
+ if(level)level.textContent=String(user.vipLevel||user.vip_level||'VIP 1').toUpperCase();
+ const avatar=document.getElementById('vcProfileAvatar');
+ const photo=user.avatar||user.avatarUrl||user.photo||user.profileImage;
+ if(avatar&&photo)avatar.innerHTML='<img src="'+String(photo).replace(/"/g,'&quot;')+'" alt="Profile">';
+}
+function renderVipVideoFeed(){
+ const host=document.getElementById('vcVideoFeed');if(!host)return;
+ const items=Array.isArray(vipChannelItems)?vipChannelItems:[];
+ const videos=items.filter(item=>item.type==='video'||item.videoUrl||item.video||item.mediaUrl);
+ host.innerHTML=videos.length?videos.map(item=>{
+  const src=String(item.videoUrl||item.video||item.mediaUrl||'');
+  const title=String(item.title||'Video');
+  const poster=String(item.thumbnail||item.image||'');
+  return '<article class="vc-video-card"><video controls playsinline preload="metadata"'+(poster?' poster="'+esc(poster)+'"':'')+'><source src="'+esc(src)+'"></video><strong>'+esc(title)+'</strong></article>';
+ }).join(''):'<div class="vc-video-empty">No videos have been published yet. Admin-published videos will appear here.</div>';
+}
 </script>
 </body></html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
