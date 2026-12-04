@@ -514,7 +514,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
    <button type="button" data-vc-filter="gallery" onclick="setVipChannelFilter('gallery')" data-i18n="Gallery">Gallery</button>
   </div>
   <div id="vipChannelBanners"><div class="vc-empty-banner"><strong>ZONGURU VIP</strong><span>VIP Channel banner images will appear here</span></div></div>
-  <div class="vc-user-row"><strong id="vipChannelUsername">VIP Member</strong><select id="vipChannelLanguage" aria-label="VIP Channel language" onchange="setVipChannelLanguage(this.value)"><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="pt">🇵🇹 Português</option><option value="ar">🇸🇦 العربية</option><option value="my">🇲🇲 မြန်မာ</option><option value="ur">🇵🇰 اردو</option></select></div>
+  <div class="vc-user-row"><strong id="vipChannelUsername">VIP Member</strong><a id="vipChannelSupportButton" href="https://t.me/Zonguru_support" target="_blank" rel="noopener noreferrer" data-i18n="Customer Service" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border-radius:10px;background:linear-gradient(135deg,#0d806f,#16a085);color:#fff;text-decoration:none;font-weight:800;font-size:13px;white-space:nowrap">☎ Customer Service</a><select id="vipChannelLanguage" aria-label="VIP Channel language" onchange="setVipChannelLanguage(this.value)"><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="pt">🇵🇹 Português</option><option value="ar">🇸🇦 العربية</option><option value="my">🇲🇲 မြန်မာ</option><option value="ur">🇵🇰 اردو</option></select></div>
   <div id="vipChannelEntries" class="vc-entries"></div>
   <div class="vc-gallery-heading"><strong data-i18n="Popular Picks">Popular Picks</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
   <div id="vipChannelGallery" class="vc-gallery"><div class="vc-empty" data-i18n="No pictures have been added yet.">No pictures have been added yet.</div></div>
@@ -774,7 +774,7 @@ async function vipChannelApi(path){
  return data;
 }
 async function loadVipChannelContent(){
- try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}}
+ try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl}
  catch(e){
   if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return}
   const gallery=document.getElementById('vipChannelGallery');if(gallery)gallery.innerHTML='<div class="vc-empty">'+esc(T(e.message||'Unable to load VIP Channel content.'))+'</div>';
