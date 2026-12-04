@@ -33,5 +33,5 @@ jobs:
           const report = require('./audit.json');
           const entries = Object.entries(report.vulnerabilities || {});
           if (!entries.length) console.log('No dependency advisories found.');
-          for (const [name, v] of entries) console.log(name + ': ' + v.severity + ', direct=' + v.isDirect + ', fix=' + JSON.stringify(v.fixAvailable));
+          for (const [name, v] of entries) console.log(JSON.stringify({name, severity:v.severity, direct:v.isDirect, range:v.range, via:(v.via||[]).map(x=>typeof x==='string'?x:{name:x.name,title:x.title,url:x.url,range:x.range}), nodes:v.nodes, fix:v.fixAvailable}));
           NODE
