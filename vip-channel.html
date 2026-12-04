@@ -2000,20 +2000,25 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 (function(){
   document.title='VIP Channel';
   if(!localStorage.getItem('zonguru_token')){location.replace('vip-channel-login.html');return;}
-  const originalShowPage=window.showPage;
-  if(typeof originalShowPage!=='function'){console.error('VIP Channel page router is unavailable');return;}
+
+  // Make the VIP page visible before depending on the main dashboard router.
+  document.body.classList.add('vip-channel-mode');
+  document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
+  var vipPage=document.getElementById('vipChannelPage');
+  if(vipPage){vipPage.classList.add('active');vipPage.style.display='block';vipPage.style.visibility='visible';}
+
+  var originalShowPage=window.showPage;
   window.showPage=function(id){
     document.body.classList.add('vip-channel-mode');
     if(id!=='vipChannelPage')return;
-    return originalShowPage.call(window,'vipChannelPage');
+    if(typeof originalShowPage==='function')return originalShowPage.call(window,'vipChannelPage');
+    if(vipPage){document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});vipPage.classList.add('active');}
+    if(sessionStorage.getItem('zonguru_vip_channel_token')&&typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
   };
-  window.openVipChannelSubPage=function(){
-    document.body.classList.add('vip-channel-mode');
-    return window.showPage('vipChannelPage');
-  };
+  window.openVipChannelSubPage=function(){window.showPage('vipChannelPage');};
   window.lockVipChannel=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
-    if(typeof openVipChannel==='function')openVipChannel();
+    if(typeof window.openVipChannel==='function')window.openVipChannel();
   };
   window.vipStandaloneLogout=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
@@ -2022,11 +2027,16 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     localStorage.removeItem('zonguru_refresh_token');
     location.replace('vip-channel-login.html?loggedout=1');
   };
-  document.body.classList.add('vip-channel-mode');
-  document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
-  const vipPage=document.getElementById('vipChannelPage');
-  if(vipPage)vipPage.classList.add('active');
-  if(typeof openVipChannel==='function')openVipChannel();
+
+  if(typeof window.openVipChannel==='function'){
+    window.openVipChannel();
+  }else{
+    var panel=document.createElement('div');
+    panel.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:#080808;color:#f5e4bd;font-family:Arial,sans-serif;text-align:center';
+    panel.innerHTML='<div style="max-width:380px;padding:24px;border:1px solid #9c7938;border-radius:18px;background:#17120b"><h2>VIP Channel</h2><p>The VIP Channel could not initialize. Please sign in again or contact support.</p><button id="vipBootBackLogin" style="padding:12px 20px;border:0;border-radius:10px;background:#c79b48;font-weight:800">Back to Login</button></div>';
+    document.body.appendChild(panel);
+    document.getElementById('vipBootBackLogin').onclick=window.vipStandaloneLogout;
+  }
 })();
 </script>
 
