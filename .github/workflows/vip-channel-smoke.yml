@@ -30,6 +30,26 @@ jobs:
           retry_curl https://zonguru-vip-staging-platform.onrender.com/vip-channel-register.html
           retry_curl https://zonguru-vip-staging-platform.onrender.com/vip-channel.html
           retry_curl https://zonguru-vip-staging-admin-ui.onrender.com/vip-channel-admin.html
+      - name: Check VIP Channel auth boundaries
+        run: |
+          set -e
+          code=$(curl --silent --show-error --output /tmp/vip-login.json --write-out "%{http_code}" \
+            -H "Content-Type: application/json" \
+            -d '{"username":"__vip_channel_smoke_missing__","password":"not-a-real-password"}' \
+            https://zonguru-vip-staging-admin-api.onrender.com/api/vip-channel-admin/login)
+          test "$code" = "401"
+          code=$(curl --silent --show-error --output /tmp/vip-admin-users.json --write-out "%{http_code}" \
+            https://zonguru-vip-staging-admin-api.onrender.com/api/vip-channel-admin/users)
+          test "$code" = "401"
+          code=$(curl --silent --show-error --output /tmp/main-admin-vip.json --write-out "%{http_code}" \
+            https://zonguru-vip-staging-admin-api.onrender.com/api/main-admin/vip-channel/admins)
+          test "$code" = "401"
+          code=$(curl --silent --show-error --output /tmp/vip-register.json --write-out "%{http_code}" \
+            -H "Content-Type: application/json" \
+            -d '{"username":"vip-smoke-user","email":"vip-smoke-invalid@example.invalid","phone":"+000000000000","password":"not-a-real-password","inviteCode":"VIP-SMOKE-INVALID","channel":"vip-channel"}' \
+            https://zonguru-vip-staging-backend.onrender.com/api/auth/register)
+          test "$code" = "400"
+          echo "VIP Admin login/auth guards and invalid VIP invite rejection OK"
       - name: Check API CORS preflight
         run: |
           set -e
