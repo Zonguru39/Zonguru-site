@@ -401,6 +401,21 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 </style><script src="./branding.js?v=1" defer></script>
 
 <style id="vipStandaloneIsolation">body.vip-channel-mode .page:not(#vipChannelPage){display:none!important}body.vip-channel-mode #vipChannelPage{display:block!important}body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}body.vip-channel-mode .container{max-width:none!important}</style>
+<style id="vip-channel-video-page-style">
+.vc-videos-overlay{display:none;position:fixed;inset:0;z-index:2147481502;background:#09070d;color:#fff;overflow:auto;padding:0 0 24px}
+.vc-videos-overlay.show{display:block}
+.vc-videos-shell{max-width:760px;min-height:100%;margin:0 auto;background:linear-gradient(180deg,#160f1c,#09070d)}
+.vc-videos-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 12px;background:#170f1eeF;border-bottom:1px solid #3a2940}
+.vc-videos-head button{width:36px;height:36px;border:0;border-radius:10px;background:#2a1d31;color:#fff;font-size:23px}
+.vc-videos-head strong{flex:1;text-align:center;font-size:18px}
+.vc-video-list{display:grid;gap:16px;padding:14px}
+.vc-video-card{overflow:hidden;border:1px solid #443148;border-radius:15px;background:#1b1420}
+.vc-video-card video{display:block;width:100%;max-height:70vh;background:#000;object-fit:contain}
+.vc-video-meta{padding:11px 13px}
+.vc-video-meta strong{display:block;font-size:15px}
+.vc-video-meta small{display:block;margin-top:5px;color:#c3b4c8;line-height:1.45}
+.vc-video-empty{padding:35px 16px;text-align:center;color:#c3b4c8}
+</style>
 </head>
 <body>
 <div class="tools"><button class="tool icon-tool" onclick="openChat()" aria-label="Customer Service" title="Customer Service">💬<span class="chat-badge" id="chatBadge">0</span></button><div class="lang-wrap"><button class="tool icon-tool" onclick="toggleLang()" aria-label="Language" title="Language">🌐</button><div class="lang-menu" id="langMenu"><button class="lang-item" onclick="setLang('en')">🇬🇧 English</button><button class="lang-item" onclick="setLang('es')">🇪🇸 Español</button><button class="lang-item" onclick="setLang('pt')">🇵🇹 Português</button><button class="lang-item" onclick="setLang('ar')">🇸🇦 العربية</button><button class="lang-item" onclick="setLang('my')">🇲🇲 မြန်မာ</button><button class="lang-item" onclick="setLang('ur')">🇵🇰 اردو (Pakistan)</button></div></div><button class="tool icon-tool notification-bell" id="notificationBell" type="button" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span></button></div>
@@ -524,13 +539,14 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
   <button type="button" data-vc-nav="favorites" onclick="setVipChannelFilter('favorites')"><span>♥</span><small data-i18n="Favorites">Favorites</small></button>
   <button type="button" data-vc-nav="hot" onclick="setVipChannelFilter('hot')"><span>♧</span><small data-i18n="Hot">Hot</small></button>
   <button type="button" class="active" data-vc-nav="home" onclick="setVipChannelFilter('all')"><span>⌂</span><small data-i18n="Home">Home</small></button>
-  <button type="button" data-vc-nav="records" onclick="openVipChannelDemoRecords()"><span>☷</span><small data-i18n="Activation records">Activation records</small></button>
+  <button type="button" data-vc-nav="videos" onclick="openVipChannelVideos()"><span>▶</span><small data-i18n="Video">Video</small></button>
   <button type="button" data-vc-nav="lock" onclick="lockVipChannel()"><span>🔒</span><small data-i18n="Lock">Lock</small></button>
  </nav>
 </section>
 
 <div id="vipChannelEventOrder" class="vc-event-order-overlay" role="dialog" aria-modal="true" aria-label="Limited-Time Event demo order"><div class="vc-event-order-shell"><header class="vc-event-order-top"><button type="button" onclick="closeVipChannelEventOrder()" aria-label="Back">‹</button><strong id="vcEventOrderTitle">Limited-Time Event</strong><button type="button" onclick="openVipChannelDemoRecords()" aria-label="Activation records" style="font-size:13px">Activation records</button></header><div class="vc-event-order-id"><span id="vcEventOrderNumber">Order ID —</span><span id="vcActivationCountdown">Ready</span></div><div class="vc-event-order-grid" id="vcEventOrderChoices"><button type="button" class="vc-event-order-choice active" data-choice="Pure" onclick="selectVipChannelDemoChoice('Pure')">Pure</button><button type="button" class="vc-event-order-choice" data-choice="Sexy" onclick="selectVipChannelDemoChoice('Sexy')">Sexy</button><button type="button" class="vc-event-order-choice" data-choice="Cute" onclick="selectVipChannelDemoChoice('Cute')">Cute</button><button type="button" class="vc-event-order-choice" data-choice="Fetish" onclick="selectVipChannelDemoChoice('Fetish')">Fetish</button></div><div class="vc-event-order-footer"><div class="vc-event-order-points"><label for="vcEventOrderPoints">Points</label><input id="vcEventOrderPoints" type="number" min="0" step="1" value="" placeholder="Enter amount" oninput="updateVipChannelDemoOrderSummary()"></div><div class="vc-event-order-summary"><span id="vcEventOrderCount">Total 1 item</span><span id="vcEventOrderSum">Sum 310.00</span><span id="vcEventOrderBalance">Balance 0.00</span></div><div class="vc-event-order-actions"><button type="button" class="vc-event-order-delete" onclick="clearVipChannelDemoOrder()" aria-label="Delete">🗑</button><button type="button" class="vc-event-order-activate" onclick="activateVipChannelDemoOrder()">Activation</button></div><div class="vc-event-order-note">Activation duration: 5 minutes</div><div class="vc-event-order-result" id="vcEventOrderResult" role="status"></div></div></div></div>
 
+<div id="vipChannelVideos" class="vc-videos-overlay" role="dialog" aria-modal="true" aria-label="VIP Channel videos"><div class="vc-videos-shell"><header class="vc-videos-head"><button type="button" onclick="closeVipChannelVideos()" aria-label="Back">‹</button><strong>Videos</strong><button type="button" onclick="closeVipChannelVideos()" aria-label="Close">×</button></header><div id="vipChannelVideoList" class="vc-video-list"><div class="vc-video-empty">Loading videos…</div></div></div></div>
 <div id="vipChannelDemoRecords" class="vc-event-records" role="dialog" aria-modal="true"><div class="vc-event-records-head"><button onclick="closeVipChannelDemoRecords()" aria-label="Back">‹</button><strong>Activation records</strong><button onclick="closeVipChannelDemoRecords()" aria-label="Close">×</button></div><div id="vcEventDemoRecordList"></div></div>
 <div id="vipChannelLockModal" class="vc-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="vipChannelLockTitle">
  <div class="vc-lock-card">
@@ -910,6 +926,21 @@ async function activateVipChannelDemoOrder(){
   }
  }
  finally{if(button)button.disabled=false;}
+}
+
+function openVipChannelVideos(){
+ const overlay=document.getElementById('vipChannelVideos');
+ const host=document.getElementById('vipChannelVideoList');
+ if(!overlay||!host)return;
+ const videos=vipChannelItems.filter(item=>item&&item.type==='video'&&/^https:\/\//i.test(String(item.videoUrl||''))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ host.innerHTML=videos.length?videos.map((item,index)=>'<article class="vc-video-card"><video controls playsinline preload="metadata" src="'+esc(item.videoUrl)+'" aria-label="'+esc(item.title||('Video '+(index+1)))+'"></video><div class="vc-video-meta"><strong>'+esc(item.title||('Video '+(index+1)))+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>').join(''):'<div class="vc-video-empty">No videos have been added yet.</div>';
+ overlay.classList.add('show');
+}
+function closeVipChannelVideos(){
+ const overlay=document.getElementById('vipChannelVideos');
+ if(!overlay)return;
+ overlay.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.load()});
+ overlay.classList.remove('show');
 }
 
 function renderVipChannelContent(){
