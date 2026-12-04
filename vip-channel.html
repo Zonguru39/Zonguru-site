@@ -2006,6 +2006,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   document.title='VIP Channel';
   if(!localStorage.getItem('zonguru_token')){location.replace('vip-channel-login.html');return;}
 
+  // The chat panel was nested inside the bottom navigation, which is hidden
+  // in standalone mode. Move support overlays to body so they remain visible.
+  ['supportChoice','chat'].forEach(function(id){
+    var node=document.getElementById(id);
+    if(node && node.parentElement!==document.body) document.body.appendChild(node);
+  });
+
   // Make the VIP page visible before depending on the main dashboard router.
   document.body.classList.add('vip-channel-mode');
   document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
