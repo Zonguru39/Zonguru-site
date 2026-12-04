@@ -219,6 +219,14 @@ body.dark-mode .vip-level-card .vip-deposit{color:#ff8da0}
 @keyframes zgActivityLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 body.dark-mode .live-activity{background:linear-gradient(110deg,#0c1c2c,#123d4a);box-shadow:0 7px 20px #0003}
 @media(prefers-reduced-motion:reduce){.live-activity-track{animation:none;transform:none}}
+
+/* VIP_CHANNEL_BUTTON_LOADING_V1 */
+button.vip-loading{position:relative!important;pointer-events:none!important;opacity:.82!important}
+button.vip-loading::after{content:"";position:absolute;right:13px;top:50%;width:15px;height:15px;margin-top:-8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vipButtonSpin .65s linear infinite;opacity:.95}
+button.vip-loading{padding-right:38px!important}
+@keyframes vipButtonSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){button.vip-loading::after{animation-duration:1.8s}}
+
 </style>
 <style id="zonguru-events-redesign">
 /* Keep Deposit / Withdraw and quick actions consistent with the existing dark dashboard theme. */
@@ -1993,5 +2001,47 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   }
 })();
 </script>
+
+<script id="vipChannelButtonLoading">
+(function(){
+  if(window.__vipButtonLoadingInstalled)return;
+  window.__vipButtonLoadingInstalled=true;
+  var active=[],seq=0;
+  function finish(item){
+    if(!item||item.done)return;
+    item.done=true;
+    clearTimeout(item.fallback);clearTimeout(item.safety);
+    item.button.classList.remove('vip-loading');
+    item.button.removeAttribute('aria-busy');
+    var i=active.indexOf(item);if(i>=0)active.splice(i,1);
+  }
+  document.addEventListener('click',function(event){
+    var button=event.target&&event.target.closest?event.target.closest('button'):null;
+    if(!button||button.disabled||button.hasAttribute('data-no-loading')||button.classList.contains('vip-loading'))return;
+    var item={id:++seq,button:button,pending:0,done:false};
+    active.push(item);
+    button.classList.add('vip-loading');
+    button.setAttribute('aria-busy','true');
+    item.fallback=setTimeout(function(){if(item.pending===0)finish(item)},750);
+    item.safety=setTimeout(function(){finish(item)},20000);
+  },true);
+  if(typeof window.fetch==='function'){
+    var originalFetch=window.fetch.bind(window);
+    window.fetch=function(){
+      var waiting=active.filter(function(item){return !item.done});
+      waiting.forEach(function(item){item.pending++;clearTimeout(item.fallback)});
+      var result;
+      try{result=originalFetch.apply(window,arguments)}catch(error){
+        waiting.forEach(function(item){item.pending=Math.max(0,item.pending-1);if(item.pending===0)finish(item)});
+        throw error;
+      }
+      return Promise.resolve(result).finally(function(){
+        waiting.forEach(function(item){item.pending=Math.max(0,item.pending-1);if(item.pending===0)finish(item)});
+      });
+    };
+  }
+})();
+</script>
+
 </body></html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
