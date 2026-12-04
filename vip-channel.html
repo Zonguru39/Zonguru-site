@@ -1983,12 +1983,14 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     }
     if(id==='homePage'){
       document.body.classList.remove('video-view','subpage-view');
-      document.body.classList.add('profile-view');
-      return originalShowPage.call(window,'homePage');
+      const result=originalShowPage.call(window,'homePage');
+      document.body.classList.add('vip-channel-mode','profile-view');
+      return result;
     }
     document.body.classList.remove('profile-view','video-view');
-    document.body.classList.add('subpage-view');
-    return originalShowPage.call(window,id);
+    const result=originalShowPage.call(window,id);
+    document.body.classList.add('vip-channel-mode','subpage-view');
+    return result;
   };
   window.openVipChannelSubPage=function(){
     document.body.classList.add('vip-channel-mode');
