@@ -2023,43 +2023,28 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 })();
 </script>
 
-<style id="vipProfileVideoVisibilityFix">#vcMainNav{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483000!important;grid-template-columns:1fr 1fr!important;height:78px!important;padding-bottom:env(safe-area-inset-bottom)!important;background:linear-gradient(180deg,#1b0718,#310d29)!important;border-top:1px solid #633553!important}#vcMainNav button{display:flex!important;visibility:visible!important;opacity:1!important}.vc-bottom-nav{display:none!important}body{padding-bottom:90px!important}</style>
-<nav class="vc-main-nav" id="vcMainNav" aria-label="Main navigation">
+
+<style id="vipProfileVideoVisibilityFix">
+html body #vcMainNav{display:grid!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483647!important;grid-template-columns:1fr 1fr!important;height:78px!important;background:#260d24!important;border-top:2px solid #f07aa7!important}
+html body #vcMainNav button{display:flex!important;visibility:visible!important;opacity:1!important;color:#fff!important;min-height:72px!important;font-size:16px!important;align-items:center!important;justify-content:center!important}
+html body .vc-bottom-nav{display:none!important}
+html body{padding-bottom:90px!important}
+</style>
+<nav class="vc-main-nav" id="vcMainNav" aria-label="Main navigation" style="display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483647!important;grid-template-columns:1fr 1fr!important;height:78px!important;background:#260d24!important;visibility:visible!important;opacity:1!important;">
  <button type="button" id="vcNavVideo" onclick="switchStandaloneTab('video')"><span class="nav-icon">▶</span><span>Video</span></button>
  <button type="button" id="vcNavProfile" class="active" onclick="switchStandaloneTab('profile')"><span class="nav-icon">♟</span><span>Profile</span></button>
 </nav>
 <script id="vipProfileVideoBoot">
-function switchStandaloneTab(tab){
+window.switchStandaloneTab=function(tab){
+ document.body.classList.add('vip-channel-mode');
  document.body.classList.toggle('video-view',tab==='video');
  document.body.classList.toggle('profile-view',tab==='profile');
  document.getElementById('vcNavVideo')?.classList.toggle('active',tab==='video');
  document.getElementById('vcNavProfile')?.classList.toggle('active',tab==='profile');
- if(tab==='video'){window.showPage('vipChannelPage');loadVipChannelContent();renderVipVideoFeed();}
- if(tab==='profile'){window.showPage('homePage');syncStandaloneProfile();loadUser();}
+ if(tab==='video'){window.showPage('vipChannelPage');window.loadVipChannelContent?.();window.renderVipVideoFeed?.();}
+ if(tab==='profile'){window.showPage('homePage');window.syncStandaloneProfile?.();window.loadUser?.();}
  window.scrollTo(0,0);
-}
-function syncStandaloneProfile(){
- let user={};try{user=JSON.parse(localStorage.getItem('zonguru_user')||'{}')}catch(e){}
- const name=document.getElementById('vcProfileName');
- if(name)name.textContent=String(user.username||user.name||user.email||'VIP Member');
- const level=document.getElementById('vcProfileVipLevel');
- if(level)level.textContent=String(user.vipLevel||user.vip_level||'VIP 1').toUpperCase();
- const avatar=document.getElementById('vcProfileAvatar');
- const photo=user.avatar||user.avatarUrl||user.photo||user.profileImage;
- if(avatar&&photo)avatar.innerHTML='<img src="'+String(photo).replace(/"/g,'&quot;')+'" alt="Profile">';
-}
-function renderVipVideoFeed(){
- const host=document.getElementById('vcVideoFeed');if(!host)return;
- const items=Array.isArray(vipChannelItems)?vipChannelItems:[];
- const videos=items.filter(item=>item.type==='video'||item.videoUrl||item.video||item.mediaUrl);
- host.innerHTML=videos.length?videos.map(item=>{
-  const src=String(item.videoUrl||item.video||item.mediaUrl||'');
-  const title=String(item.title||'Video');
-  const poster=String(item.thumbnail||item.image||'');
-  return '<article class="vc-video-card"><video controls playsinline preload="metadata"'+(poster?' poster="'+esc(poster)+'"':'')+'><source src="'+esc(src)+'"></video><strong>'+esc(title)+'</strong></article>';
- }).join(''):'<div class="vc-video-empty">No videos have been published yet. Admin-published videos will appear here.</div>';
-}
+};
 </script>
-<!-- VIP Channel Profile/Video navigation release 2026-12-04 -->
 </body></html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
