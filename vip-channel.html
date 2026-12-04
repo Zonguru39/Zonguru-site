@@ -401,49 +401,8 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 </style><script src="./branding.js?v=1" defer></script>
 
 <style id="vipStandaloneIsolation">body.vip-channel-mode .page:not(#vipChannelPage){display:none!important}body.vip-channel-mode #vipChannelPage{display:block!important}body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}body.vip-channel-mode .container{max-width:none!important}</style>
-
-<style id="vipProfileVideoNavStyles">
-body.vip-channel-mode{background:#100410!important;color:#fff!important;padding-bottom:92px!important}
-body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}
-body.vip-channel-mode .container{max-width:none!important;padding:0 14px 100px!important}
-body.vip-channel-mode .page:not(#homePage):not(#vipChannelPage){display:none!important}body.vip-channel-mode.subpage-view .page.active{display:block!important}body.vip-channel-mode.subpage-view #homePage,body.vip-channel-mode.subpage-view #vipChannelPage{display:none!important}
-body.vip-channel-mode #homePage,body.vip-channel-mode #vipChannelPage{display:none!important}
-body.vip-channel-mode.profile-view #homePage{display:block!important}
-body.vip-channel-mode.video-view #vipChannelPage{display:block!important}
-body.vip-channel-mode #homePage .card{background:linear-gradient(145deg,#261327,#35172f)!important;border:1px solid #56334f!important;color:#fff!important;box-shadow:0 8px 24px #0005!important}
-body.vip-channel-mode #homePage .balance-label,body.vip-channel-mode #homePage .quick span{color:#e9d8e5!important}
-body.vip-channel-mode #homePage .balance{color:#fff!important}
-body.vip-channel-mode #homePage .balance-line{background:linear-gradient(90deg,#ed5a9b,#ffb25e)!important}
-body.vip-channel-mode #homePage .start-btn,body.vip-channel-mode #homePage .vip-home-link,body.vip-channel-mode #homePage .vip-channel-entry-card,body.vip-channel-mode #homePage .card:has(.realtime-grid){display:none!important}
-
-.vc-profile-hero{margin:0 -14px 14px;padding:26px 18px 20px;background:radial-gradient(ellipse at 85% 20%,#54204a 0,transparent 45%),linear-gradient(135deg,#160817,#2a0b27 65%,#120611);border-bottom:1px solid #4c2846}
-.vc-profile-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.vc-profile-avatar{width:76px;height:76px;border-radius:50%;border:4px solid #ef8b9f;background:linear-gradient(135deg,#ed5b9b,#ffb05f);display:grid;place-items:center;font-size:30px;overflow:hidden;flex:none}
-.vc-profile-avatar img{width:100%;height:100%;object-fit:cover}
-.vc-profile-user{font-size:24px;font-weight:900}
-.vc-profile-vip{display:inline-block;margin-top:8px;padding:5px 13px;border-radius:20px;background:#ffffff2b;font-weight:800}
-.vc-profile-wallet{display:grid;grid-template-columns:1fr 1fr;background:#ffffff18;border:1px solid #ffffff38;border-radius:12px;overflow:hidden}
-.vc-profile-wallet button{border:0;background:transparent;color:#fff;padding:16px 8px;font-size:18px;font-weight:800}
-.vc-profile-wallet button+button{border-left:1px solid #ffffff55}.vc-profile-balance-head{margin:-18px -18px 12px;padding:15px 18px;background:linear-gradient(100deg,#e75a9a,#ffad58);font-size:19px;font-weight:800;border-radius:16px 16px 0 0}.vc-profile-metrics{display:flex;justify-content:flex-end;padding:10px 0 4px}.vc-profile-metrics>div{min-width:45%;text-align:center;border-left:1px solid #ffffff44}.vc-profile-metrics strong{font-size:26px}.vc-profile-metrics span{display:block;color:#d8bccc;margin-top:7px}
-.vc-profile-links{padding:8px 18px!important}
-.vc-profile-links button{display:flex;width:100%;align-items:center;gap:14px;padding:17px 4px;background:none;border:0;color:#fff;text-align:left;font-size:18px}
-.vc-profile-links button+button{border-top:1px solid #ffffff10}
-.vc-profile-links .link-icon{width:30px;color:#f18aab;font-size:23px;text-align:center}
-.vc-profile-links .link-arrow{margin-left:auto;color:#bfa9bb;font-size:26px}
-.vc-main-nav{position:fixed;left:0;right:0;bottom:0;z-index:11000;display:grid;grid-template-columns:1fr 1fr;height:78px;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(180deg,#1b0718,#310d29);border-top:1px solid #633553;box-shadow:0 -8px 25px #0008}
-.vc-main-nav button{border:0;background:transparent;color:#bdaaba;font-size:15px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.vc-main-nav button.active{color:#f07aa7}
-.vc-main-nav .nav-icon{font-size:25px;line-height:1}
-body.vip-channel-mode.video-view #vipChannelPage .vc-gallery-heading,body.vip-channel-mode.video-view #vipChannelPage #vipChannelGallery{display:none!important}
-.vc-video-feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 0 100px}
-.vc-video-card{min-width:0;color:#fff}
-.vc-video-card video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#261327}
-.vc-video-card strong{display:block;padding:8px 4px 0;font-size:15px;line-height:1.35}
-.vc-video-empty{grid-column:1/-1;text-align:center;color:#c5afc1;padding:35px 12px;background:#261327;border:1px solid #51314b;border-radius:15px}
-@media(max-width:420px){.vc-profile-user{font-size:22px}.vc-video-feed{gap:12px}.vc-video-card strong{font-size:14px}}
-</style></head>
+</head>
 <body>
-
 <div class="tools"><button class="tool icon-tool" onclick="openChat()" aria-label="Customer Service" title="Customer Service">💬<span class="chat-badge" id="chatBadge">0</span></button><div class="lang-wrap"><button class="tool icon-tool" onclick="toggleLang()" aria-label="Language" title="Language">🌐</button><div class="lang-menu" id="langMenu"><button class="lang-item" onclick="setLang('en')">🇬🇧 English</button><button class="lang-item" onclick="setLang('es')">🇪🇸 Español</button><button class="lang-item" onclick="setLang('pt')">🇵🇹 Português</button><button class="lang-item" onclick="setLang('ar')">🇸🇦 العربية</button><button class="lang-item" onclick="setLang('my')">🇲🇲 မြန်မာ</button><button class="lang-item" onclick="setLang('ur')">🇵🇰 اردو (Pakistan)</button></div></div><button class="tool icon-tool notification-bell" id="notificationBell" type="button" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span></button></div>
 <div class="notification-panel" id="notificationPanel" aria-hidden="true"><div class="notification-head"><b data-i18n="Notifications">Notifications</b><button type="button" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button></div><div id="notificationItems" class="notification-items"><div class="empty" data-i18n="Loading notifications">Loading notifications...</div></div></div>
 <header class="top"><div class="top-inner">
@@ -458,23 +417,11 @@ body.vip-channel-mode.video-view #vipChannelPage .vc-gallery-heading,body.vip-ch
 <main class="container">
 <section class="page active" id="homePage">
 
-<div class="vc-profile-hero">
- <div class="vc-profile-head"><div class="vc-profile-avatar" id="vcProfileAvatar">👤</div><div><div class="vc-profile-user" id="vcProfileName">VIP Member</div><div class="vc-profile-vip">💎 <span id="vcProfileVipLevel">VIP 1</span></div></div></div>
- <div class="vc-profile-wallet"><button type="button" onclick="showPage('depositPage')">👛　Wallet</button><button type="button" onclick="showPage('withdrawPage')">📩　Withdraw</button></div>
-</div>
-
 <div class="card balance-card">
-<div class="vc-profile-balance-head">Balance <button type="button" onclick="loadUser()" style="float:right;background:none;border:0;color:white;font-size:22px">↻</button></div><div class="balance-label" data-i18n="Available Balance" style="display:none">Available Balance</div>
+<div class="balance-label" data-i18n="Available Balance">Available Balance</div>
 <button class="balance balance-click" type="button" onclick="openCurrencyPicker()" aria-label="Change currency"><span id="balance">0.00</span> <span class="usdt" id="balanceCurrency">USDT</span><span class="currency-chevron">⌄</span></button>
-<div class="vc-profile-metrics"><div><strong id="vcProfileCreditScore">100.00</strong><span>Credit Score</span></div></div><div class="balance-line"></div>
+<div class="balance-line"></div>
 <button class="start-btn" onclick="showPage('productsPage')"><span data-i18n="Start Earning">Start Earning</span></button>
-</div>
-<div class="card vc-profile-links">
- <button type="button" onclick="showPage('transactionsPage')"><span class="link-icon">▤</span>Fund Overview<span class="link-arrow">›</span></button>
- <button type="button" onclick="showPage('transactionsPage')"><span class="link-icon">▣</span>Activation records<span class="link-arrow">›</span></button>
- <button type="button" onclick="openAccountDetail('edit')"><span class="link-icon">♟</span>Personal Info<span class="link-arrow">›</span></button>
- <button type="button" onclick="showPage('messagesPage')"><span class="link-icon">▤</span>Message Center<span class="link-arrow">›</span></button>
- <button type="button" onclick="openChat()"><span class="link-icon">☏</span>Customer Service<span class="link-arrow">›</span></button>
 </div>
 <div class="card"><div class="quick-grid quick-grid-five">
 <button class="quick" onclick="showPage('depositPage')"><div class="quick-icon q1">▣</div><span data-i18n="Deposit">Deposit</span></button>
@@ -562,7 +509,6 @@ body.vip-channel-mode.video-view #vipChannelPage .vc-gallery-heading,body.vip-ch
    <button type="button" onclick="lockVipChannel()" aria-label="Lock VIP Channel">🔒</button>
   </header>
   <div class="vc-search-row"><input id="vipChannelSearch" type="search" placeholder="Search" data-i18n-placeholder="Search VIP Channel" oninput="renderVipChannelContent()"><button type="button" onclick="loadVipChannelContent()" aria-label="Refresh VIP Channel">↻</button></div>
-  <div class="vc-video-feed" id="vcVideoFeed"><div class="vc-video-empty">Loading videos…</div></div>
   <div class="vc-tabs">
    <button type="button" class="active" data-vc-filter="all" onclick="setVipChannelFilter('all')" data-i18n="Recommended">Recommended</button>
    <button type="button" data-vc-filter="hot" onclick="setVipChannelFilter('hot')" data-i18n="Hot">Hot</button>
@@ -578,8 +524,8 @@ body.vip-channel-mode.video-view #vipChannelPage .vc-gallery-heading,body.vip-ch
   <button type="button" data-vc-nav="favorites" onclick="setVipChannelFilter('favorites')"><span>♥</span><small data-i18n="Favorites">Favorites</small></button>
   <button type="button" data-vc-nav="hot" onclick="setVipChannelFilter('hot')"><span>♧</span><small data-i18n="Hot">Hot</small></button>
   <button type="button" class="active" data-vc-nav="home" onclick="setVipChannelFilter('all')"><span>⌂</span><small data-i18n="Home">Home</small></button>
-  <button type="button" data-vc-nav="video" onclick="switchStandaloneTab('video')"><span>▶</span><small>Video</small></button>
-  <button type="button" data-vc-nav="profile" onclick="switchStandaloneTab('profile')"><span>♟</span><small>Profile</small></button>
+  <button type="button" data-vc-nav="records" onclick="openVipChannelDemoRecords()"><span>☷</span><small data-i18n="Activation records">Activation records</small></button>
+  <button type="button" data-vc-nav="lock" onclick="lockVipChannel()"><span>🔒</span><small data-i18n="Lock">Lock</small></button>
  </nav>
 </section>
 
@@ -771,7 +717,7 @@ document.addEventListener('click',function(e){
  if(notificationsOpen&&panel&&!panel.contains(e.target)&&bell&&!bell.contains(e.target)){notificationsOpen=false;panel.classList.remove('show');panel.setAttribute('aria-hidden','true')}
 });
 
-const token=()=>sessionStorage.getItem('zonguru_token')||'';
+const token=()=>localStorage.getItem('zonguru_token')||'';
 async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();if(path.includes('/api/me/vip-channel/activations')){const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';if(channelToken)opt.headers['x-vip-channel-token']=channelToken;}const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
@@ -829,7 +775,7 @@ async function vipChannelApi(path){
  return data;
 }
 async function loadVipChannelContent(){
- try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();if(typeof renderVipVideoFeed==='function')renderVipVideoFeed();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl}
+ try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl}
  catch(e){
   if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return}
   const gallery=document.getElementById('vipChannelGallery');if(gallery)gallery.innerHTML='<div class="vc-empty">'+esc(T(e.message||'Unable to load VIP Channel content.'))+'</div>';
@@ -1126,7 +1072,7 @@ async function selectCurrency(code){
   }
 }
 let _syncBusy=false,_lastServerState='';
-async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileName=document.getElementById('vcProfileName');if(profileName)profileName.textContent=name;const profileLevel=document.getElementById('vcProfileVipLevel');if(profileLevel)profileLevel.textContent=String(u.vipLevel||u.vip_level||'VIP 1').toUpperCase();const credit=document.getElementById('vcProfileCreditScore');if(credit)credit.textContent=Number(u.creditScore??100).toFixed(2);const profileAvatar=document.getElementById('vcProfileAvatar');const profilePhoto=u.avatar||u.avatarUrl||u.photo||u.profileImage;if(profileAvatar&&profilePhoto)profileAvatar.innerHTML='<img src=\"'+String(profilePhoto).replace(/\"/g,'&quot;')+'\" alt=\"Profile\">';const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
+async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
 let depositMethod='',depositCoin='',depositNetwork='';
 let depositAddresses={};
 async function loadDepositAddresses(){
@@ -1193,27 +1139,19 @@ function closeSuccessModal(){
 let bankDepositProofImage='',cryptoDepositProofImage='';
 async function handleDepositProof(event,method){
   const file=event.target.files&&event.target.files[0];if(!file)return;
-  if(!['image/jpeg','image/png','image/webp','image/jpg'].includes(file.type)){alert(T('Please choose a JPG, PNG or WEBP image.'));event.target.value='';return}
-  if(file.size>10*1024*1024){alert(T('Image is too large. Choose an image under 10 MB.'));event.target.value='';return}
+  if(!file.type.startsWith('image/')){alert(T('Please choose an image file.'));event.target.value='';return}
+  if(file.size>12*1024*1024){alert(T('Image is too large. Choose an image under 12 MB.'));event.target.value='';return}
   try{
     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error(T('Unable to read image')));reader.readAsDataURL(file)});
     const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error(T('Invalid image')));el.src=data});
-    const scale=Math.min(1,2200/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const scale=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    let compressed=canvas.toDataURL('image/jpeg',.88),proof=compressed;
-    try{
-      const uploaded=await api('/api/uploads/deposit-proof',{method:'POST',body:JSON.stringify({image:compressed})});
-      if(uploaded.url)proof=uploaded.url;
-    }catch(uploadError){
-      if(!String(uploadError.message||'').toLowerCase().includes('not configured yet'))throw uploadError;
-      let quality=.72;compressed=canvas.toDataURL('image/jpeg',quality);
-      while(compressed.length>650000&&quality>.38){quality-=.07;compressed=canvas.toDataURL('image/jpeg',quality)}
-      if(compressed.length>700000){canvas.width=Math.max(1,Math.round(canvas.width*.7));canvas.height=Math.max(1,Math.round(canvas.height*.7));ctx.drawImage(img,0,0,canvas.width,canvas.height);compressed=canvas.toDataURL('image/jpeg',.45)}
-      if(compressed.length>700000)throw new Error('Secure image storage is not configured. Please choose a smaller screenshot for now.');
-      proof=compressed;
-    }
-    if(method==='bank')bankDepositProofImage=proof;else cryptoDepositProofImage=proof;
-    const picker=document.getElementById(method==='bank'?'bankDepositProofPicker':'cryptoDepositProofPicker');picker.classList.add('has-image');picker.querySelector('img').src=proof;
+    let quality=.78,compressed=canvas.toDataURL('image/jpeg',quality);
+    while(compressed.length>650000&&quality>.42){quality-=.08;compressed=canvas.toDataURL('image/jpeg',quality)}
+    if(compressed.length>700000){canvas.width=Math.max(1,Math.round(canvas.width*.7));canvas.height=Math.max(1,Math.round(canvas.height*.7));ctx.drawImage(img,0,0,canvas.width,canvas.height);compressed=canvas.toDataURL('image/jpeg',.5)}
+    if(compressed.length>700000)throw new Error('Image is still too large. Please choose a smaller photo.');
+    if(method==='bank')bankDepositProofImage=compressed;else cryptoDepositProofImage=compressed;
+    const picker=document.getElementById(method==='bank'?'bankDepositProofPicker':'cryptoDepositProofPicker');picker.classList.add('has-image');picker.querySelector('img').src=compressed;
   }catch(e){alert(e.message||'Unable to process image.');event.target.value=''}
 }
 function resetDepositProof(method){if(method==='bank')bankDepositProofImage='';else cryptoDepositProofImage='';const picker=document.getElementById(method==='bank'?'bankDepositProofPicker':'cryptoDepositProofPicker');if(picker){picker.classList.remove('has-image');picker.querySelector('img').removeAttribute('src');const input=picker.querySelector('input');if(input)input.value=''}}
@@ -1602,7 +1540,7 @@ async function saveProfile(){try{const current=JSON.parse(localStorage.getItem('
 function openHistory(type){showPage('transactionsPage');setHistoryFilter(type);setTimeout(()=>document.getElementById('transactionList')?.scrollIntoView({behavior:'smooth',block:'start'}),50)}
 async function changePassword(){const oldEl=document.getElementById('oldPassword'),newEl=document.getElementById('newPassword'),confirmEl=document.getElementById('confirmPassword');if(!oldEl?.value||!newEl?.value||!confirmEl?.value)return alert(T('Please enter current password, new password, and confirmation.'));if(newEl.value.length<6)return alert(T('New password must be at least 6 characters.'));if(newEl.value!==confirmEl.value)return alert(T('New password and confirmation do not match.'));if(newEl.value===oldEl.value)return alert(T('New password must be different from the current password.'));try{const d=await api('/api/auth/change-password',{method:'POST',body:JSON.stringify({currentPassword:oldEl.value,newPassword:newEl.value})});if(!d.passwordChanged)return alert(T('Password was not changed. Please try again.'));alert(T('Password changed successfully. Your new password is now active for future logins.'));oldEl.value='';newEl.value='';confirmEl.value='';}catch(e){alert(T(e.message||'Password change failed.'))}}
 async function changeWithdrawalPassword(){const oldEl=document.getElementById('oldWithdrawalPassword'),newEl=document.getElementById('newWithdrawalPasswordChange'),confirmEl=document.getElementById('confirmWithdrawalPasswordChange'),status=document.getElementById('withdrawalPasswordChangeStatus');if(!oldEl.value||!newEl.value||!confirmEl.value){status.textContent=T('Please fill in all fields.');return}if(newEl.value.length<6||newEl.value.length>128){status.textContent=T('New withdrawal password must be 6 to 128 characters.');return}if(newEl.value!==confirmEl.value){status.textContent=T('New withdrawal passwords do not match.');return}if(newEl.value===oldEl.value){status.textContent=T('New withdrawal password must be different.');return}status.textContent=T('Updating...');try{const d=await api('/api/me/change-withdrawal-password',{method:'POST',body:JSON.stringify({currentPassword:oldEl.value,newPassword:newEl.value,confirmPassword:confirmEl.value})});if(!d.passwordChanged)throw Error('Password was not changed.');status.textContent=T('Withdrawal password changed successfully.');oldEl.value='';newEl.value='';confirmEl.value='';}catch(e){status.textContent=T(e.message||'Unable to change withdrawal password.')}}
-function logout(){sessionStorage.removeItem('zonguru_vip_channel_token');sessionStorage.removeItem('zonguru_token');localStorage.removeItem('zonguru_user');location.href='login.html'}
+function logout(){sessionStorage.removeItem('zonguru_vip_channel_token');localStorage.removeItem('zonguru_token');localStorage.removeItem('zonguru_user');location.href='login.html'}
 const tr={
 en:{'Bind bank account':'Bind bank account','Manage your saved bank accounts':'Manage your saved bank accounts','Select Currency':'Select Currency','Your account balance is stored in USDT. The selected currency is for display only.':'Your account balance is stored in USDT. The selected currency is for display only.','Withdrawal History':'Withdrawal History','Deposit History':'Deposit History','View all withdrawals':'View all withdrawals','View all deposits':'View all deposits','Edit Information':'Edit Information','Username, email and phone':'Username, email and phone','Profile Photo':'Profile Photo','Choose your own photo':'Choose your own photo','Settings':'Settings','Account preferences':'Account preferences','Password Change':'Password Change','Update your password':'Update your password','Customer Service':'Customer Service','Chat with support':'Chat with support','Logout':'Logout','Sign out of this account':'Sign out of this account','← Back to Account':'← Back to Account','All':'All','Withdrawal':'Withdrawal','Type your message...':'Type your message...','Send':'Send','Loading...':'Loading...','No messages yet.':'No messages yet.','No team members yet.':'No team members yet.','No transactions yet.':'No transactions yet.','No products available.':'No products available.','Current Password':'Current Password','New Password':'New Password','Change Password':'Change Password','Save Information':'Save Information','Remove Photo':'Remove Photo','Open Chat':'Open Chat','Change Language':'Change Language','Account Status':'Account Status','Photo ready':'Photo ready','Photo removed':'Photo removed','Available Balance':'Available Balance','Total Profit':'Total Profit','Account':'Account','Username':'Username','Currency':'Currency','Status':'Status','Active':'Active','Deposit':'Deposit','Withdraw':'Withdraw','Products':'Products','History':'History','Messages':'Messages','Home':'Home','Customer account':'Customer account','Balance USDT':'Balance USDT','Frozen Amount':'Frozen Amount','Credit Score':'Credit Score','Start Earning':'Start Earning','Invite Friends':'Invite Friends','Today Profit':'Today Profit','Secure Profit':'Secure Profit','Weekly Profit':'Weekly Profit','Monthly Profit':'Monthly Profit','Realtime Statistics':'Realtime Statistics','Total Online Users':'Total Online Users','Average User Optimization Volume':'Average User Optimization Volume','Optimize Needs Heatmap':'Optimize Needs Heatmap','Platform Promotion Optimization Quantity':'Platform Promotion Optimization Quantity','Choose your deposit method.':'Choose your deposit method.','Deposit Method':'Deposit Method','Crypto':'Crypto','Network':'Network','Deposit Address':'Deposit Address','Amount (USDT)':'Amount (USDT)','Note (optional)':'Note (optional)','Submit Deposit':'Submit Deposit','Method':'Method','Wallet Address':'Wallet Address','Bank Name':'Bank Name','Account Name':'Account Name','Account Number':'Account Number','Additional Details':'Additional Details','Submit Withdrawal':'Submit Withdrawal','Team':'Team'},
 es:{'Bind bank account':'Vincular cuenta bancaria','Manage your saved bank accounts':'Administrar cuentas bancarias guardadas','Select Currency':'Seleccionar moneda','Your account balance is stored in USDT. The selected currency is for display only.':'Tu saldo se almacena en USDT. La moneda seleccionada solo cambia la visualización.','Withdrawal History':'Historial de retiros','Deposit History':'Historial de depósitos','View all withdrawals':'Ver todos los retiros','View all deposits':'Ver todos los depósitos','Edit Information':'Editar información','Username, email and phone':'Usuario, correo y teléfono','Profile Photo':'Foto de perfil','Choose your own photo':'Elige tu propia foto','Settings':'Configuración','Account preferences':'Preferencias de cuenta','Password Change':'Cambiar contraseña','Update your password':'Actualizar tu contraseña','Customer Service':'Atención al cliente','Chat with support':'Chatear con soporte','Logout':'Cerrar sesión','Sign out of this account':'Salir de esta cuenta','← Back to Account':'← Volver a Cuenta','All':'Todos','Withdrawal':'Retiro','Type your message...':'Escribe tu mensaje...','Send':'Enviar','Loading...':'Cargando...','No messages yet.':'Aún no hay mensajes.','No team members yet.':'Aún no hay miembros del equipo.','No transactions yet.':'Aún no hay transacciones.','No products available.':'No hay productos disponibles.','Current Password':'Contraseña actual','New Password':'Nueva contraseña','Change Password':'Cambiar contraseña','Save Information':'Guardar información','Remove Photo':'Eliminar foto','Open Chat':'Abrir chat','Change Language':'Cambiar idioma','Account Status':'Estado de la cuenta','Photo ready':'Foto lista','Photo removed':'Foto eliminada','Available Balance':'Saldo disponible','Total Profit':'Beneficio total','Account':'Cuenta','Username':'Nombre de usuario','Currency':'Moneda','Status':'Estado','Active':'Activo','Deposit':'Depositar','Withdraw':'Retirar','Products':'Productos','History':'Historial','Messages':'Mensajes','Home':'Inicio','Customer account':'Cuenta del cliente','Balance USDT':'Saldo USDT','Frozen Amount':'Monto congelado','Credit Score':'Puntuación de crédito','Start Earning':'Comenzar a ganar','Invite Friends':'Invitar amigos','Today Profit':'Beneficio de hoy','Secure Profit':'Beneficio seguro','Weekly Profit':'Beneficio semanal','Monthly Profit':'Beneficio mensual','Realtime Statistics':'Estadísticas en tiempo real','Total Online Users':'Usuarios en línea','Average User Optimization Volume':'Volumen medio de optimización','Optimize Needs Heatmap':'Mapa de necesidades de optimización','Platform Promotion Optimization Quantity':'Cantidad de optimización promocional','Choose your deposit method.':'Elige tu método de depósito.','Deposit Method':'Método de depósito','Crypto':'Cripto','Network':'Red','Deposit Address':'Dirección de depósito','Amount (USDT)':'Cantidad (USDT)','Note (optional)':'Nota (opcional)','Submit Deposit':'Enviar depósito','Method':'Método','Wallet Address':'Dirección de billetera','Bank Name':'Nombre del banco','Account Name':'Nombre de la cuenta','Account Number':'Número de cuenta','Additional Details':'Detalles adicionales','Submit Withdrawal':'Enviar retiro','Team':'Equipo'},
@@ -1980,26 +1918,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 <script id="vipStandaloneBoot">
 (function(){
   document.title='Zonguru VIP Channel';
-  if(!sessionStorage.getItem('zonguru_token')){location.replace('vip-channel-login.html');return;}
+  if(!localStorage.getItem('zonguru_token')){location.replace('vip-channel-login.html');return;}
   const originalShowPage=window.showPage;
   if(typeof originalShowPage!=='function'){console.error('VIP Channel page router is unavailable');return;}
   window.showPage=function(id){
     document.body.classList.add('vip-channel-mode');
-    if(id==='vipChannelPage'){
-      document.body.classList.remove('profile-view','subpage-view');
-      document.body.classList.add('video-view');
-      return originalShowPage.call(window,'vipChannelPage');
-    }
-    if(id==='homePage'){
-      document.body.classList.remove('video-view','subpage-view');
-      const result=originalShowPage.call(window,'homePage');
-      document.body.classList.add('vip-channel-mode','profile-view');
-      return result;
-    }
-    document.body.classList.remove('profile-view','video-view');
-    const result=originalShowPage.call(window,id);
-    document.body.classList.add('vip-channel-mode','subpage-view');
-    return result;
+    if(id!=='vipChannelPage')return;
+    return originalShowPage.call(window,'vipChannelPage');
   };
   window.openVipChannelSubPage=function(){
     document.body.classList.add('vip-channel-mode');
@@ -2011,40 +1936,31 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   };
   window.vipStandaloneLogout=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
-    sessionStorage.removeItem('zonguru_token');
+    localStorage.removeItem('zonguru_token');
     localStorage.removeItem('zonguru_user');
     location.href='vip-channel-login.html';
   };
-  document.body.classList.add('vip-channel-mode','profile-view');
+  document.body.classList.add('vip-channel-mode');
   document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
-  const profilePage=document.getElementById('homePage');
-  if(profilePage)profilePage.classList.add('active');
-  if(typeof syncStandaloneProfile==='function')syncStandaloneProfile();
-  if(typeof loadUser==='function')loadUser();
+  const vipPage=document.getElementById('vipChannelPage');
+  if(vipPage)vipPage.classList.add('active');
+  if(typeof openVipChannel==='function'){
+    fetch(API+'/api/me/vip-channel/status',{headers:{Authorization:'Bearer '+localStorage.getItem('zonguru_token')}})
+      .then(function(response){
+        if(response.status===401){
+          localStorage.removeItem('zonguru_token');
+          localStorage.removeItem('zonguru_user');
+          sessionStorage.removeItem('zonguru_vip_channel_token');
+          location.replace('vip-channel-login.html');
+          return null;
+        }
+        if(!response.ok)throw new Error('VIP Channel login check failed');
+        return response.json();
+      })
+      .then(function(data){if(data&&data.success&&typeof openVipChannel==='function')openVipChannel();})
+      .catch(function(){if(typeof openVipChannel==='function')openVipChannel();});
+  }
 })();
-</script>
-
-
-<script id="vipProfileVideoBoot">
-window.switchStandaloneTab=function(tab){
- if(tab!=='video'&&tab!=='profile')return;
- document.body.classList.add('vip-channel-mode');
- document.body.classList.toggle('video-view',tab==='video');
- document.body.classList.toggle('profile-view',tab==='profile');
- document.querySelectorAll('.vc-bottom-nav [data-vc-nav]').forEach(function(btn){
-   btn.classList.toggle('active',btn.getAttribute('data-vc-nav')===tab);
- });
- if(tab==='video'){
-   window.showPage('vipChannelPage');
-   if(typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
-   if(typeof window.renderVipVideoFeed==='function')window.renderVipVideoFeed();
- }else{
-   window.showPage('homePage');
-   if(typeof window.syncStandaloneProfile==='function')window.syncStandaloneProfile();
-   if(typeof window.loadUser==='function')window.loadUser();
- }
- window.scrollTo(0,0);
-};
 </script>
 </body></html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
