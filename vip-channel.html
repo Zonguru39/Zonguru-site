@@ -1921,8 +1921,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   const originalShowPage=window.showPage;
   if(typeof originalShowPage!=='function'){console.error('VIP Channel page router is unavailable');return;}
   window.showPage=function(id){
+    document.body.classList.add('vip-channel-mode');
     if(id!=='vipChannelPage')return;
     return originalShowPage.call(window,'vipChannelPage');
+  };
+  window.openVipChannelSubPage=function(){
+    document.body.classList.add('vip-channel-mode');
+    return window.showPage('vipChannelPage');
   };
   window.lockVipChannel=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
