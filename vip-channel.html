@@ -711,7 +711,7 @@ async function loadNotifications(){
   if(host)host.innerHTML=rows.length?rows.map(n=>{
    const m=n.metadata||{};
    let details='';
-   if(n.type==='login_security'||n.type==='register_security')details='<p><b>'+esc(T('Device'))+':</b> '+esc(m.device||'Unknown')+'</p><p><b>'+esc(T('IP address'))+':</b> '+esc(m.ip||'Unknown')+'</p>';
+   if(n.type==='login_security'||n.type==='register_security')details='<p><b>'+esc(T('Device'))+':</b> '+esc(m.device||'Unknown')+'</p><p><b>'+esc(T('IP address'))+':</b> '+esc(m.ip||'Unknown')+'</p><p><b>'+esc(T(n.type==='login_security'?'Login time':'Registration time'))+':</b> '+esc(notificationTime(m.loginAt||m.registeredAt||n.createdAt))+'</p>';
    if(n.type==='register_security')details+='<p><b>'+esc(T('Registration time'))+':</b> '+esc(notificationTime(m.registeredAt||n.createdAt))+'</p>';
    if(Number(m.creditedUSDT)>0)details+='<p><b>'+esc(T('Credited'))+':</b> '+esc(Number(m.creditedUSDT).toFixed(2))+' USDT</p>';
    let bonusAction="";if(n.type==="bonus_reward"&&m.bonusId){const bonus=bonusRows.find(x=>String(x._id)===String(m.bonusId));if(bonus){const expired=bonus.status==="expired"||new Date(bonus.expiresAt)<=new Date();if(bonus.status==="claimed")bonusAction='<p><b>'+esc(T("Claimed"))+'</b></p>';else if(expired)bonusAction='<p><b>'+esc(T("Expired"))+'</b></p>';else bonusAction='<p>'+esc(T("Expires"))+': '+esc(notificationTime(bonus.expiresAt))+'</p><button type="button" class="claim-bonus-btn" data-claim-bonus="'+esc(bonus._id)+'">'+esc(T("Claim bonus"))+' · '+esc(Number(bonus.amountUSDT).toFixed(2))+' USDT</button>';}}
