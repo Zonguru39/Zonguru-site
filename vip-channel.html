@@ -1943,7 +1943,22 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
   const vipPage=document.getElementById('vipChannelPage');
   if(vipPage)vipPage.classList.add('active');
-  if(typeof openVipChannel==='function')openVipChannel();
+  if(typeof openVipChannel==='function'){
+    fetch(API+'/api/me/vip-channel/status',{headers:{Authorization:'Bearer '+localStorage.getItem('zonguru_token')}})
+      .then(function(response){
+        if(response.status===401){
+          localStorage.removeItem('zonguru_token');
+          localStorage.removeItem('zonguru_user');
+          sessionStorage.removeItem('zonguru_vip_channel_token');
+          location.replace('vip-channel-login.html');
+          return null;
+        }
+        if(!response.ok)throw new Error('VIP Channel login check failed');
+        return response.json();
+      })
+      .then(function(data){if(data&&data.success&&typeof openVipChannel==='function')openVipChannel();})
+      .catch(function(){if(typeof openVipChannel==='function')openVipChannel();});
+  }
 })();
 </script>
 </body></html>
