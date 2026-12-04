@@ -7,7 +7,8 @@
 <script>document.documentElement.classList.add('vip-channel-standalone');</script>
 <style id="vip-channel-hard-isolation">
 html.vip-channel-standalone body{background:#080b12!important;color:#f1dfb9!important}
-html.vip-channel-standalone body>:not(#vipChannelPage):not(#vipChannelVideos):not(#vipChannelLockModal):not(#vipChannelEventOrder):not(#vipChannelDemoRecords):not(#chat):not(.toast):not(.toast-container){display:none!important}
+/* Keep the original page wrappers visible; isolate only dashboard page sections. */
+html.vip-channel-standalone body .page:not(#vipChannelPage){display:none!important}
 html.vip-channel-standalone body>#vipChannelPage{display:block!important;min-height:100vh!important}
 html.vip-channel-standalone body>#vipChannelVideos.show,
 html.vip-channel-standalone body>#vipChannelLockModal.show,
@@ -1999,7 +2000,8 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     sessionStorage.removeItem('zonguru_vip_channel_token');
     localStorage.removeItem('zonguru_token');
     localStorage.removeItem('zonguru_user');
-    location.href='vip-channel-login.html';
+    localStorage.removeItem('zonguru_refresh_token');
+    location.replace('vip-channel-login.html?loggedout=1');
   };
   document.body.classList.add('vip-channel-mode');
   document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
