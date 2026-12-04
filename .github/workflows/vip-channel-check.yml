@@ -1,0 +1,27 @@
+name: VIP Channel page checks
+on:
+  push:
+    branches: [feature/vip-channel-independent-admin]
+  pull_request:
+    branches: [feature/vip-channel-gallery]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check VIP Channel inline scripts
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          for (const file of ['vip-channel-login.html','vip-channel-register.html','vip-channel.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+            if (!scripts.length) throw new Error('No inline script found in ' + file);
+            for (const [i, match] of scripts.entries()) new vm.Script(match[1], { filename: file + '#script' + i });
+          }
+          console.log('VIP Channel pages script syntax OK');
+          NODE
