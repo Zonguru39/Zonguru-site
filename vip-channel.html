@@ -766,7 +766,7 @@ function returnToVipChannel(){
  if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');return;}
  showPage('homePage');
 }
-function lockVipChannel(){sessionStorage.removeItem('zonguru_vip_channel_token');vipChannelItems=[];showPage('homePage')}
+function lockVipChannel(){sessionStorage.removeItem('zonguru_vip_channel_token');vipChannelItems=[];telegramSupportUrl='https://t.me/Zonguru_support';showPage('homePage')}
 async function vipChannelApi(path){
  const headers={'Content-Type':'application/json','Authorization':'Bearer '+token(),'X-Vip-Channel-Token':sessionStorage.getItem('zonguru_vip_channel_token')||''};
  const response=await fetch(API+path,{method:'GET',headers,cache:'no-store'}),data=await response.json().catch(()=>({}));
@@ -774,7 +774,7 @@ async function vipChannelApi(path){
  return data;
 }
 async function loadVipChannelContent(){
- try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent()}
+ try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}}
  catch(e){
   if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return}
   const gallery=document.getElementById('vipChannelGallery');if(gallery)gallery.innerHTML='<div class="vc-empty">'+esc(T(e.message||'Unable to load VIP Channel content.'))+'</div>';
