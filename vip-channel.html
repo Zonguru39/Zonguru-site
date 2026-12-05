@@ -7,7 +7,8 @@
 <script>document.documentElement.classList.add('vip-channel-standalone');</script>
 <style id="vip-channel-hard-isolation">
 html.vip-channel-standalone,html.vip-channel-standalone body{min-height:100%;margin:0;background:#080808!important;color:#f1dfb9!important}
-html.vip-channel-standalone body .page:not(#vipChannelPage):not(#accountPage):not(#accountDetailPage){display:none!important}
+html.vip-channel-standalone body .page:not(#vipChannelPage):not(#profilePage):not(#accountPage):not(#accountDetailPage){display:none!important}
+html.vip-channel-standalone body #profilePage.page.active{display:block!important;visibility:visible!important;opacity:1!important;min-height:100vh!important}
 html.vip-channel-standalone body #accountPage.page.active,html.vip-channel-standalone body #accountDetailPage.page.active{display:block!important;visibility:visible!important;opacity:1!important;min-height:100vh!important;padding:16px 12px 92px!important;background:radial-gradient(ellipse at top,#241018 0%,#100910 55%,#070607 100%)!important;color:#f1dfb9!important}
 html.vip-channel-standalone body #accountPage.page.active .card,html.vip-channel-standalone body #accountDetailPage.page.active .card{background:#171018!important;color:#f1dfb9!important;border:1px solid #59404f!important;box-shadow:0 8px 26px #0005!important}
 html.vip-channel-standalone body #accountPage.page.active .section-title,html.vip-channel-standalone body #accountDetailPage.page.active .section-title{color:#f1dfb9!important}
@@ -631,6 +632,43 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 <p style="font-size:11px;color:#888;line-height:1.55;margin:16px 0 0" data-i18n="aboutDisclaimer">Sweet is an independent member platform. Information shown in the service is provided for account and member reference.</p>
 </div></div></section>
 <section class="page" id="teamPage"><div class="card team-invite-card"><h2 class="section-title" data-i18n="Invite Friends">Invite Friends</h2><p style="margin:0;color:#667" data-i18n="inviteTitle">Invite friends to join Sweet and earn bonus points.</p><div class="team-code-box" style="margin-top:12px"><div class="team-code" id="referralCode">Loading...</div></div><div class="team-share-grid"><button onclick="copyReferral()" data-i18n="Copy Invite Code">Copy Invite Code</button><button onclick="shareReferral()" data-i18n="Share Invite">Share Invite</button></div><div class="team-note"><b data-i18n="inviteBonusTitle">🎁 Referral Bonus</b><br><span data-i18n="inviteBonusText">When your friend registers with your invite code, you both receive 20 bonus points. The bonus is added automatically after successful registration.</span></div><div class="team-stats"><div class="team-stat"><b id="referralCount">0</b><span data-i18n="Successful Referrals">Successful Referrals</span></div><div class="team-stat"><b id="referralBonus">0</b><span data-i18n="Bonus Points Earned">Bonus Points Earned</span></div></div><div id="teamList" style="margin-top:12px"><div class="empty">Loading...</div></div></div></section>
+<section class="page" id="profilePage">
+<style>
+#profilePage{min-height:100vh;background:radial-gradient(ellipse at top,#401326 0%,#190b17 48%,#09070b 100%);color:#fff;padding:0 0 28px}
+#profilePage .profile-hero{padding:28px 18px 22px;background:linear-gradient(135deg,#50172f,#1d1022 75%);border-bottom:1px solid #70405b}
+#profilePage .profile-user{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+#profilePage .profile-avatar{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f27aa7,#f2b15a);font-size:30px;border:3px solid #e9b2ca;overflow:hidden}
+#profilePage .profile-name{font-size:21px;font-weight:800}
+#profilePage .profile-vip{display:inline-block;margin-top:6px;padding:5px 11px;border-radius:18px;background:#57415d;color:#ffe2ad;font-weight:700;font-size:13px}
+#profilePage .profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#profilePage .profile-actions button{padding:14px 10px;border:1px solid #81516b;border-radius:12px;background:#44233e;color:white;font-size:15px;font-weight:700}
+#profilePage .profile-balance{margin:18px 14px 14px;border:1px solid #75415f;border-radius:14px;overflow:hidden;background:#2b1730}
+#profilePage .profile-balance-head{padding:13px 16px;background:linear-gradient(100deg,#d85e91,#e8a35b);font-weight:700}
+#profilePage .profile-balance-values{display:grid;grid-template-columns:1fr 1fr;padding:20px 10px;text-align:center}
+#profilePage .profile-balance-values>div+div{border-left:1px solid #795b79}
+#profilePage .profile-number{font-size:25px;font-weight:900;overflow-wrap:anywhere}
+#profilePage .profile-caption{color:#d2b8d0;font-size:13px;margin-top:7px}
+#profilePage .profile-menu{margin:14px;border:1px solid #59334f;border-radius:14px;background:#241323;padding:6px 14px}
+#profilePage .profile-menu button{display:flex;width:100%;align-items:center;gap:12px;padding:16px 2px;border:0;border-bottom:1px solid #54364d;background:transparent;color:#fff;text-align:left;font-size:16px}
+#profilePage .profile-menu button:last-child{border-bottom:0}
+#profilePage .profile-menu .arrow{margin-left:auto;color:#cba8c4}
+</style>
+<div class="profile-hero">
+ <button type="button" onclick="returnToVipChannel()" style="border:0;background:transparent;color:#f7dbe8;font-size:15px;padding:0 0 20px">‹ Back to Sweet</button>
+ <div class="profile-user"><div class="profile-avatar" id="sweetProfileAvatar">♙</div><div><div class="profile-name" id="sweetProfileUsername">Loading account…</div><div class="profile-vip" id="sweetProfileVip">VIP —</div></div></div>
+ <div class="profile-actions"><button type="button" onclick="showPage('depositPage')">▣ &nbsp; Wallet</button><button type="button" onclick="showPage('withdrawPage')">▤ &nbsp; Withdraw</button></div>
+</div>
+<div class="profile-balance"><div class="profile-balance-head">Balance</div><div class="profile-balance-values">
+<div><div class="profile-number" id="sweetProfileBalance">—</div><div class="profile-caption">Available Balance (USDT)</div></div>
+<div><div class="profile-number" id="sweetProfileCredit">—</div><div class="profile-caption">Credit Points</div></div>
+</div></div>
+<div class="profile-menu">
+<button type="button" onclick="showPage('transactionsPage')">▥ &nbsp; Transaction History <span class="arrow">›</span></button>
+<button type="button" onclick="showPage('accountPage')">♙ &nbsp; Personal Info <span class="arrow">›</span></button>
+<button type="button" onclick="openChat()">☏ &nbsp; Customer Service <span class="arrow">›</span></button>
+<button type="button" onclick="showPage('messagesPage')">▤ &nbsp; Message Center <span class="arrow">›</span></button>
+</div>
+</section>
 <section class="page" id="accountPage">
 <div class="card">
   <button type="button" class="secondary" onclick="returnToVipChannel()" style="margin-bottom:14px">‹ Back to VIP Channel</button>
@@ -1090,6 +1128,7 @@ function showPage(id){
  if(id==='eventsPage')loadEventsContent();
  if(id==='messagesPage'){navMessages.classList.add('active');loadMessages()}
  if(id==='accountPage'||id==='accountDetailPage')navAccount.classList.add('active');
+ if(id==='profilePage'){loadUser();}
  if(id==='teamPage')loadTeam();
  scrollTo(0,0);
 }
@@ -1157,7 +1196,8 @@ async function selectCurrency(code){
   }
 }
 let _syncBusy=false,_lastServerState='';
-async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
+async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;
+const profileName=document.getElementById('sweetProfileUsername');if(profileName)profileName.textContent=name;const profileBalance=document.getElementById('sweetProfileBalance');if(profileBalance)profileBalance.textContent=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:selectedBalance).toFixed(2);const profileCredit=document.getElementById('sweetProfileCredit');if(profileCredit)profileCredit.textContent=Number(u.creditScore??0).toFixed(0);const profileVip=document.getElementById('sweetProfileVip');if(profileVip)profileVip.textContent='VIP '+Number(u.vipLevel||0);const profileAvatar=document.getElementById('sweetProfileAvatar');if(profileAvatar&&u.avatarUrl){profileAvatar.innerHTML='<img src="'+esc(u.avatarUrl)+'" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';}_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
 let depositMethod='',depositCoin='',depositNetwork='';
 let depositAddresses={};
 async function loadDepositAddresses(){
@@ -2025,12 +2065,12 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   var originalShowPage=window.showPage;
   window.showPage=function(id){
     document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage');
-    if(id!=='vipChannelPage'&&id!=='accountPage'&&id!=='accountDetailPage')return;
+    if(id!=='vipChannelPage'&&id!=='profilePage'&&id!=='accountPage'&&id!=='accountDetailPage')return;
     if(typeof originalShowPage==='function')return originalShowPage.call(window,id);
     if(vipPage){document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});vipPage.classList.add('active');}
     if(sessionStorage.getItem('zonguru_vip_channel_token')&&typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
   };
-  window.openVipChannelProfile=function(){window.showPage('accountPage');};
+  window.openVipChannelProfile=function(){window.showPage('profilePage');};
   window.openVipChannelSubPage=function(){window.showPage('vipChannelPage');};
   window.lockVipChannel=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
