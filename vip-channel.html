@@ -2032,13 +2032,28 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   var vipPage=document.getElementById('vipChannelPage');
   if(vipPage){vipPage.classList.add('active');vipPage.style.display='block';vipPage.style.visibility='visible';}
 
+  // Keep the VIP bottom navigation mounted while switching between the
+  // standalone channel and its separate Profile page.
+  var vipNav=vipPage&&vipPage.querySelector('.vc-bottom-nav');
+  if(vipNav&&vipNav.parentElement!==document.body)document.body.appendChild(vipNav);
+
   var originalShowPage=window.showPage;
   window.showPage=function(id){
-    document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage');
+    var isVipPage=id==='vipChannelPage';
+    document.body.classList.toggle('vip-channel-mode',isVipPage);
+    // The boot code initially forces this page visible. Always reverse that
+    // inline display when navigating to Account/Profile to prevent page stacking.
+    if(vipPage)vipPage.style.display=isVipPage?'block':'none';
+    if(vipNav)vipNav.style.display='grid';
     if(id!=='vipChannelPage'&&id!=='accountPage'&&id!=='accountDetailPage')return;
-    if(typeof originalShowPage==='function')return originalShowPage.call(window,id);
-    if(vipPage){document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});vipPage.classList.add('active');}
-    if(sessionStorage.getItem('zonguru_vip_channel_token')&&typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
+    if(typeof originalShowPage==='function')originalShowPage.call(window,id);
+    else if(vipPage){document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});(isVipPage?vipPage:document.getElementById(id)).classList.add('active');}
+    if(vipNav){
+      vipNav.querySelectorAll('[data-vc-nav]').forEach(function(button){
+        button.classList.toggle('active',isVipPage?button.dataset.vcNav==='home':button.dataset.vcNav==='profile');
+      });
+    }
+    if(isVipPage&&sessionStorage.getItem('zonguru_vip_channel_token')&&typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
   };
   window.openVipChannelProfile=function(){window.showPage('accountPage');return false;};
   window.openVipChannelSubPage=function(){window.showPage('vipChannelPage');};
