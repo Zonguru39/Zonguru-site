@@ -1026,7 +1026,7 @@ function showPage(id){
  if(id==='homePage')navHome.classList.add('active');
  if(id==='vipPage')renderVipLevelsInto(document.getElementById('vipPageContent'));
  if(id==='luckySpinPage')loadLuckySpinTickets();
- if(id==='vipChannelPage'){syncVipChannelProfile();loadVipChannelContent();}
+ if(id==='vipChannelPage'){const vipPage=document.getElementById('vipChannelPage');if(vipPage)vipPage.classList.remove('profile-open');document.querySelectorAll('[data-vc-nav]').forEach(button=>button.classList.toggle('active',button.dataset.vcNav==='home'));syncVipChannelProfile();loadVipChannelContent();}
  if(id==='productsPage'){navProducts.classList.add('active');loadProducts()}
  if(id==='transactionsPage'){navHistory.classList.add('active');loadTransactions()}
  if(id==='depositPage')loadDepositAddresses();
