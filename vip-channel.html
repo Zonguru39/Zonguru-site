@@ -2053,7 +2053,6 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
         button.classList.toggle('active',isVipPage?button.dataset.vcNav==='home':button.dataset.vcNav==='profile');
       });
     }
-    if(isVipPage&&sessionStorage.getItem('zonguru_vip_channel_token')&&typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
   };
   window.openVipChannelProfile=function(){window.showPage('accountPage');return false;};
   window.openVipChannelSubPage=function(){window.showPage('vipChannelPage');};
