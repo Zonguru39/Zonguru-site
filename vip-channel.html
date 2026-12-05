@@ -2070,7 +2070,20 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     if(vipPage){document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});vipPage.classList.add('active');}
     if(sessionStorage.getItem('zonguru_vip_channel_token')&&typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
   };
-  window.openVipChannelProfile=function(){window.showPage('profilePage');};
+  window.openVipChannelProfile=function(){
+    var profile=document.getElementById('profilePage');
+    if(!profile)return false;
+    document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active');page.style.display='';});
+    document.body.classList.remove('vip-channel-mode');
+    document.body.classList.remove('products-mode');
+    profile.classList.add('active');
+    profile.style.display='block';
+    profile.style.visibility='visible';
+    profile.style.opacity='1';
+    if(typeof window.loadUser==='function')window.loadUser();
+    window.scrollTo(0,0);
+    return false;
+  };
   window.openVipChannelSubPage=function(){window.showPage('vipChannelPage');};
   window.lockVipChannel=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
