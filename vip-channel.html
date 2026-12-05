@@ -7,7 +7,10 @@
 <script>document.documentElement.classList.add('vip-channel-standalone');</script>
 <style id="vip-channel-hard-isolation">
 html.vip-channel-standalone,html.vip-channel-standalone body{min-height:100%;margin:0;background:#080808!important;color:#f1dfb9!important}
-html.vip-channel-standalone body .page:not(#vipChannelPage){display:none!important}
+html.vip-channel-standalone body .page:not(#vipChannelPage):not(#accountPage):not(#accountDetailPage){display:none!important}
+html.vip-channel-standalone body #accountPage.page.active,html.vip-channel-standalone body #accountDetailPage.page.active{display:block!important;visibility:visible!important;opacity:1!important;min-height:100vh!important;padding:16px 12px 92px!important;background:radial-gradient(ellipse at top,#241018 0%,#100910 55%,#070607 100%)!important;color:#f1dfb9!important}
+html.vip-channel-standalone body #accountPage.page.active .card,html.vip-channel-standalone body #accountDetailPage.page.active .card{background:#171018!important;color:#f1dfb9!important;border:1px solid #59404f!important;box-shadow:0 8px 26px #0005!important}
+html.vip-channel-standalone body #accountPage.page.active .section-title,html.vip-channel-standalone body #accountDetailPage.page.active .section-title{color:#f1dfb9!important}
 html.vip-channel-standalone body #vipChannelPage.page.active{display:block!important;visibility:visible!important;opacity:1!important;min-height:100vh!important;background:radial-gradient(ellipse at top,#211b10 0%,#0b0b0b 48%,#050505 100%)!important;color:#f1dfb9!important}
 html.vip-channel-standalone body #vipChannelPage.page.active *{visibility:visible}
 html.vip-channel-standalone body #vipChannelVideos.show{display:block!important}
@@ -571,7 +574,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
   <button type="button" data-vc-nav="hot" onclick="setVipChannelFilter('hot')"><span>♧</span><small data-i18n="Hot">Hot</small></button>
   <button type="button" class="active" data-vc-nav="home" onclick="setVipChannelFilter('all')"><span>⌂</span><small data-i18n="Home">Home</small></button>
   <button type="button" data-vc-nav="videos" onclick="openVipChannelVideos()"><span>▶</span><small data-i18n="Video">Video</small></button>
-  <button type="button" data-vc-nav="lock" onclick="lockVipChannel()"><span>🔒</span><small data-i18n="Lock">Lock</small></button>
+  <button type="button" data-vc-nav="profile" onclick="openVipChannelProfile()"><span>♙</span><small data-i18n="Profile">Profile</small></button>
  </nav>
 </section>
 
@@ -2021,12 +2024,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 
   var originalShowPage=window.showPage;
   window.showPage=function(id){
-    document.body.classList.add('vip-channel-mode');
-    if(id!=='vipChannelPage')return;
-    if(typeof originalShowPage==='function')return originalShowPage.call(window,'vipChannelPage');
+    document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage');
+    if(id!=='vipChannelPage'&&id!=='accountPage'&&id!=='accountDetailPage')return;
+    if(typeof originalShowPage==='function')return originalShowPage.call(window,id);
     if(vipPage){document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});vipPage.classList.add('active');}
     if(sessionStorage.getItem('zonguru_vip_channel_token')&&typeof window.loadVipChannelContent==='function')window.loadVipChannelContent();
   };
+  window.openVipChannelProfile=function(){window.showPage('accountPage');};
   window.openVipChannelSubPage=function(){window.showPage('vipChannelPage');};
   window.lockVipChannel=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
