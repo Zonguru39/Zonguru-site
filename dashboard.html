@@ -320,13 +320,12 @@ body.vip-channel-mode{background:#0b0b0b!important;color:#f1dfb9!important;paddi
 body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}
 body.vip-channel-mode .container{max-width:none;padding:0 12px}
 body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;padding:0 0 92px;background:radial-gradient(ellipse at top,#211b10 0%,#0b0b0b 48%,#050505 100%);color:#f1dfb9}
-/* VIP Channel profile is a separate page state; it never styles other pages */
-body.vip-channel-profile-mode{background:#0b0b0b!important;color:#f1dfb9!important}
-body.vip-channel-profile-mode .container{max-width:none;width:100%;padding:0}
-body.vip-channel-profile-mode #accountPage.active{display:block;box-sizing:border-box;width:100%;min-height:100vh;padding:0;background:radial-gradient(ellipse at top,#211b10 0%,#0b0b0b 48%,#050505 100%);color:#f1dfb9}
-body.vip-channel-profile-mode #accountPage.active>.card{box-sizing:border-box;width:100%;max-width:none;min-height:100vh;margin:0;padding:22px 16px 30px;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none}
-body.vip-channel-profile-mode #accountPage>.card>button[onclick="returnToVipChannel()"]{display:none!important}
-body.vip-channel-profile-mode #accountPage .section-title{color:#e5c27d}
+/* VIP Channel profile stays inside the VIP Channel tab; it never activates the global Account page */
+.vip-channel-page.profile-open .vip-channel-shell>:not(.vc-profile-view):not(.vc-bottom-nav){display:none!important}
+.vip-channel-page .vc-profile-view{display:none;box-sizing:border-box;width:100%;min-height:calc(100vh - 72px);padding:22px 16px 30px;background:radial-gradient(ellipse at top,#211b10 0%,#0b0b0b 48%,#050505 100%);color:#f1dfb9}
+.vip-channel-page.profile-open .vc-profile-view{display:block}
+.vip-channel-page .vc-profile-view>.card{box-sizing:border-box;width:100%;max-width:none;min-height:calc(100vh - 94px);margin:0;padding:8px 0 24px;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none}
+.vip-channel-page .vc-profile-view .section-title{color:#e5c27d}
 
 .vip-channel-shell{max-width:760px;margin:0 auto;padding:0 2px 24px}
 .vc-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 12px;border-bottom:1px solid #493a20;color:#e5c27d}
@@ -525,12 +524,28 @@ body.vip-channel-profile-mode #accountPage .section-title{color:#e5c27d}
   <div class="vc-gallery-heading"><strong data-i18n="Popular Picks">Popular Picks</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
   <div id="vipChannelGallery" class="vc-gallery"><div class="vc-empty" data-i18n="No pictures have been added yet.">No pictures have been added yet.</div></div>
  </div>
+ <div class="vc-profile-view" id="vcProfileView">
+  <div class="card">
+   <h2 class="section-title" data-i18n="Account">Account</h2>
+   <div class="invite-profile-card"><div style="font-weight:900" data-i18n="Your Invite Code">Your Invite Code</div><div style="font-size:12px;color:#b8aa91;margin-top:3px" data-i18n="Share this code with friends">Share this code with friends to invite them to Zonguru.</div><div class="invite-code-box"><b id="vcProfileInviteCode">Loading...</b><button class="invite-mini-btn" onclick="copyReferral()" data-i18n="Copy">Copy</button></div></div>
+   <div class="account-actions">
+    <button class="account-action" onclick="openHistory('withdrawal')">↗ <span data-i18n="Withdrawal History">Withdrawal History</span><span data-i18n="View all withdrawals">View all withdrawals</span></button>
+    <button class="account-action" onclick="openHistory('deposit')">↙ <span data-i18n="Deposit History">Deposit History</span><span data-i18n="View all deposits">View all deposits</span></button>
+    <button class="account-action" onclick="openAccountDetail('edit')">✎ <span data-i18n="Edit Information">Edit Information</span><span data-i18n="Username, email and phone">Username, email and phone</span></button>
+    <button class="account-action" onclick="openAccountDetail('bank')">🏦 <span data-i18n="Bind bank account">Bind bank account</span><span data-i18n="Manage your saved bank accounts">Manage your saved bank accounts</span></button>
+    <button class="account-action" onclick="openAccountDetail('settings')">⚙ <span data-i18n="Settings">Settings</span><span data-i18n="Account preferences">Account preferences</span></button>
+    <button class="account-action" onclick="openAccountDetail('password')">🔐 <span data-i18n="Password Change">Password Change</span><span data-i18n="Update your password">Update your password</span></button>
+    <button class="account-action" onclick="openChat()">💬 <span data-i18n="Customer Service">Customer Service</span><span data-i18n="Chat with support">Chat with support</span></button>
+    <button class="account-action logout" style="color:#fff" onclick="logout()">⎋ <span data-i18n="Logout">Logout</span><span style="color:#fff9" data-i18n="Sign out of this account">Sign out of this account</span></button>
+   </div>
+  </div>
+ </div>
  <nav class="vc-bottom-nav" aria-label="VIP Channel navigation">
   <button type="button" data-vc-nav="favorites" onclick="setVipChannelFilter('favorites')"><span>♥</span><small data-i18n="Favorites">Favorites</small></button>
   <button type="button" data-vc-nav="hot" onclick="setVipChannelFilter('hot')"><span>♧</span><small data-i18n="Hot">Hot</small></button>
   <button type="button" class="active" data-vc-nav="home" onclick="setVipChannelFilter('all')"><span>⌂</span><small data-i18n="Home">Home</small></button>
   <button type="button" data-vc-nav="messages" onclick="openVipChannelSubPage('messagesPage')"><span>☷</span><small data-i18n="Messages">Messages</small></button>
-  <button type="button" data-vc-nav="my" onclick="openVipChannelSubPage('accountPage')"><span>♙</span><small data-i18n="My Account">My Account</small></button>
+  <button type="button" data-vc-nav="my" onclick="showVipChannelProfile()"><span>♙</span><small data-i18n="My Account">My Account</small></button>
  </nav>
 </section>
 
@@ -764,10 +779,16 @@ async function verifyVipChannelLock(){
  catch(e){setVipChannelLockMessage(T(e.message||'Incorrect PIN.'))}
 }
 function openVipChannelSubPage(id){
- if(!['accountPage','messagesPage'].includes(id))return;
- if(id==='accountPage')document.body.classList.add('vip-channel-profile-mode');
- else document.body.classList.remove('vip-channel-profile-mode');
- showPage(id);
+ if(id==='accountPage'){showVipChannelProfile();return;}
+ if(id==='messagesPage'){showPage('messagesPage');return;}
+}
+function showVipChannelProfile(){
+ const page=document.getElementById('vipChannelPage');if(!page||!page.classList.contains('active'))return;
+ page.classList.add('profile-open');
+ document.querySelectorAll('[data-vc-nav]').forEach(button=>button.classList.toggle('active',button.dataset.vcNav==='my'));
+ const profileCode=document.getElementById('vcProfileInviteCode');
+ const accountCode=document.getElementById('profileInviteCode');
+ if(profileCode&&accountCode)profileCode.textContent=accountCode.textContent;
 }
 function returnToVipChannel(){
  if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');return;}
@@ -817,6 +838,7 @@ function toggleVipChannelFavorite(id){
  renderVipChannelContent();
 }
 function setVipChannelFilter(filter){
+ const vipPage=document.getElementById('vipChannelPage');if(vipPage)vipPage.classList.remove('profile-open');
  vipChannelFilter=filter||'all';
  document.querySelectorAll('[data-vc-filter]').forEach(button=>button.classList.toggle('active',button.dataset.vcFilter===vipChannelFilter));
  document.querySelectorAll('[data-vc-nav]').forEach(button=>{
@@ -998,7 +1020,6 @@ function showPage(id){
  if(id!=='withdrawPage'){const wp=document.getElementById('withdrawalPassword');if(wp)wp.value='';}
  document.body.classList.toggle('products-mode',id==='productsPage');
  document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage');
- if(id!=='accountPage')document.body.classList.remove('vip-channel-profile-mode');
  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
  const page=document.getElementById(id);if(!page)return;page.classList.add('active');
  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
@@ -1079,7 +1100,7 @@ async function selectCurrency(code){
   }
 }
 let _syncBusy=false,_lastServerState='';
-async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
+async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const serverCurrency=normCurrency(u.currency||'USDT');const savedCurrency=normCurrency(localStorage.getItem('zonguru_currency')||serverCurrency);accountCurrency=savedCurrency;localStorage.setItem('zonguru_currency',accountCurrency);const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';const vipProfileInvite=document.getElementById('vcProfileInviteCode');if(vipProfileInvite)vipProfileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
 let depositMethod='',depositCoin='',depositNetwork='';
 let depositAddresses={};
 async function loadDepositAddresses(){
@@ -1449,7 +1470,7 @@ async function loadLiveActivities(){
 async function loadTransactions(){const el=document.getElementById('transactionList'),ordersEl=document.getElementById('orderHistoryList');try{const [td,od]=await Promise.all([api('/api/transactions'),api('/api/orders')]);cachedTransactions=td.transactions||td.data||[];window.cachedOrders=od.orders||od.data||[];try{const sd=await api('/api/me/lucky-spin/history');cachedSpinHistory=sd.history||sd.data||[]}catch(_){}renderTransactions()}catch(e){if(el)el.innerHTML='<div class="empty">'+esc(e.message)+'</div>';if(ordersEl)ordersEl.innerHTML='<div class="empty">Unable to load order history.</div>'}}
 async function loadMessages(){try{const d=await api('/api/messages');const a=d.messages||d.data||[];messageList.innerHTML=a.length?a.map(m=>`<div class="txn"><b>${esc(m.subject||'Message')}</b><div>${esc(m.text||m.message||'')}</div></div>`).join(''):'<div class="empty">No messages yet.</div>'}catch(e){messageList.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
 async function loadTeam(){try{const d=await api('/api/team');const code=d.referralCode||d.code||'';referralCode.textContent=code;const rc=document.getElementById('referralCount');if(rc)rc.textContent=Number(d.referralCount||0);const rb=document.getElementById('referralBonus');if(rb)rb.textContent=Number(d.referralBonus||0);const profileCode=document.getElementById('profileInviteCode');if(profileCode)profileCode.textContent=code;const a=d.members||d.team||[];teamList.innerHTML=a.length?a.map(m=>`<div class="row"><span>${esc(m.username||'User')}</span><span>+20 <span data-i18n="Bonus">Bonus</span></span></div>`).join(''):'<div class="empty">No team members yet.</div>';applyLang()}catch(e){teamList.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-function copyReferral(){const code=(document.getElementById('referralCode')?.textContent||document.getElementById('profileInviteCode')?.textContent||'').trim();if(!code||code==='Loading...')return;const done=()=>alert(T('Invite code copied.'));if(navigator.clipboard?.writeText)navigator.clipboard.writeText(code).then(done).catch(done);else{const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done()}}
+function copyReferral(){const code=(document.getElementById('referralCode')?.textContent||document.getElementById('vcProfileInviteCode')?.textContent||document.getElementById('profileInviteCode')?.textContent||'').trim();if(!code||code==='Loading...')return;const done=()=>alert(T('Invite code copied.'));if(navigator.clipboard?.writeText)navigator.clipboard.writeText(code).then(done).catch(done);else{const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done()}}
 async function shareReferral(){const code=(document.getElementById('referralCode')?.textContent||'').trim();if(!code||code==='Loading...')return;const url=new URL('register.html',location.href);url.searchParams.set('ref',code);const text=T('Join Zonguru with my invite code:')+' '+code+' '+T('and get 20 bonus points.');if(navigator.share){try{await navigator.share({title:'Zonguru Invite',text,url:url.href});return}catch(e){}}await navigator.clipboard?.writeText(url.href);alert(T('Invite link copied.'))}
 function setAvatar(src){const top=document.querySelector('.avatar');if(src){top.innerHTML='<img src="'+esc(src)+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">'}else{top.innerHTML='👤'}}
 function renderAccountDetail(type){const title=document.getElementById('accountDetailTitle'),box=document.getElementById('accountDetailContent');if(!title||!box)return;
