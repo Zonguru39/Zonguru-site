@@ -320,6 +320,12 @@ body.vip-channel-mode{background:#0b0b0b!important;color:#f1dfb9!important;paddi
 body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}
 body.vip-channel-mode .container{max-width:none;padding:0 12px}
 body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;padding:0 0 92px;background:radial-gradient(ellipse at top,#211b10 0%,#0b0b0b 48%,#050505 100%);color:#f1dfb9}
+/* VIP Channel profile: reuse the existing account content as a full-screen view */
+body.vip-channel-mode #accountPage.active{display:block;min-height:100vh;padding:0;background:radial-gradient(ellipse at top,#211b10 0%,#0b0b0b 48%,#050505 100%);color:#f1dfb9}
+body.vip-channel-mode #accountPage.active>.card{box-sizing:border-box;width:100%;max-width:none;min-height:100vh;margin:0;padding:22px 16px 30px;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none}
+body.vip-channel-mode #accountPage>.card>button[onclick="returnToVipChannel()"]{display:none!important}
+body.vip-channel-mode #accountPage .section-title{color:#e5c27d}
+
 .vip-channel-shell{max-width:760px;margin:0 auto;padding:0 2px 24px}
 .vc-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 12px;border-bottom:1px solid #493a20;color:#e5c27d}
 .vc-topbar strong{font-size:18px;letter-spacing:.3px}
@@ -757,7 +763,7 @@ async function verifyVipChannelLock(){
 }
 function openVipChannelSubPage(id){
  if(!['accountPage','messagesPage'].includes(id))return;
- document.body.classList.remove('vip-channel-mode');
+ if(id!=='accountPage')document.body.classList.remove('vip-channel-mode');
  showPage(id);
 }
 function returnToVipChannel(){
@@ -988,7 +994,8 @@ function showPage(id){
  if(id==='vipChannelPage'&&!sessionStorage.getItem('zonguru_vip_channel_token')){openVipChannel();return;}
  if(id!=='withdrawPage'){const wp=document.getElementById('withdrawalPassword');if(wp)wp.value='';}
  document.body.classList.toggle('products-mode',id==='productsPage');
- document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage');
+ const keepVipChannelProfileMode=id==='accountPage'&&document.body.classList.contains('vip-channel-mode');
+ document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage'||keepVipChannelProfileMode);
  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
  const page=document.getElementById(id);if(!page)return;page.classList.add('active');
  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
