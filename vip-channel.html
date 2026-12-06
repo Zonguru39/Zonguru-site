@@ -491,38 +491,45 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 
 <style id="vipStandaloneIsolation">body.vip-channel-mode .page:not(#vipChannelPage){display:none!important}body.vip-channel-mode #vipChannelPage{display:block!important}body.vip-channel-mode .top,body.vip-channel-mode .tools,body.vip-channel-mode .bottom{display:none!important}body.vip-channel-mode .container{max-width:none!important}</style>
 <style id="vip-activation-record-layout-fix">
-/* Keep activation records in a single full-width vertical column on phones */
-#vipChannelDemoRecords{
- position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;
+/* Override the higher-specificity standalone flex rule that placed the heading beside the records. */
+html.vip-channel-standalone body #vipChannelDemoRecords.show{
+ display:block!important;position:fixed!important;inset:0!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;
  min-width:0!important;box-sizing:border-box!important;overflow-x:hidden!important;
- padding:0 0 calc(20px + env(safe-area-inset-bottom))!important;
+ overflow-y:auto!important;padding:0 0 calc(20px + env(safe-area-inset-bottom))!important;
 }
-#vipChannelDemoRecords.show{display:block!important}
-#vipChannelDemoRecords .vc-event-records-head{
+html.vip-channel-standalone body #vipChannelDemoRecords.show .vc-event-records-head{
  display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;
- align-items:center!important;width:100%!important;box-sizing:border-box!important;
- gap:8px!important;padding:14px 12px!important;
+ align-items:center!important;gap:8px!important;width:100%!important;
+ max-width:none!important;box-sizing:border-box!important;padding:14px 12px!important;
 }
-#vipChannelDemoRecords .vc-event-records-head strong{
- min-width:0!important;text-align:center!important;overflow-wrap:anywhere!important;
+html.vip-channel-standalone body #vipChannelDemoRecords.show .vc-event-records-head strong{
+ display:block!important;min-width:0!important;text-align:center!important;
+ overflow-wrap:anywhere!important;
 }
-#vcEventDemoRecordList{
- display:flex!important;flex-direction:column!important;align-items:stretch!important;
- justify-content:flex-start!important;gap:12px!important;width:100%!important;
- max-width:760px!important;box-sizing:border-box!important;margin:0 auto!important;
+html.vip-channel-standalone body #vipChannelDemoRecords.show #vcEventDemoRecordList{
+ display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+ gap:12px!important;width:100%!important;max-width:760px!important;
+ min-width:0!important;box-sizing:border-box!important;margin:0 auto!important;
  padding:12px!important;
 }
-#vcEventDemoRecordList .vc-event-record-card{
+html.vip-channel-standalone body #vipChannelDemoRecords.show #vcEventDemoRecordList .vc-event-record-card{
  display:block!important;position:relative!important;float:none!important;
- width:100%!important;max-width:none!important;min-width:0!important;
- box-sizing:border-box!important;margin:0!important;padding:18px 15px!important;
- overflow-wrap:anywhere!important;word-break:normal!important;
+ flex:0 0 auto!important;width:100%!important;max-width:none!important;
+ min-width:0!important;box-sizing:border-box!important;margin:0!important;
+ padding:18px 15px!important;overflow-wrap:anywhere!important;word-break:normal!important;
 }
-#vcEventDemoRecordList .vc-event-record-status{max-width:55%;text-align:center}
-#vcEventDemoRecordList .vc-event-record-value{margin-top:10px!important;text-align:right!important}
-@media(min-width:620px){
- #vcEventDemoRecordList{padding:16px 20px!important}
- #vcEventDemoRecordList .vc-event-record-card{padding:20px!important}
+html.vip-channel-standalone body #vipChannelDemoRecords.show #vcEventDemoRecordList .vc-event-record-status{
+ max-width:55%!important;white-space:normal!important;text-align:center!important;
+}
+html.vip-channel-standalone body #vipChannelDemoRecords.show #vcEventDemoRecordList .vc-event-record-line{
+ display:block!important;width:100%!important;min-width:0!important;
+ overflow-wrap:anywhere!important;line-height:1.65!important;margin:7px 0!important;
+}
+html.vip-channel-standalone body #vipChannelDemoRecords.show #vcEventDemoRecordList .vc-event-record-value{
+ display:block!important;width:100%!important;box-sizing:border-box!important;
+ margin:12px 0 0!important;text-align:right!important;
 }
 </style>
 <style id="vip-channel-video-page-style">
