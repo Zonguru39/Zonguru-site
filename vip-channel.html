@@ -1813,7 +1813,7 @@ if(type==='edit'||type==='photo'){title.textContent=type==='photo'?'Profile Phot
 api('/api/me').then(d=>{const u=d.user||d;document.getElementById('profileUsername').value=u.username||'';document.getElementById('profileEmail').value=u.email||'';document.getElementById('profilePhone').value=u.phone||'';window._profileAvatar=u.avatarUrl||'';if(u.avatarUrl){setAvatar(u.avatarUrl);document.getElementById('photoStatus').textContent='Photo saved'}else{document.getElementById('photoStatus').textContent='No photo saved'}}).catch(()=>{const u=JSON.parse(localStorage.getItem('zonguru_user')||'{}');document.getElementById('profileUsername').value=u.username||'';document.getElementById('profileEmail').value=u.email||'';document.getElementById('profilePhone').value=u.phone||'';window._profileAvatar=u.avatarUrl||''});}
 else if(type==='withdrawPassword'){
  title.textContent='Set Withdrawal Password';
- box.innerHTML='<div class="form-group"><label>New Withdrawal Password</label><input id="newWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><div class="form-group"><label>Confirm Withdrawal Password</label><input id="confirmWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><button class="primary" onclick="saveWithdrawalPassword(false)">Save Withdrawal Password</button>';
+ box.innerHTML='<div class="form-group"><label>New Withdrawal Password</label><input id="accountNewWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><div class="form-group"><label>Confirm Withdrawal Password</label><input id="accountConfirmWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><button class="primary" onclick="saveWithdrawalPassword(false)">Save Withdrawal Password</button>';
 }else if(type==='bank'||type==='bankAdd'){
  title.textContent='Bind Bank Account';
  box.innerHTML='<div id="bankBindingContent"><div class="empty">Loading...</div></div>';
@@ -1825,7 +1825,7 @@ loadUser();showPage('accountDetailPage');applyLang();}async function renderBankB
  try{
   const sec=await loadWithdrawalSecurity();
   if(!sec.withdrawalPasswordSet){
-   box.innerHTML='<p style="color:#666;line-height:1.5" data-i18n="Set your withdrawal password first. The same password is required for bank and crypto withdrawals.">Set your withdrawal password first. The same password is required for bank and crypto withdrawals.</p><div class="form-group"><label data-i18n="New Withdrawal Password">New Withdrawal Password</label><input id="newWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><div class="form-group"><label data-i18n="Confirm Withdrawal Password">Confirm Withdrawal Password</label><input id="confirmWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><button class="primary" onclick="saveWithdrawalPassword(true)" data-i18n="Save and Continue">Save and Continue</button>';applyLang();
+   box.innerHTML='<p style="color:#666;line-height:1.5" data-i18n="Set your withdrawal password first. The same password is required for bank and crypto withdrawals.">Set your withdrawal password first. The same password is required for bank and crypto withdrawals.</p><div class="form-group"><label data-i18n="New Withdrawal Password">New Withdrawal Password</label><input id="accountNewWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><div class="form-group"><label data-i18n="Confirm Withdrawal Password">Confirm Withdrawal Password</label><input id="accountConfirmWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><button class="primary" onclick="saveWithdrawalPassword(true)" data-i18n="Save and Continue">Save and Continue</button>';applyLang();
    return;
   }
   const accounts=sec.bankAccounts||[];
@@ -1876,7 +1876,7 @@ async function editBankAccount(id){
  }catch(e){showSuccessModal('Unable to edit bank account',e.message||'Please try again.')}
 }
 async function saveWithdrawalPassword(continueToBank){
- const password=document.getElementById('newWithdrawalPassword')?.value||'',confirm=document.getElementById('confirmWithdrawalPassword')?.value||'';
+ const password=document.getElementById('accountNewWithdrawalPassword')?.value||'',confirm=document.getElementById('accountConfirmWithdrawalPassword')?.value||'';
  if(password.length<6)return showSuccessModal(T('Password not saved'),T('Withdrawal password must be at least 6 characters.'));
  if(password!==confirm)return showSuccessModal(T('Password not saved'),T('The two passwords do not match.'));
  try{
