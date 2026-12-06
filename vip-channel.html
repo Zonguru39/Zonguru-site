@@ -1094,23 +1094,24 @@ function resolveVipChannelEmbed(raw){
   const u=new URL(String(raw||'').trim());
   if(u.protocol!=='https:'||u.username||u.password)return null;
   const host=u.hostname.toLowerCase();
+  const parts=u.pathname.split('/').filter(Boolean);
   let id='';
   if(host==='youtu.be'){
-   id=u.pathname.split('/').filter(Boolean)[0]||'';
+   id=parts[0]||'';
    if(id)return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0';
   }
-  if(/(^|\\.)youtube\\.com$/.test(host)||host==='youtube-nocookie.com'){
+  if(host.endsWith('youtube.com')||host==='youtube-nocookie.com'){
    if(u.pathname==='/watch')id=u.searchParams.get('v')||'';
-   else if(/^\\/(shorts|live)\\//.test(u.pathname))id=u.pathname.split('/')[2]||'';
-   else if(/^\\/embed\\//.test(u.pathname))id=u.pathname.split('/')[2]||'';
+   else if(['shorts','live','embed'].includes(parts[0]))id=parts[1]||'';
    if(id)return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0';
   }
   if(host==='vimeo.com'||host==='www.vimeo.com'||host==='player.vimeo.com'){
-   const match=u.pathname.match(/(?:^|\\/)video\\/(\\d+)|^\\/(\\d+)/);
-   if(match){id=match[1]||match[2];return 'https://player.vimeo.com/video/'+id}
+   const videoIndex=parts.indexOf('video');
+   id=videoIndex>=0?parts[videoIndex+1]:(parts[0]||'');
+   if(/^\d+$/.test(id))return 'https://player.vimeo.com/video/'+id;
   }
   // Other providers must supply an explicit embed/player URL, not an ordinary search or watch page.
-  const explicitEmbed=/(^|\\.)((embed|player)\\.)/.test(host)||/\\/(embed|embedframe|player|video-embed)(\\/|$)/i.test(u.pathname)||u.searchParams.get('embed')==='1';
+  const explicitEmbed=host.startsWith('embed.')||host.startsWith('player.')||parts.some(part=>['embed','embedframe','player','video-embed'].includes(part.toLowerCase()))||u.searchParams.get('embed')==='1';
   return explicitEmbed?u.href:null;
  }catch{return null}
 }
@@ -1128,7 +1129,7 @@ function playVipChannelVideo(index){
  const meta=document.createElement('div');meta.className='vc-video-meta';meta.append(title,caption);
  const back=document.createElement('button');back.type='button';back.textContent='Back to videos';back.addEventListener('click',openVipChannelVideos);
  meta.append(back);
- if(/\\.(mp4|webm|ogg)(?:$|[?#])/i.test(u.pathname+u.search+u.hash)){
+ if(/\.(mp4|webm|ogg)(?:$|[?#])/i.test(u.pathname+u.search+u.hash)){
   const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';video.src=u.href;video.setAttribute('aria-label',item.title||'Video');card.append(video,meta);
  }else{
   const embedUrl=resolveVipChannelEmbed(u.href);
