@@ -1335,7 +1335,7 @@ async function handleDepositProof(event,method){
   }catch(e){alert(e.message||'Unable to process image.');event.target.value=''}
 }
 function resetDepositProof(method){if(method==='bank')bankDepositProofImage='';else cryptoDepositProofImage='';const picker=document.getElementById(method==='bank'?'bankDepositProofPicker':'cryptoDepositProofPicker');if(picker){picker.classList.remove('has-image');picker.querySelector('img').removeAttribute('src');const input=picker.querySelector('input');if(input)input.value=''}}
-async function submitDeposit(){
+async async function submitDeposit(){
   try{
     if(depositMethod==='bank'){
       const currency=document.getElementById('bankDepositCurrency')?.value||'USDT';
@@ -1385,7 +1385,7 @@ function fillMaxWithdrawAmount(method){
 }
 async function loadWithdrawalSecurity(){return await api('/api/me/withdrawal-security')}
 let withdrawalPasswordVerified=false;
-async function selectWithdrawMethod(m){
+async async function selectWithdrawMethod(m){
  withdrawMethod=m;withdrawalPasswordVerified=false;
  const step=document.getElementById('withdrawalPasswordStep'),pass=document.getElementById('withdrawalPassword'),status=document.getElementById('withdrawalPasswordStatus');
  if(step)step.style.display='block';if(pass)pass.value='';if(status)status.textContent='';
