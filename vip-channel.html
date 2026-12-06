@@ -7,7 +7,7 @@
 <script>document.documentElement.classList.add('vip-channel-standalone');</script>
 <style id="vip-channel-hard-isolation">
 html.vip-channel-standalone,html.vip-channel-standalone body{min-height:100%;margin:0;background:#080808!important;color:#f1dfb9!important}
-html.vip-channel-standalone body .page:not(#vipChannelPage):not(#accountPage):not(#accountDetailPage):not(#depositPage):not(#withdrawPage){display:none!important}
+html.vip-channel-standalone body .page:not(.active){display:none!important}
 html.vip-channel-standalone body #accountPage.page.active,html.vip-channel-standalone body #accountDetailPage.page.active,html.vip-channel-standalone body #depositPage.page.active,html.vip-channel-standalone body #withdrawPage.page.active{display:block!important;visibility:visible!important;opacity:1!important;min-height:100vh!important;padding:16px 12px 92px!important;background:radial-gradient(ellipse at top,#241018 0%,#100910 55%,#070607 100%)!important;color:#f1dfb9!important}
 html.vip-channel-standalone body #accountPage.page.active .card,html.vip-channel-standalone body #accountDetailPage.page.active .card,html.vip-channel-standalone body #depositPage.page.active .card,html.vip-channel-standalone body #withdrawPage.page.active .card{background:#171018!important;color:#f1dfb9!important;border:1px solid #8b6b36!important;box-shadow:0 8px 26px #0005!important}
 html.vip-channel-standalone body #accountPage.page.active .section-title,html.vip-channel-standalone body #accountDetailPage.page.active .section-title,html.vip-channel-standalone body #depositPage.page.active .section-title,html.vip-channel-standalone body #withdrawPage.page.active .section-title{color:#f1dfb9!important}
@@ -21,9 +21,8 @@ html.vip-channel-standalone body #vipChannelVideos:not(.show),
 html.vip-channel-standalone body #vipChannelLockModal:not(.show),
 html.vip-channel-standalone body #vipChannelEventOrder:not(.show),
 html.vip-channel-standalone body #vipChannelDemoRecords:not(.show){display:none!important}
-html.vip-channel-standalone body .top,
-html.vip-channel-standalone body .tools,
-html.vip-channel-standalone body .bottom{display:none!important}
+/* Keep the Sweet app shell and bottom navigation visible on all normal pages.
+   VIP Channel itself hides these through body.vip-channel-mode. */
 html.vip-channel-standalone body #chat.show{display:flex!important;flex-direction:column!important;position:fixed!important;right:12px!important;bottom:12px!important;top:auto!important;width:min(380px,calc(100vw - 24px))!important;height:min(560px,calc(100dvh - 24px))!important;max-height:calc(100dvh - 24px)!important;z-index:10050!important;visibility:visible!important;opacity:1!important;background:#fff!important}
 html.vip-channel-standalone body #chat.show *{visibility:visible!important}
 html.vip-channel-standalone body #chat.show .chat-body{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
@@ -728,7 +727,7 @@ body.dark-mode .sweet-profile-summary{box-shadow:0 10px 28px #0004}
 </div>
 <section class="page" id="productsPage"><div class="card"><h2 class="section-title" data-i18n="Products">Products</h2><div class="vip-panel"><div class="vip-title">Nivel de miembro / Member Level</div><div class="vip-level" id="productVipLevel">VIP 0</div><div class="vip-stats"><div><b id="vipCompleted">0</b><span>Completado</span></div><div><b id="vipTotal">5</b><span>Pedidos</span></div><div><b id="vipIncomplete">5</b><span>Incompleto</span></div></div></div><div id="taskSummary" style="font-weight:700">Task 0/5</div><div class="task-progress" id="taskProgress"></div><div id="productList"><div class="empty">Loading...</div></div></div></section>
 <section class="page" id="transactionsPage"><div class="card"><button type="button" class="secondary" onclick="showPage('accountPage')" style="margin-bottom:14px">‹ Back to Account</button><h2 class="section-title" data-i18n="History">History</h2><div class="history-filters" style="display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding:2px 0 4px"><button class="history-filter selected" id="historyAll" onclick="setHistoryFilter('all')" data-i18n="All">All</button><button class="history-filter" id="historyDeposit" onclick="setHistoryFilter('deposit')" data-i18n="Deposit">Deposit</button><button class="history-filter" id="historyWithdrawal" onclick="setHistoryFilter('withdrawal')" data-i18n="Withdrawal">Withdrawal</button><button class="history-filter" id="historyOrder" onclick="setHistoryFilter('order')" data-i18n="Order History">Order History</button><button class="history-filter" id="historySpin" onclick="loadSpinHistory(true)" data-i18n="Spin History">Spin History</button></div><div id="transactionList"><div class="empty">Loading...</div></div><div id="orderHistoryList" style="display:none"><div class="empty">Loading orders...</div></div><div id="spinHistoryList" style="display:none;margin-top:12px"></div></div></section>
-<section class="page" id="messagesPage"><div class="card"><button type="button" class="secondary" onclick="returnToVipChannel()" style="margin-bottom:14px">‹ Back to VIP Channel</button><h2 class="section-title" data-i18n="Messages">Messages</h2><div id="messageList"><div class="empty">Loading...</div></div></div></section>
+<section class="page" id="messagesPage"><div class="card"><h2 class="section-title" data-i18n="Messages">Messages</h2><div id="messageList"><div class="empty">Loading...</div></div></div></section>
 <section class="page" id="aboutPage"><div class="card" style="padding:0;overflow:hidden">
 <div style="padding:28px 20px;background:linear-gradient(135deg,#39b7a6,#4fc3b2 55%,#ef5570);color:#fff">
 <div style="font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.9">Sweet</div>
@@ -1298,7 +1297,7 @@ function showPage(id){
  if(id==='depositPage')loadDepositAddresses();
  if(id==='eventsPage')loadEventsContent();
  if(id==='messagesPage'){navMessages.classList.add('active');loadMessages()}
- if(id==='accountPage'||id==='accountDetailPage')navAccount.classList.add('active');
+ if(['accountPage','accountDetailPage','depositPage','withdrawPage'].includes(id))navAccount.classList.add('active');
  if(id==='accountPage')loadUser();
  if(id==='teamPage')loadTeam();
  scrollTo(0,0);
