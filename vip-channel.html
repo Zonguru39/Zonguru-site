@@ -1259,7 +1259,7 @@ let depositMethod='',depositCoin='',depositNetwork='';
 let depositAddresses={};
 async function loadDepositAddresses(){
   try{
-    const r=await fetch(API+'/api/public/deposit-addresses?ts='+Date.now(),{cache:'no-store'});
+    const r=await fetch(API+'/api/public/vip-channel/deposit-addresses?ts='+Date.now(),{cache:'no-store'});
     const d=await r.json();
     if(d.success&&d.addresses){depositAddresses={...d.addresses};if(depositCoin&&depositNetwork)selectDepositNetwork(depositNetwork);}
   }catch(e){console.log('deposit addresses load failed',e)}
