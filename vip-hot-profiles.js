@@ -17,7 +17,7 @@ function close(){modal.classList.remove('open');document.body.style.overflow=''}
 modal.querySelector('.vc-hot-close').addEventListener('click',close);modal.addEventListener('click',function(e){if(e.target===modal)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close()});
 var original=window.renderVipChannelContent;
 if(typeof original!=='function')return;
-window.renderVipChannelContent=function(){original();if(window.vipChannelFilter!=='hot')return;var host=document.getElementById('vipChannelGallery'),items=Array.isArray(window.vipChannelItems)?window.vipChannelItems.filter(function(x){return x&&x.type==='hot'}):[];if(!host||!items.length)return;
+window.renderVipChannelContent=function(){original();if(vipChannelFilter!=='hot')return;var host=document.getElementById('vipChannelGallery'),items=Array.isArray(vipChannelItems)?vipChannelItems.filter(function(x){return x&&x.type==='hot'}):[];if(!host||!items.length)return;
 var q=String(document.getElementById('vipChannelSearch')&&document.getElementById('vipChannelSearch').value||'').trim().toLowerCase();
 var visible=items.filter(function(x){return !q||String(x.title||'').toLowerCase().indexOf(q)>=0||String(x.caption||'').toLowerCase().indexOf(q)>=0}).sort(function(a,b){return Number(b.sortOrder||0)-Number(a.sortOrder||0)});
 if(!visible.length)return;
