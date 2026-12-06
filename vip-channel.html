@@ -575,7 +575,17 @@ html.vip-channel-standalone body #vipChannelDemoRecords.show #vcEventDemoRecordL
 .sweet-history-actions .account-action{margin:0;min-width:0}
 @media(max-width:380px){.sweet-profile-avatar{width:58px;height:58px;flex-basis:58px}.sweet-profile-identity strong{font-size:17px}.sweet-profile-vip{padding:7px 9px;font-size:12px}.sweet-profile-stats b{font-size:15px}.sweet-profile-stats span{font-size:10px}}
 body.dark-mode .sweet-profile-summary{box-shadow:0 10px 28px #0004}
-</style></head>
+</style>
+<style id="sweet-profile-topbar-only">
+/* In standalone Sweet Profile, keep the original Sweet brand bar but hide the duplicated global account hero. */
+html.vip-channel-standalone body.vip-profile-mode .top{display:block!important;padding:12px 18px 14px!important;border-radius:0 0 18px 18px!important}
+html.vip-channel-standalone body.vip-profile-mode .top .topbar{justify-content:center!important;margin:0!important}
+html.vip-channel-standalone body.vip-profile-mode .top .brand-word{font-size:20px!important}
+html.vip-channel-standalone body.vip-profile-mode .top .brand-mark{width:38px!important;height:38px!important}
+html.vip-channel-standalone body.vip-profile-mode .top .top-menu,html.vip-channel-standalone body.vip-profile-mode .top .live-activity,html.vip-channel-standalone body.vip-profile-mode .top .profile-row,html.vip-channel-standalone body.vip-profile-mode .top .stats{display:none!important}
+html.vip-channel-standalone body.vip-profile-mode .tools{display:none!important}
+</style>
+</head>
 <body>
 <div class="tools"><button class="tool icon-tool" onclick="openChat()" aria-label="Customer Service" title="Customer Service">💬<span class="chat-badge" id="chatBadge">0</span></button><div class="lang-wrap"><button class="tool icon-tool" onclick="toggleLang()" aria-label="Language" title="Language">🌐</button><div class="lang-menu" id="langMenu"><button class="lang-item" onclick="setLang('en')">🇬🇧 English</button><button class="lang-item" onclick="setLang('es')">🇪🇸 Español</button><button class="lang-item" onclick="setLang('pt')">🇵🇹 Português</button><button class="lang-item" onclick="setLang('ar')">🇸🇦 العربية</button><button class="lang-item" onclick="setLang('my')">🇲🇲 မြန်မာ</button><button class="lang-item" onclick="setLang('ur')">🇵🇰 اردو (Pakistan)</button></div></div><button class="tool icon-tool notification-bell" id="notificationBell" type="button" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span></button></div>
 <div class="notification-panel" id="notificationPanel" aria-hidden="true"><div class="notification-head"><b data-i18n="Notifications">Notifications</b><button type="button" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button></div><div id="notificationItems" class="notification-items"><div class="empty" data-i18n="Loading notifications">Loading notifications...</div></div></div>
@@ -2243,6 +2253,7 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   window.showPage=function(id){
     var isVipPage=id==='vipChannelPage';
     document.body.classList.toggle('vip-channel-mode',isVipPage);
+    document.body.classList.toggle('vip-profile-mode',id==='accountPage');
     // The boot code initially forces this page visible. Always reverse that
     // inline display when navigating to Account/Profile to prevent page stacking.
     if(vipPage)vipPage.style.display=isVipPage?'block':'none';
