@@ -499,7 +499,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 .vc-videos-head strong{flex:1;text-align:center;font-size:18px}
 .vc-video-list{display:grid;gap:16px;padding:14px}
 .vc-video-card{overflow:hidden;border:1px solid #443148;border-radius:15px;background:#1b1420}
-.vc-video-card video{display:block;width:100%;max-height:70vh;background:#000;object-fit:contain}.vc-video-card iframe{display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:0;background:#000}.vc-video-embed-note{display:block;margin-top:8px;color:#c3b4c8;font-size:12px}.vc-video-open-source{display:inline-block;margin-top:8px;color:#e7c77d;font-size:13px;font-weight:700;text-decoration:underline}
+.vc-video-player{overflow:hidden;border:1px solid #6a4c35;border-radius:14px;background:#050505;margin:14px 14px 8px}.vc-video-player video,.vc-video-player iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:42vh;min-height:190px;background:#000;object-fit:contain;border:0}.vc-video-player video{height:auto}.vc-video-player-meta{padding:10px 12px;background:#1b1420}.vc-video-player-meta strong{display:block;font-size:15px}.vc-video-player-meta small{display:block;margin-top:4px;color:#c3b4c8}.vc-video-card video{display:block;width:100%;max-height:42vh;background:#000;object-fit:contain}.vc-video-card iframe{display:block;width:100%;aspect-ratio:16/9;min-height:190px;max-height:42vh;border:0;background:#000}.vc-video-embed-note{display:block;margin-top:8px;color:#c3b4c8;font-size:12px}.vc-video-open-source{display:inline-block;margin-top:8px;color:#e7c77d;font-size:13px;font-weight:700;text-decoration:underline}
 .vc-video-cover{position:relative;display:block;width:100%;padding:0;border:0;background:#050505;cursor:pointer;aspect-ratio:16/9}
 .vc-video-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .vc-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#c69a43e8;color:#fff;font-size:25px;box-shadow:0 3px 15px #0008}
@@ -658,7 +658,7 @@ body.dark-mode .sweet-profile-summary{box-shadow:0 10px 28px #0004}
 
 <div id="vipChannelEventOrder" class="vc-event-order-overlay" role="dialog" aria-modal="true" aria-label="Limited-Time Event demo order"><div class="vc-event-order-shell"><header class="vc-event-order-top"><button type="button" onclick="closeVipChannelEventOrder()" aria-label="Back">‹</button><strong id="vcEventOrderTitle">Limited-Time Event</strong><button type="button" onclick="openVipChannelDemoRecords()" aria-label="Activation records" style="font-size:13px">Activation records</button></header><div class="vc-event-order-id"><span id="vcEventOrderNumber">Order ID —</span><span id="vcActivationCountdown">Ready</span></div><div class="vc-event-order-grid" id="vcEventOrderChoices"><button type="button" class="vc-event-order-choice active" data-choice="Pure" onclick="selectVipChannelDemoChoice('Pure')">Pure</button><button type="button" class="vc-event-order-choice" data-choice="Sexy" onclick="selectVipChannelDemoChoice('Sexy')">Sexy</button><button type="button" class="vc-event-order-choice" data-choice="Cute" onclick="selectVipChannelDemoChoice('Cute')">Cute</button><button type="button" class="vc-event-order-choice" data-choice="Fetish" onclick="selectVipChannelDemoChoice('Fetish')">Fetish</button></div><div class="vc-event-order-footer"><div class="vc-event-order-points"><label for="vcEventOrderPoints">Points</label><input id="vcEventOrderPoints" type="number" min="0" step="1" value="" placeholder="Enter amount" oninput="updateVipChannelDemoOrderSummary()"></div><div class="vc-event-order-summary"><span id="vcEventOrderCount">Total 1 item</span><span id="vcEventOrderSum">Sum 310.00</span><span id="vcEventOrderBalance">Balance 0.00</span></div><div class="vc-event-order-actions"><button type="button" class="vc-event-order-delete" onclick="clearVipChannelDemoOrder()" aria-label="Delete">🗑</button><button type="button" class="vc-event-order-activate" onclick="activateVipChannelDemoOrder()">Activation</button></div><div class="vc-event-order-note">Activation duration: 5 minutes</div><div class="vc-event-order-result" id="vcEventOrderResult" role="status"></div></div></div></div>
 
-<div id="vipChannelVideos" class="vc-videos-overlay" role="dialog" aria-modal="true" aria-label="VIP Channel videos"><div class="vc-videos-shell"><header class="vc-videos-head"><button type="button" onclick="closeVipChannelVideos()" aria-label="Back">‹</button><strong>Videos</strong><button type="button" onclick="closeVipChannelVideos()" aria-label="Close">×</button></header><div id="vipChannelVideoList" class="vc-video-list"><div class="vc-video-empty">Loading videos…</div></div></div></div>
+<div id="vipChannelVideos" class="vc-videos-overlay" role="dialog" aria-modal="true" aria-label="VIP Channel videos"><div class="vc-videos-shell"><header class="vc-videos-head"><button type="button" onclick="closeVipChannelVideos()" aria-label="Back">‹</button><strong>Videos</strong><button type="button" onclick="closeVipChannelVideos()" aria-label="Close">×</button></header><div id="vipChannelVideoPlayer" class="vc-video-player" style="display:none"></div><div id="vipChannelVideoList" class="vc-video-list"><div class="vc-video-empty">Loading videos…</div></div></div></div>
 <div id="vipChannelDemoRecords" class="vc-event-records" role="dialog" aria-modal="true"><div class="vc-event-records-head"><button onclick="closeVipChannelDemoRecords()" aria-label="Back">‹</button><strong>Activation records</strong><button onclick="closeVipChannelDemoRecords()" aria-label="Close">×</button></div><div id="vcEventDemoRecordList"></div></div>
 <div id="vipChannelLockModal" class="vc-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="vipChannelLockTitle">
  <div class="vc-lock-card">
@@ -1084,8 +1084,10 @@ let vipChannelVideoItems=[];
 function openVipChannelVideos(){
  const overlay=document.getElementById('vipChannelVideos');
  const host=document.getElementById('vipChannelVideoList');
+ const player=document.getElementById('vipChannelVideoPlayer');
  if(!overlay||!host)return;
  vipChannelVideoItems=vipChannelItems.filter(item=>item&&item.type==='video'&&/^https:\/\//i.test(String(item.videoUrl||''))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ if(player){player.replaceChildren();player.style.display='none';}
  host.innerHTML=vipChannelVideoItems.length?vipChannelVideoItems.map((item,index)=>'<article class="vc-video-card"><button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+index+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(item.image||'')+'" alt="'+esc(item.title||'Video cover')+'"><span class="vc-video-play">▶</span></button><div class="vc-video-meta"><strong>'+esc(item.title||('Video '+(index+1)))+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>').join(''):'<div class="vc-video-empty">No videos have been added yet.</div>';
  overlay.classList.add('show');
 }
@@ -1110,9 +1112,8 @@ function resolveVipChannelEmbed(raw){
    id=videoIndex>=0?parts[videoIndex+1]:(parts[0]||'');
    if(/^\d+$/.test(id))return 'https://player.vimeo.com/video/'+id;
   }
-  // Other providers must supply an explicit embed/player URL, not an ordinary search or watch page.
-  const explicitEmbed=host.startsWith('embed.')||host.startsWith('player.')||parts.some(part=>['embed','embedframe','player','video-embed'].includes(part.toLowerCase()))||u.searchParams.get('embed')==='1';
-  return explicitEmbed?u.href:null;
+  // Keep other HTTPS providers inside the platform in an iframe; never auto-redirect.
+  return u.href;
  }catch{return null}
 }
 function playVipChannelVideo(index){
@@ -1121,31 +1122,34 @@ function playVipChannelVideo(index){
  let u;
  try{u=new URL(raw)}catch{return}
  if(u.protocol!=='https:'||u.username||u.password)return;
- const host=document.getElementById('vipChannelVideoList');
- if(!host)return;
- const card=document.createElement('article');card.className='vc-video-card';
+ const player=document.getElementById('vipChannelVideoPlayer');
+ if(!player)return;
+ const embedUrl=resolveVipChannelEmbed(u.href);
+ if(!embedUrl)return;
+ player.replaceChildren();
+ player.style.display='block';
+ const card=document.createElement('div');
  const title=document.createElement('strong');title.textContent=item.title||'Video';
  const caption=document.createElement('small');caption.textContent=item.caption||'';
- const meta=document.createElement('div');meta.className='vc-video-meta';meta.append(title,caption);
- const back=document.createElement('button');back.type='button';back.textContent='Back to videos';back.addEventListener('click',openVipChannelVideos);
- meta.append(back);
+ const meta=document.createElement('div');meta.className='vc-video-player-meta';meta.append(title);if(caption.textContent)meta.append(caption);
  if(/\.(mp4|webm|ogg)(?:$|[?#])/i.test(u.pathname+u.search+u.hash)){
-  const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';video.src=u.href;video.setAttribute('aria-label',item.title||'Video');card.append(video,meta);
+  const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';video.src=u.href;video.setAttribute('aria-label',item.title||'Video');card.append(video);
  }else{
-  const embedUrl=resolveVipChannelEmbed(u.href);
-  if(!embedUrl){window.open(u.href,'_blank','noopener,noreferrer');return}
   const frame=document.createElement('iframe');
-  frame.src=embedUrl;frame.title=item.title||'Embedded video';frame.loading='lazy';
+  frame.src=embedUrl;frame.title=item.title||'Embedded video';frame.loading='eager';
   frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
-  card.append(frame,meta);
-  const help=document.createElement('small');help.className='vc-video-embed-note';help.textContent='If the provider blocks embedding, use Open original website.';
-  const external=document.createElement('a');external.className='vc-video-open-source';external.href=u.href;external.target='_blank';external.rel='noopener noreferrer';external.textContent='Open original website';
-  meta.append(help,external);
+  card.append(frame);
+  const note=document.createElement('small');note.className='vc-video-embed-note';note.textContent='If this video provider blocks embedded playback, its player may not load here.';
+  meta.append(note);
+  const external=document.createElement('a');external.className='vc-video-open-source';external.href=u.href;external.target='_blank';external.rel='noopener noreferrer';external.textContent='Open original website (optional)';
+  meta.append(external);
  }
- host.replaceChildren(card);
+ card.append(meta);player.append(card);
+ player.scrollIntoView({behavior:'smooth',block:'start'});
 }
+
 function closeVipChannelVideos(){
  const overlay=document.getElementById('vipChannelVideos');
  if(!overlay)return;
