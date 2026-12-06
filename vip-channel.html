@@ -903,6 +903,8 @@ async function openVipChannel(){
   showError(e.name==='AbortError'?'Connection timed out. Please check your internet connection and try again.':(e.message||'Unable to open VIP Channel.'));
  }
 }
+// Explicitly expose the VIP unlock function for the standalone boot script.
+window.openVipChannel=openVipChannel;
 function enterVipChannel(data){
  if(!data?.channelToken)throw Error('The VIP Channel unlock token was not returned.');
  sessionStorage.setItem('zonguru_vip_channel_token',data.channelToken);
