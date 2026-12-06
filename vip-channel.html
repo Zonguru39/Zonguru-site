@@ -1092,7 +1092,7 @@ function openVipChannelVideos(){
 function playVipChannelVideo(index){
  const item=vipChannelVideoItems[index];if(!item)return;
  const url=String(item.videoUrl||'');
- if(/\\.(mp4|webm|ogg)(?:$|[?#])/i.test(url)){
+ if(/\.(mp4|webm|ogg)(?:$|[?#])/i.test(url)){
   const host=document.getElementById('vipChannelVideoList');
   host.innerHTML='<article class="vc-video-card"><video controls autoplay playsinline preload="metadata" src="'+esc(url)+'" aria-label="'+esc(item.title||'Video')+'"></video><div class="vc-video-meta"><strong>'+esc(item.title||'Video')+'</strong><small>'+esc(item.caption||'')+'</small><button type="button" onclick="openVipChannelVideos()">Back to videos</button></div></article>';
  }else{window.open(url,'_blank','noopener,noreferrer');}
