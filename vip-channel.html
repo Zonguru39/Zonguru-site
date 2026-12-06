@@ -1205,6 +1205,7 @@ function toggleVipChannelVideoSound(video){video.muted=!video.muted;video.contro
 function openVipChannelVideos(){
  if(vipChannelFilter!=='all'&&vipChannelFilter!=='favorites')setVipChannelFilter('all');
  renderVipChannelVideos();
+ document.querySelectorAll('[data-vc-nav]').forEach(button=>button.classList.toggle('active',button.dataset.vcNav==='videos'));
  const section=document.getElementById('vipChannelVideosSection');
  if(section){section.style.display='block';section.scrollIntoView({behavior:'smooth',block:'start'});}
 }
