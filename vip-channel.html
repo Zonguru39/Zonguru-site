@@ -2258,6 +2258,22 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   };
   window.openVipChannelProfile=function(){window.showPage('accountPage');return false;};
   window.openVipChannelSubPage=function(){window.showPage('vipChannelPage');};
+  // The VIP bottom bar stays mounted while Profile is open. Route every
+  // non-Profile tab back into the channel before applying its action.
+  var originalSetVipChannelFilter=window.setVipChannelFilter;
+  if(typeof originalSetVipChannelFilter==='function'){
+    window.setVipChannelFilter=function(filter){
+      if(!document.body.classList.contains('vip-channel-mode'))window.showPage('vipChannelPage');
+      return originalSetVipChannelFilter.call(window,filter);
+    };
+  }
+  var originalOpenVipChannelVideos=window.openVipChannelVideos;
+  if(typeof originalOpenVipChannelVideos==='function'){
+    window.openVipChannelVideos=function(){
+      if(!document.body.classList.contains('vip-channel-mode'))window.showPage('vipChannelPage');
+      return originalOpenVipChannelVideos.call(window);
+    };
+  }
   window.lockVipChannel=function(){
     sessionStorage.removeItem('zonguru_vip_channel_token');
     if(typeof window.openVipChannel==='function')window.openVipChannel();
