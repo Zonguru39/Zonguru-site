@@ -610,6 +610,14 @@ html.vip-channel-standalone body.vip-profile-mode .top .brand-mark{width:34px!im
 html.vip-channel-standalone body.vip-profile-mode .top .top-menu,html.vip-channel-standalone body.vip-profile-mode .top .live-activity,html.vip-channel-standalone body.vip-profile-mode .top .profile-row,html.vip-channel-standalone body.vip-profile-mode .top .stats{display:none!important}
 @media(max-width:380px){html.vip-channel-standalone body .brand-word{font-size:17px!important}html.vip-channel-standalone body .sweet-header-tools{gap:3px!important}html.vip-channel-standalone body .sweet-header-tools .tool{width:33px!important;height:33px!important;min-width:33px!important}}
 </style>
+<style id="sweet-inline-video-gallery-style">
+.vc-tabs{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}.vc-tabs::-webkit-scrollbar{display:none}.vc-tabs>button{flex:0 0 auto}.vc-tabs .vc-video-tab{border:1px solid #80612f;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#211a12,#151017);color:#e8ca88;font-weight:800}
+.vc-inline-videos{margin:20px 0 100px;scroll-margin-top:18px}.vc-inline-videos .vc-gallery-heading{margin:16px 4px 12px}.vc-inline-videos .vc-video-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 4px}.vc-inline-videos .vc-video-card{position:relative;min-width:0;overflow:hidden;border:1px solid #6d512d;border-radius:15px;background:linear-gradient(145deg,#1b1712,#100d0b)}
+.vc-video-media{position:relative;aspect-ratio:1.38/1;overflow:hidden;border-radius:14px;background:#080808}.vc-video-media .vc-video-cover,.vc-video-preview{display:block;width:100%;height:100%;aspect-ratio:1.38/1;object-fit:cover;border:0;padding:0;background:#080808}.vc-video-play-overlay{pointer-events:none}
+.vc-video-favorite{position:absolute;right:9px;top:9px;z-index:2;width:38px;height:38px;border:1px solid #e3c078;border-radius:50%;background:#100d0bcf;color:#fff;font-size:23px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 12px #0009}.vc-video-favorite.active{background:#c69a43;color:#120d04}
+.vc-inline-videos .vc-video-meta{padding:9px 10px 12px;color:#f3e4c5}.vc-inline-videos .vc-video-meta strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35}.vc-inline-videos .vc-video-meta small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:#b9a98b}.vc-inline-videos .vc-video-player{margin:0 0 14px}.vc-inline-videos .vc-video-empty{grid-column:1/-1}
+@media(max-width:380px){.vc-inline-videos .vc-video-list{gap:9px}.vc-video-favorite{width:34px;height:34px;font-size:21px}}
+</style>
 </head>
 <body>
 
@@ -722,12 +730,18 @@ html.vip-channel-standalone body.vip-profile-mode .top .top-menu,html.vip-channe
    <button type="button" class="active" data-vc-filter="all" onclick="setVipChannelFilter('all')" data-i18n="Recommended">Recommended</button>
    <button type="button" data-vc-filter="hot" onclick="setVipChannelFilter('hot')" data-i18n="Hot">Hot</button>
    <button type="button" data-vc-filter="gallery" onclick="setVipChannelFilter('gallery')" data-i18n="Gallery">Gallery</button>
+   <button type="button" class="vc-video-tab" onclick="openVipChannelVideos()" data-i18n="Video">▶ Video</button>
   </div>
   <div id="vipChannelBanners"><div class="vc-empty-banner"><strong>VIP CHANNEL</strong><span>VIP Channel banner images will appear here</span></div></div>
   <div class="vc-user-row"><strong id="vipChannelUsername">VIP Member</strong><select id="vipChannelLanguage" aria-label="VIP Channel language" onchange="setVipChannelLanguage(this.value)"><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="pt">🇵🇹 Português</option><option value="ar">🇸🇦 العربية</option><option value="my">🇲🇲 မြန်မာ</option><option value="ur">🇵🇰 اردو</option></select></div>
   <div id="vipChannelEntries" class="vc-entries"></div>
   <div class="vc-gallery-heading"><strong data-i18n="Popular Picks">Popular Picks</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
   <div id="vipChannelGallery" class="vc-gallery"><div class="vc-empty" data-i18n="No pictures have been added yet.">No pictures have been added yet.</div></div>
+  <section id="vipChannelVideosSection" class="vc-inline-videos" aria-label="Videos">
+   <div class="vc-gallery-heading"><strong data-i18n="Videos">Videos</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
+   <div id="vipChannelVideoPlayer" class="vc-video-player" style="display:none"></div>
+   <div id="vipChannelVideoList" class="vc-video-list"><div class="vc-video-empty">No videos have been added yet.</div></div>
+  </section>
  </div>
  <nav class="vc-bottom-nav" aria-label="VIP Channel navigation">
   <button type="button" data-vc-nav="favorites" onclick="setVipChannelFilter('favorites')"><span>♥</span><small data-i18n="Favorites">Favorites</small></button>
@@ -1163,15 +1177,36 @@ async function activateVipChannelDemoOrder(){
 }
 
 let vipChannelVideoItems=[];
-function openVipChannelVideos(){
- const overlay=document.getElementById('vipChannelVideos');
- const host=document.getElementById('vipChannelVideoList');
- const player=document.getElementById('vipChannelVideoPlayer');
- if(!overlay||!host)return;
- vipChannelVideoItems=vipChannelItems.filter(item=>item&&item.type==='video'&&/^https:\/\//i.test(String(item.videoUrl||''))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+function vipChannelVideoId(item){return String(item.id||item._id||item.videoUrl||item.title||'video');}
+function renderVipChannelVideos(){
+ const section=document.getElementById('vipChannelVideosSection'),host=document.getElementById('vipChannelVideoList'),player=document.getElementById('vipChannelVideoPlayer');
+ if(!section||!host)return;
+ const favorites=getVipChannelFavoriteIds();
+ const search=String(document.getElementById('vipChannelSearch')?.value||'').trim().toLowerCase();
+ vipChannelVideoItems=vipChannelItems.filter(item=>item&&item.type==='video'&&/^https:\/\//i.test(String(item.videoUrl||''))&&(!search||String(item.title||'').toLowerCase().includes(search)||String(item.caption||'').toLowerCase().includes(search))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const visible=['all','favorites'].includes(vipChannelFilter);
+ section.style.display=visible?'block':'none';
+ if(!visible)return;
+ const items=vipChannelFilter==='favorites'?vipChannelVideoItems.filter(item=>favorites.has(vipChannelVideoId(item))):vipChannelVideoItems;
  if(player){player.replaceChildren();player.style.display='none';}
- host.innerHTML=vipChannelVideoItems.length?vipChannelVideoItems.map((item,index)=>'<article class="vc-video-card"><button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+index+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(item.image||'')+'" alt="'+esc(item.title||'Video cover')+'"><span class="vc-video-play">▶</span></button><div class="vc-video-meta"><strong>'+esc(item.title||('Video '+(index+1)))+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>').join(''):'<div class="vc-video-empty">No videos have been added yet.</div>';
- overlay.classList.add('show');
+ host.innerHTML=items.length?items.map((item,index)=>{
+  const id=vipChannelVideoId(item),fav=favorites.has(id),raw=String(item.videoUrl||''),direct=/\.(mp4|webm|ogg)(?:$|[?#])/i.test(raw);
+  const media=direct?'<video class="vc-video-preview" src="'+esc(raw)+'" poster="'+esc(item.image||'')+'" muted loop playsinline preload="metadata" data-vc-preview="'+index+'" onclick="toggleVipChannelVideoSound(this)" aria-label="'+esc(item.title||'Video preview')+'"></video><span class="vc-video-play vc-video-play-overlay">▶</span>':'<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+index+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(item.image||'')+'" alt="'+esc(item.title||'Video cover')+'"><span class="vc-video-play">▶</span></button>';
+  return '<article class="vc-video-card" data-vc-video-card="'+esc(id)+'"><div class="vc-video-media">'+media+'<button type="button" class="vc-video-favorite'+(fav?' active':'')+'" data-vc-video-favorite="'+esc(id)+'" aria-label="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'" title="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'">'+(fav?'♥':'♡')+'</button></div><div class="vc-video-meta"><strong>'+esc(item.title||('Video '+(index+1)))+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>';
+ }).join(''):'<div class="vc-video-empty">'+(vipChannelFilter==='favorites'?'No favorite videos yet.':'No videos have been added yet.')+'</div>';
+ host.querySelectorAll('[data-vc-video-favorite]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVipChannelFavorite(button.dataset.vcVideoFavorite);}));
+ const videos=Array.from(host.querySelectorAll('video[data-vc-preview]'));
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting){video.play().catch(()=>{});}else{video.pause();}}),{threshold:.55});
+  videos.forEach(video=>observer.observe(video));
+ }else videos.forEach(video=>video.play().catch(()=>{}));
+}
+function toggleVipChannelVideoSound(video){video.muted=!video.muted;video.controls=!video.muted;}
+function openVipChannelVideos(){
+ if(vipChannelFilter!=='all'&&vipChannelFilter!=='favorites')setVipChannelFilter('all');
+ renderVipChannelVideos();
+ const section=document.getElementById('vipChannelVideosSection');
+ if(section){section.style.display='block';section.scrollIntoView({behavior:'smooth',block:'start'});}
 }
 function resolveVipChannelEmbed(raw){
  try{
@@ -1233,11 +1268,9 @@ function playVipChannelVideo(index){
 }
 
 function closeVipChannelVideos(){
- const overlay=document.getElementById('vipChannelVideos');
- if(!overlay)return;
- overlay.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.load()});
- overlay.querySelectorAll('iframe').forEach(frame=>frame.removeAttribute('src'));
- overlay.classList.remove('show');
+ const player=document.getElementById('vipChannelVideoPlayer');
+ if(player){player.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.load()});player.querySelectorAll('iframe').forEach(frame=>frame.removeAttribute('src'));player.replaceChildren();player.style.display='none';}
+ const overlay=document.getElementById('vipChannelVideos');if(overlay)overlay.classList.remove('show');
 }
 
 function renderVipChannelContent(){
@@ -1268,6 +1301,8 @@ function renderVipChannelContent(){
   }else galleryHost.innerHTML='<div class="vc-empty">'+esc(T(vipChannelFilter==='favorites'?'No favorites yet.':'No pictures have been added yet.'))+'</div>';
  }
 }
+ renderVipChannelVideos();
+
 
 let luckySpinRotation=0,luckySpinBusy=false;
 async function loadLuckySpinTickets(){const box=document.getElementById('spinTicketCount');if(!box)return;const btn=document.getElementById('luckySpinButton');try{const d=await api('/api/me/lucky-spin/tickets');box.textContent=T('Free tickets:')+' '+Number(d.freeTickets||0);if(btn)btn.disabled=false}catch(e){box.textContent=T('Unable to load tickets');if(btn)btn.disabled=false}}
