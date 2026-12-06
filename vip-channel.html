@@ -595,6 +595,13 @@ html.vip-channel-standalone body .sweet-header-tools{position:static!important;i
 html.vip-channel-standalone body .sweet-header-tools .tool{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:grid!important;place-items:center!important;border:1px solid #454545!important;border-radius:10px!important;background:#1b1b1b!important;color:#fff!important;font-size:18px!important;box-shadow:none!important}
 html.vip-channel-standalone body .sweet-header-tools .lang-wrap{position:relative!important}
 html.vip-channel-standalone body .sweet-header-tools .lang-menu{top:42px!important;right:0!important;z-index:10020!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar{display:flex!important;align-items:center!important;gap:8px!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools{display:flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .tool{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:grid!important;place-items:center!important;border:1px solid #5c4827!important;border-radius:10px!important;background:#17130d!important;color:#e7c887!important;font-size:18px!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .lang-wrap{position:relative!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .lang-menu{top:42px!important;right:0!important;z-index:10030!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar>strong{flex:1 1 auto!important;text-align:center!important}
+@media(max-width:420px){html.vip-channel-standalone body.vip-channel-mode .vc-topbar{gap:5px!important;padding:10px 0!important}html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools{gap:4px!important}html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .tool{width:32px!important;height:32px!important;min-width:32px!important;font-size:16px!important}}
 html.vip-channel-standalone body.vip-profile-mode .tools{display:flex!important}
 html.vip-channel-standalone body.vip-profile-mode .top{display:block!important;padding:12px 14px 14px!important}
 html.vip-channel-standalone body.vip-profile-mode .top .topbar{justify-content:space-between!important;margin:0!important}
@@ -2261,6 +2268,19 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   document.querySelectorAll('.page').forEach(function(page){page.classList.remove('active')});
   var vipPage=document.getElementById('vipChannelPage');
   if(vipPage){vipPage.classList.add('active');vipPage.style.display='block';vipPage.style.visibility='visible';}
+  // Keep notification and language controls available on Home, Hot and Favorites
+  // inside the standalone Sweet channel, whose normal site header is hidden.
+  var vipHeader=vipPage&&vipPage.querySelector('.vc-topbar');
+  var globalTools=document.querySelector('.sweet-header-tools');
+  if(vipHeader&&globalTools){
+    var vipTools=document.createElement('div');
+    vipTools.className='sweet-vc-tools';
+    var languageControl=globalTools.querySelector('.lang-wrap');
+    var notificationControl=document.getElementById('notificationBell');
+    if(languageControl)vipTools.appendChild(languageControl);
+    if(notificationControl)vipTools.appendChild(notificationControl);
+    vipHeader.appendChild(vipTools);
+  }
 
   // Keep the VIP bottom navigation mounted while switching between the
   // standalone channel and its separate Profile page.
