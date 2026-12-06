@@ -1264,6 +1264,8 @@ async function loadDepositAddresses(){
     if(d.success&&d.addresses){depositAddresses={...d.addresses};if(depositCoin&&depositNetwork)selectDepositNetwork(depositNetwork);}
   }catch(e){console.log('deposit addresses load failed',e)}
 }
+// Keep the open VIP deposit screen in sync with Admin address changes.
+if(!window.__VIP_DEPOSIT_ADDRESS_POLL){window.__VIP_DEPOSIT_ADDRESS_POLL=true;setInterval(()=>{const page=document.getElementById('depositPage');if(!document.hidden&&token()&&page?.classList.contains('active'))loadDepositAddresses()},10000)}
 function selectDepositMethod(m){
   depositMethod=m;
   depositCryptoMethod.classList.toggle('selected',m==='crypto');
