@@ -650,6 +650,50 @@ html.vip-channel-standalone body #chat.show .chat-input .chat-send{flex:0 0 auto
  html.vip-channel-standalone body #chat.show{right:10px!important;bottom:calc(76px + env(safe-area-inset-bottom) + 10px)!important;width:calc(100vw - 20px)!important;height:min(520px,calc(100dvh - 112px - env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom))!important;min-height:280px!important}
 }
 </style>
+
+<style id="vip-event-order-fullwidth-fix">
+/* The global standalone rule sets this overlay to display:flex. That makes
+   its single shell a row flex-item and shrink-wraps the order UI on mobile.
+   Restore a block overlay and make the inner shell span the viewport. */
+html.vip-channel-standalone body #vipChannelEventOrder.show{
+ display:block!important;
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ max-width:none!important;
+ min-width:0!important;
+ height:100dvh!important;
+ box-sizing:border-box!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ padding:0 0 calc(22px + env(safe-area-inset-bottom))!important;
+}
+html.vip-channel-standalone body #vipChannelEventOrder.show > .vc-event-order-shell{
+ display:flex!important;
+ flex-direction:column!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ min-height:100dvh!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+}
+html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-top{
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-id,
+html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-grid{
+ width:auto!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-footer{
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+</style>
+
 </head>
 <body class="sweet-premium-app">
 
