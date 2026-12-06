@@ -300,12 +300,7 @@ body.dark-mode .vip-level-card .vip-deposit{color:#ff8da0}
 body.dark-mode .live-activity{background:linear-gradient(110deg,#0c1c2c,#123d4a);box-shadow:0 7px 20px #0003}
 @media(prefers-reduced-motion:reduce){.live-activity-track{animation:none;transform:none}}
 
-/* VIP_CHANNEL_BUTTON_LOADING_V1 */
-button.vip-loading{position:relative!important;pointer-events:none!important;opacity:.82!important}
-button.vip-loading::after{content:"";position:absolute;right:13px;top:50%;width:15px;height:15px;margin-top:-8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vipButtonSpin .65s linear infinite;opacity:.95}
-button.vip-loading{padding-right:38px!important}
-@keyframes vipButtonSpin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){button.vip-loading::after{animation-duration:1.8s}}
+/* Premium press feedback is provided by sweet-premium.css. */
 
 </style>
 <style id="zonguru-events-redesign">
@@ -618,8 +613,8 @@ html.vip-channel-standalone body.vip-profile-mode .top .top-menu,html.vip-channe
 .vc-inline-videos .vc-video-meta{padding:9px 10px 12px;color:#f3e4c5}.vc-inline-videos .vc-video-meta strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35}.vc-inline-videos .vc-video-meta small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:#b9a98b}.vc-inline-videos .vc-video-player{margin:0 0 14px}.vc-inline-videos .vc-video-empty{grid-column:1/-1}
 @media(max-width:380px){.vc-inline-videos .vc-video-list{gap:9px}.vc-video-favorite{width:34px;height:34px;font-size:21px}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="./sweet-premium.css?v=1"></head>
+<body class="sweet-premium-app">
 
 <div class="notification-panel" id="notificationPanel" aria-hidden="true"><div class="notification-head"><b data-i18n="Notifications">Notifications</b><button type="button" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button></div><div id="notificationItems" class="notification-items"><div class="empty" data-i18n="Loading notifications">Loading notifications...</div></div></div>
 <header class="top"><div class="top-inner">
@@ -2402,47 +2397,8 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 })();
 </script>
 
-<script id="vipChannelButtonLoading">
-(function(){
-  if(window.__vipButtonLoadingInstalled)return;
-  window.__vipButtonLoadingInstalled=true;
-  var active=[],seq=0;
-  function finish(item){
-    if(!item||item.done)return;
-    item.done=true;
-    clearTimeout(item.fallback);clearTimeout(item.safety);
-    item.button.classList.remove('vip-loading');
-    item.button.removeAttribute('aria-busy');
-    var i=active.indexOf(item);if(i>=0)active.splice(i,1);
-  }
-  document.addEventListener('click',function(event){
-    var button=event.target&&event.target.closest?event.target.closest('button'):null;
-    if(!button||button.disabled||button.hasAttribute('data-no-loading')||button.classList.contains('vip-loading'))return;
-    var item={id:++seq,button:button,pending:0,done:false};
-    active.push(item);
-    button.classList.add('vip-loading');
-    button.setAttribute('aria-busy','true');
-    item.fallback=setTimeout(function(){if(item.pending===0)finish(item)},750);
-    item.safety=setTimeout(function(){finish(item)},20000);
-  },true);
-  if(typeof window.fetch==='function'){
-    var originalFetch=window.fetch.bind(window);
-    window.fetch=function(){
-      var waiting=active.filter(function(item){return !item.done});
-      waiting.forEach(function(item){item.pending++;clearTimeout(item.fallback)});
-      var result;
-      try{result=originalFetch.apply(window,arguments)}catch(error){
-        waiting.forEach(function(item){item.pending=Math.max(0,item.pending-1);if(item.pending===0)finish(item)});
-        throw error;
-      }
-      return Promise.resolve(result).finally(function(){
-        waiting.forEach(function(item){item.pending=Math.max(0,item.pending-1);if(item.pending===0)finish(item)});
-      });
-    };
-  }
-})();
-</script>
+
 
 <script src="./vip-hot-profiles.js?v=1" defer></script>
-<script src="./sweet-branding.js?v=1" defer></script></body></html>
+<script src="./sweet-branding.js?v=1" defer></script><script src="./sweet-premium.js?v=1" defer></script></body></html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
