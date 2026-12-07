@@ -4,8 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sweet</title>
-<script>document.documentElement.classList.add('vip-channel-standalone');</script>
+<script>document.documentElement.classList.add('vip-channel-standalone','vip-channel-booting');</script>
 <style id="vip-channel-hard-isolation">
+/* Prevent the default customer dashboard from flashing before VIP routing initializes. */
+html.vip-channel-standalone.vip-channel-booting body{visibility:hidden!important}
+html.vip-channel-standalone.vip-channel-ready body{visibility:visible!important}
+
 html.vip-channel-standalone,html.vip-channel-standalone body{min-height:100%;margin:0;background:#080808!important;color:#f1dfb9!important}
 html.vip-channel-standalone body .page:not(.active){display:none!important}
 html.vip-channel-standalone body #accountPage.page.active,html.vip-channel-standalone body #accountDetailPage.page.active,html.vip-channel-standalone body #depositPage.page.active,html.vip-channel-standalone body #withdrawPage.page.active{display:block!important;visibility:visible!important;opacity:1!important;min-height:100vh!important;padding:16px 12px 92px!important;background:radial-gradient(ellipse at top,#241018 0%,#100910 55%,#070607 100%)!important;color:#f1dfb9!important}
@@ -2506,6 +2510,9 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     document.body.appendChild(panel);
     document.getElementById('vipBootBackLogin').onclick=window.vipStandaloneLogout;
   }
+  // Reveal only after the standalone VIP route has replaced the default dashboard.
+  document.documentElement.classList.remove('vip-channel-booting');
+  document.documentElement.classList.add('vip-channel-ready');
 })();
 </script>
 
