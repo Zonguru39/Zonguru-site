@@ -1045,7 +1045,7 @@ document.addEventListener('click',function(e){
 });
 
 const token=()=>sessionStorage.getItem('zonguru_token')||'';
-async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();if(path.includes('/api/me/vip-channel/activations')){const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';if(channelToken)opt.headers['x-vip-channel-token']=channelToken;}const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
+async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();if(path.includes('/api/me/vip-channel/activations')){}const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
 let vipChannelItems=[],vipChannelFilter='all';
@@ -1063,66 +1063,35 @@ function showVipChannelLockModal(mode){
 function closeVipChannelLockModal(){const modal=document.getElementById('vipChannelLockModal');if(modal)modal.classList.remove('show')}
 function setVipChannelLockMessage(message){const el=document.getElementById('vipChannelLockMessage');if(el)el.textContent=message||''}
 async function openVipChannel(){
- if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');loadVipChannelContent();return;}
- const showError=function(message){
-  let panel=document.getElementById('vipChannelOpenError');
-  if(!panel){
-   panel=document.createElement('div');panel.id='vipChannelOpenError';
-   panel.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,5,5,.97);color:#f5e4bd;font-family:Arial,sans-serif;text-align:center';
-   panel.innerHTML='<div style="width:min(100%,380px);padding:26px 20px;border:1px solid #9c7938;border-radius:18px;background:linear-gradient(145deg,#211b10,#090909);box-shadow:0 18px 60px #000"><div style="font-size:32px;margin-bottom:12px">👑</div><h2 style="margin:0 0 10px;font-size:21px">VIP Channel</h2><p id="vipChannelOpenErrorText" style="margin:0 0 18px;color:#e8d8b8;line-height:1.5"></p><button id="vipChannelOpenRetry" type="button" style="width:100%;padding:13px;border:0;border-radius:10px;background:#c79b48;color:#160f05;font-weight:800">Try Again</button><button id="vipChannelOpenLogin" type="button" style="width:100%;padding:12px;margin-top:9px;border:1px solid #8a713e;border-radius:10px;background:transparent;color:#f5e4bd">Back to Login</button></div>';
-   document.body.appendChild(panel);
-   document.getElementById('vipChannelOpenRetry').onclick=function(){panel.remove();openVipChannel()};
-   document.getElementById('vipChannelOpenLogin').onclick=function(){vipStandaloneLogout()};
-  }
-  const text=document.getElementById('vipChannelOpenErrorText');if(text)text.textContent=message;
- };
- try{
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
-  let status;
-  try{status=await api('/api/me/vip-channel/status',{signal:controller.signal})}
-  finally{clearTimeout(timer)}
-  const errorPanel=document.getElementById('vipChannelOpenError');if(errorPanel)errorPanel.remove();
-  showVipChannelLockModal(status.hasPin?'verify':'setup');
- }catch(e){
-  showError(e.name==='AbortError'?'Connection timed out. Please check your internet connection and try again.':(e.message||'Unable to open VIP Channel.'));
- }
+ const errorPanel=document.getElementById('vipChannelOpenError');if(errorPanel)errorPanel.remove();
+ if(!token()){vipStandaloneLogout();return;}
+ window._sweetVipInitialContentLoaded=false;
+ showPage('vipChannelPage');
+ syncVipChannelProfile();
+ loadVipChannelContent();
 }
 // Explicitly expose the VIP unlock function for the standalone boot script.
 window.openVipChannel=openVipChannel;
-function enterVipChannel(data){
- if(!data?.channelToken)throw Error('The VIP Channel unlock token was not returned.');
- sessionStorage.setItem('zonguru_vip_channel_token',data.channelToken);
- window._sweetVipInitialContentLoaded=false;
+function enterVipChannel(){
  closeVipChannelLockModal();
  showPage('vipChannelPage');
- // Explicitly kick off the first media fetch after the unlock token is committed.
- setTimeout(()=>loadVipChannelContent(),0);
+ syncVipChannelProfile();
+ loadVipChannelContent();
 }
-async function setupVipChannelLock(){
- const pin=document.getElementById('vipChannelPinNew').value,confirmPin=document.getElementById('vipChannelPinConfirm').value;
- if(!/^\d{6}$/.test(pin)){setVipChannelLockMessage(T('PIN must contain exactly 6 digits.'));return}
- if(pin!==confirmPin){setVipChannelLockMessage(T('The PIN entries do not match.'));return}
- try{const data=await api('/api/me/vip-channel/pin/setup',{method:'POST',body:JSON.stringify({pin})});enterVipChannel(data)}
- catch(e){setVipChannelLockMessage(T(e.message||'Unable to save lock.'))}
-}
-async function verifyVipChannelLock(){
- const pin=document.getElementById('vipChannelPinExisting').value;
- if(!/^\d{6}$/.test(pin)){setVipChannelLockMessage(T('Enter your 6-digit PIN.'));return}
- try{const data=await api('/api/me/vip-channel/pin/verify',{method:'POST',body:JSON.stringify({pin})});enterVipChannel(data)}
- catch(e){setVipChannelLockMessage(T(e.message||'Incorrect PIN.'))}
-}
+async function setupVipChannelLock(){return enterVipChannel();}
+async function verifyVipChannelLock(){return enterVipChannel();}
 function openVipChannelSubPage(id){
  if(!['accountPage','messagesPage'].includes(id))return;
  document.body.classList.remove('vip-channel-mode');
  showPage(id);
 }
 function returnToVipChannel(){
- if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');return;}
+ showPage('vipChannelPage');
  showPage('homePage');
 }
-function lockVipChannel(){sessionStorage.removeItem('zonguru_vip_channel_token');vipChannelItems=[];telegramSupportUrl='https://t.me/Zonguru_support';showPage('homePage')}
+function lockVipChannel(){vipChannelItems=[];telegramSupportUrl='https://t.me/Zonguru_support';showPage('homePage')}
 async function vipChannelApi(path){
-  const headers={'Content-Type':'application/json','Authorization':'Bearer '+token(),'X-Vip-Channel-Token':sessionStorage.getItem('zonguru_vip_channel_token')||''};
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+token()};
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try{
    const response=await fetch(API+path+(path.includes('?')?'&':'?')+'_vipts='+Date.now(),{method:'GET',headers:{...headers,'Cache-Control':'no-cache','Pragma':'no-cache'},cache:'no-store',signal:controller.signal});
@@ -1136,7 +1105,7 @@ async function vipChannelApi(path){
 }
 let _vipChannelContentBusy=false,_vipChannelSupportLoaded=false;
 async function loadVipChannelContent(){
- if(_vipChannelContentBusy||!token()||!sessionStorage.getItem('zonguru_vip_channel_token'))return;
+ if(_vipChannelContentBusy||!token())return;
  _vipChannelContentBusy=true;
  let lastError=null,loaded=false;
  const firstLoad=!window._sweetVipInitialContentLoaded;
@@ -1174,9 +1143,7 @@ async function loadVipChannelContent(){
     if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,650+250*attempt));
    }catch(error){
     lastError=error;
-    if(/lock expired|unlock again|invalid or expired token/i.test(String(error.message||''))){
-     sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return;
-    }
+    if(/invalid or expired token/i.test(String(error.message||''))){vipStandaloneLogout();return;}
     if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,500+350*attempt));
    }
   }
@@ -1200,7 +1167,7 @@ async function loadVipChannelContent(){
 // Requests bypass browser caches and refresh promptly for both old and new accounts.
 if(!window._sweetVipContentSyncTimer){
  const vipContentSyncTick=()=>{
-  if(!document.hidden&&token()&&sessionStorage.getItem('zonguru_vip_channel_token'))loadVipChannelContent();
+  if(!document.hidden&&token())loadVipChannelContent();
   window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,window._sweetVipInitialContentLoaded?5000:1800);
  };
  window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,1800);
@@ -1514,7 +1481,7 @@ function toggleDarkMode(){
  applyDarkMode();
 }
 function showPage(id){
- if(id==='vipChannelPage'&&!sessionStorage.getItem('zonguru_vip_channel_token')){openVipChannel();return;}
+ if(id==='vipChannelPage'&&!token()){vipStandaloneLogout();return;}
  if(id!=='withdrawPage'){const wp=document.getElementById('withdrawalPassword');if(wp)wp.value='';}
  document.body.classList.toggle('products-mode',id==='productsPage');
  document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage');
@@ -2573,11 +2540,9 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     };
   }
   window.lockVipChannel=function(){
-    sessionStorage.removeItem('zonguru_vip_channel_token');
     if(typeof window.openVipChannel==='function')window.openVipChannel();
   };
   window.vipStandaloneLogout=function(){
-    sessionStorage.removeItem('zonguru_vip_channel_token');
     localStorage.removeItem('zonguru_token');
     localStorage.removeItem('zonguru_user');
     localStorage.removeItem('zonguru_refresh_token');
