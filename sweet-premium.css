@@ -141,3 +141,27 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Animated Sweet identity: the logo glides left/right while its colours sweep continuously. */
+.sweet-premium-auth .sweet-auth-logo{
+  animation:sweetLogoColourFlow 5.2s ease-in-out infinite alternate!important;
+  transform-origin:center center;will-change:transform,filter;
+}
+.sweet-premium-auth .logo:not(:has(.sweet-auth-logo)),
+.sweet-premium-auth .sweet-logo:not(:has(.sweet-auth-logo)){
+  background:linear-gradient(90deg,#f4d58c,#ff6b8a,#a78bfa,#67e8f9,#f4d58c);
+  background-size:240% 100%;background-clip:text;-webkit-background-clip:text;
+  color:transparent!important;animation:sweetLogoTextFlow 4.8s ease-in-out infinite alternate;
+}
+@keyframes sweetLogoColourFlow{
+  0%{transform:translateX(-7px);filter:hue-rotate(0deg) saturate(1.05) drop-shadow(0 5px 14px rgba(215,181,109,.18))}
+  50%{filter:hue-rotate(180deg) saturate(1.45) drop-shadow(0 5px 20px rgba(167,139,250,.28))}
+  100%{transform:translateX(7px);filter:hue-rotate(360deg) saturate(1.2) drop-shadow(0 5px 16px rgba(103,232,249,.22))}
+}
+@keyframes sweetLogoTextFlow{
+  0%{background-position:0% 50%;transform:translateX(-5px)}
+  100%{background-position:100% 50%;transform:translateX(5px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .sweet-premium-auth .sweet-auth-logo,.sweet-premium-auth .logo,.sweet-premium-auth .sweet-logo{animation:none!important;transform:none!important}
+}
