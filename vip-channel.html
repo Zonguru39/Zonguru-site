@@ -1085,10 +1085,7 @@ function openVipChannelSubPage(id){
  document.body.classList.remove('vip-channel-mode');
  showPage(id);
 }
-function returnToVipChannel(){
- showPage('vipChannelPage');
- showPage('homePage');
-}
+function returnToVipChannel(){showPage('vipChannelPage');}
 function lockVipChannel(){vipChannelItems=[];telegramSupportUrl='https://t.me/Zonguru_support';showPage('homePage')}
 async function vipChannelApi(path){
   const headers={'Content-Type':'application/json','Authorization':'Bearer '+token()};
