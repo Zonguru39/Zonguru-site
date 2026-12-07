@@ -1322,7 +1322,8 @@ function renderVipChannelVideos(){
  section.style.display=visible?'block':'none';
  if(!visible)return;
  const items=vipChannelFilter==='favorites'?vipChannelVideoItems.filter(item=>favorites.has(vipChannelVideoId(item))):vipChannelVideoItems;
- if(player){player.replaceChildren();player.style.display='none';}
+ // Keep the active player mounted while the 5-second content sync refreshes the video list.
+ // Replacing its children here interrupted playback before the video could finish.
  host.innerHTML=items.length?items.map((item,index)=>{
   const id=vipChannelVideoId(item),fav=favorites.has(id),raw=String(item.videoUrl||''),direct=/\.(mp4|webm|ogg)(?:$|[?#])/i.test(raw);
   const sourceIndex=vipChannelVideoItems.indexOf(item);const media=direct?'<video class="vc-video-preview" src="'+esc(raw)+'" poster="'+esc(item.image||'')+'" muted loop playsinline preload="metadata" data-vc-preview="'+index+'" onclick="toggleVipChannelVideoSound(this)" aria-label="'+esc(item.title||'Video preview')+'"></video><span class="vc-video-play vc-video-play-overlay">▶</span>':'<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+sourceIndex+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(item.image||'')+'" alt="'+esc(item.title||'Video cover')+'"><span class="vc-video-play">▶</span></button>';
