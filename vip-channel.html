@@ -1063,7 +1063,7 @@ function showVipChannelLockModal(mode){
 function closeVipChannelLockModal(){const modal=document.getElementById('vipChannelLockModal');if(modal)modal.classList.remove('show')}
 function setVipChannelLockMessage(message){const el=document.getElementById('vipChannelLockMessage');if(el)el.textContent=message||''}
 async function openVipChannel(){
- if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');return;}
+ if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');loadVipChannelContent();return;}
  const showError=function(message){
   let panel=document.getElementById('vipChannelOpenError');
   if(!panel){
@@ -1151,8 +1151,21 @@ async function loadVipChannelContent(){
    try{
     const data=await vipChannelApi('/api/me/vip-channel/content');
     const items=Array.isArray(data.items)?data.items:[];
-    if(items.length||!firstLoad||attempt===5){
+    if(items.length){
      vipChannelItems=items;
+     renderVipChannelContent();
+     loaded=true;
+     window._sweetVipInitialContentLoaded=true;
+     break;
+    }
+    // Keep the last good feed if an intermittent API response comes back empty.
+    if(vipChannelItems.length){
+     loaded=true;
+     window._sweetVipInitialContentLoaded=true;
+     break;
+    }
+    if(attempt===5){
+     vipChannelItems=[];
      renderVipChannelContent();
      loaded=true;
      window._sweetVipInitialContentLoaded=true;
