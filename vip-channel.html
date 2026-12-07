@@ -1123,13 +1123,36 @@ async function vipChannelApi(path){
  if(!response.ok||data.success===false)throw Error(data.message||T('Request failed'));
  return data;
 }
+let _vipChannelContentBusy=false,_vipChannelSupportLoaded=false;
 async function loadVipChannelContent(){
- try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent();try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support')}catch(e){telegramSupportUrl='https://t.me/Zonguru_support'}const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl}
- catch(e){
-  if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return}
+ if(_vipChannelContentBusy)return;
+ _vipChannelContentBusy=true;
+ try{
+  const data=await vipChannelApi('/api/me/vip-channel/content');
+  vipChannelItems=Array.isArray(data.items)?data.items:[];
+  renderVipChannelContent();
+  if(!_vipChannelSupportLoaded){
+   try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support');}
+   catch(e){telegramSupportUrl='https://t.me/Zonguru_support';}
+   _vipChannelSupportLoaded=true;
+   const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl;
+  }
+ }catch(e){
+  if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return;}
   const gallery=document.getElementById('vipChannelGallery');if(gallery)gallery.innerHTML='<div class="vc-empty">'+esc(T(e.message||'Unable to load VIP Channel content.'))+'</div>';
- }
+ }finally{_vipChannelContentBusy=false;}
 }
+// Keep every signed-in VIP Channel session in sync with Main Admin changes.
+// Requests bypass browser caches and refresh promptly for both old and new accounts.
+if(!window._sweetVipContentSyncTimer){
+ window._sweetVipContentSyncTimer=setInterval(()=>{
+  if(document.hidden||!token()||!sessionStorage.getItem('zonguru_vip_channel_token'))return;
+  loadVipChannelContent();
+ },5000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&token()&&sessionStorage.getItem('zonguru_vip_channel_token'))loadVipChannelContent();
+});
 function syncVipChannelProfile(){
  let user={};try{user=JSON.parse(localStorage.getItem('zonguru_user')||'{}')}catch(e){}
  const name=document.getElementById('vipChannelUsername');
