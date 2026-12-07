@@ -815,13 +815,25 @@ async function vipChannelApi(path){
  if(!response.ok||data.success===false)throw Error(data.message||T('Request failed'));
  return data;
 }
+let _vipChannelContentBusy=false;
 async function loadVipChannelContent(){
+ if(_vipChannelContentBusy)return;
+ _vipChannelContentBusy=true;
  try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent()}
  catch(e){
   if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return}
   const gallery=document.getElementById('vipChannelGallery');if(gallery)gallery.innerHTML='<div class="vc-empty">'+esc(T(e.message||'Unable to load VIP Channel content.'))+'</div>';
- }
+ }finally{_vipChannelContentBusy=false;}
 }
+if(!window._sweetVipContentSyncTimer){
+ window._sweetVipContentSyncTimer=setInterval(()=>{
+  if(document.hidden||!token()||!sessionStorage.getItem('zonguru_vip_channel_token'))return;
+  loadVipChannelContent();
+ },5000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&token()&&sessionStorage.getItem('zonguru_vip_channel_token'))loadVipChannelContent();
+});
 function syncVipChannelProfile(){
  let user={};try{user=JSON.parse(localStorage.getItem('zonguru_user')||'{}')}catch(e){}
  const name=document.getElementById('vipChannelUsername');
