@@ -1304,6 +1304,40 @@ async function activateVipChannelDemoOrder(){
 }
 
 let vipChannelVideoItems=[];
+const vipChannelImageUrls=new Map(),vipChannelImageLoading=new Set();
+let vipChannelImageObserver=null;
+const vipChannelImagePlaceholder='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+function vipChannelImageSrc(item){return vipChannelImageUrls.get(String(item.id||''))||vipChannelImagePlaceholder;}
+async function loadVipChannelImageElement(element){
+ const id=String(element?.dataset?.vcImageId||'');if(!id)return;
+ const cached=vipChannelImageUrls.get(id);
+ if(cached){if(element.tagName==='VIDEO')element.poster=cached;else element.src=cached;return;}
+ if(vipChannelImageLoading.has(id))return;
+ vipChannelImageLoading.add(id);
+ try{
+  const response=await fetch(API+'/api/me/vip-channel/media/'+encodeURIComponent(id)+'/image',{headers:{Authorization:'Bearer '+token()},cache:'force-cache'});
+  if(!response.ok)throw new Error('Image request failed ('+response.status+')');
+  const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Image response was not an image');
+  const url=URL.createObjectURL(blob);vipChannelImageUrls.set(id,url);
+  document.querySelectorAll('[data-vc-image-id]').forEach(node=>{
+   if(node.dataset.vcImageId!==id)return;
+   if(node.tagName==='VIDEO')node.poster=url;else node.src=url;
+  });
+ }catch(error){console.warn('VIP Channel image could not load:',id,error.message);}
+ finally{vipChannelImageLoading.delete(id);}
+}
+function watchVipChannelImages(){
+ const nodes=document.querySelectorAll('[data-vc-image-id]');
+ if(!('IntersectionObserver' in window)){nodes.forEach(loadVipChannelImageElement);return;}
+ if(!vipChannelImageObserver)vipChannelImageObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(!entry.isIntersecting)return;vipChannelImageObserver.unobserve(entry.target);loadVipChannelImageElement(entry.target);});
+ },{rootMargin:'700px 0px',threshold:0.01});
+ nodes.forEach(node=>{
+  const cached=vipChannelImageUrls.get(String(node.dataset.vcImageId||''));
+  if(cached){if(node.tagName==='VIDEO')node.poster=cached;else node.src=cached;}
+  else vipChannelImageObserver.observe(node);
+ });
+}
 function vipChannelVideoId(item){return String(item.id||item._id||item.videoUrl||item.title||'video');}
 function renderVipChannelVideos(){
  const section=document.getElementById('vipChannelVideosSection'),host=document.getElementById('vipChannelVideoList'),player=document.getElementById('vipChannelVideoPlayer');
@@ -1319,7 +1353,7 @@ function renderVipChannelVideos(){
  // Replacing its children here interrupted playback before the video could finish.
  host.innerHTML=items.length?items.map((item,index)=>{
   const id=vipChannelVideoId(item),fav=favorites.has(id),raw=String(item.videoUrl||''),direct=/\.(mp4|webm|ogg)(?:$|[?#])/i.test(raw);
-  const sourceIndex=vipChannelVideoItems.indexOf(item);const media=direct?'<video class="vc-video-preview" src="'+esc(raw)+'" poster="'+esc(item.image||'')+'" muted loop playsinline preload="metadata" data-vc-preview="'+index+'" onclick="toggleVipChannelVideoSound(this)" aria-label="'+esc(item.title||'Video preview')+'"></video>':'<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+sourceIndex+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(item.image||'')+'" alt="'+esc(item.title||'Video cover')+'"></button>';
+  const sourceIndex=vipChannelVideoItems.indexOf(item),imageId=esc(item.id||'');const media=direct?'<video class="vc-video-preview" src="'+esc(raw)+'" poster="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+imageId+'" muted loop playsinline preload="metadata" data-vc-preview="'+index+'" onclick="toggleVipChannelVideoSound(this)" aria-label="'+esc(item.title||'Video preview')+'"></video>':'<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+sourceIndex+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+imageId+'" alt="'+esc(item.title||'Video cover')+'"></button>';
   return '<article class="vc-video-card" data-vc-video-card="'+esc(id)+'"><div class="vc-video-media">'+media+'<button type="button" class="vc-video-favorite'+(fav?' active':'')+'" data-vc-video-favorite="'+esc(id)+'" aria-label="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'" title="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'">'+(fav?'♥':'♡')+'</button></div><div class="vc-video-meta"><strong>'+esc(item.title||('Video '+(index+1)))+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>';
  }).join(''):'<div class="vc-video-empty">'+(vipChannelFilter==='favorites'?'No favorite videos yet.':'No videos have been added yet.')+'</div>';
  host.querySelectorAll('[data-vc-video-favorite]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVipChannelFavorite(button.dataset.vcVideoFavorite);}));
@@ -1411,11 +1445,11 @@ function renderVipChannelContent(){
  if(vipChannelFilter==='hot')gallery=gallery.slice().sort((a,b)=>Number(b.sortOrder||0)-Number(a.sortOrder||0));
  const bannerHost=document.getElementById('vipChannelBanners');
  if(bannerHost)bannerHost.style.display=vipChannelFilter==='favorites'?'none':'block';
- if(bannerHost&&vipChannelFilter!=='favorites')bannerHost.innerHTML=banners.length?'<div class="vc-banner-track">'+banners.map(item=>'<article class="vc-banner-card"><img loading="eager" decoding="async" fetchpriority="high" src="'+esc(item.image)+'" alt="'+esc(item.title)+'"><div class="vc-banner-overlay"><strong>'+esc(item.title)+'</strong><span>'+esc(item.caption||'')+'</span></div></article>').join('')+'</div>':'<div class="vc-empty-banner"><strong>VIP CHANNEL</strong><span>'+esc(T('Banner images will appear here when added by Admin.'))+'</span></div>';
+ if(bannerHost&&vipChannelFilter!=='favorites')bannerHost.innerHTML=banners.length?'<div class="vc-banner-track">'+banners.map(item=>'<article class="vc-banner-card"><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title)+'"><div class="vc-banner-overlay"><strong>'+esc(item.title)+'</strong><span>'+esc(item.caption||'')+'</span></div></article>').join('')+'</div>':'<div class="vc-empty-banner"><strong>VIP CHANNEL</strong><span>'+esc(T('Banner images will appear here when added by Admin.'))+'</span></div>';
  const entryHost=document.getElementById('vipChannelEntries');
  if(entryHost)entryHost.style.display=vipChannelFilter==='favorites'?'none':'grid';
  if(entryHost&&vipChannelFilter!=='favorites'){
-  entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="vc-entry" data-vc-entry="'+esc(item.title)+'"><strong>'+esc(item.title)+'</strong><img loading="eager" decoding="async" fetchpriority="high" src="'+esc(item.image)+'" alt="'+esc(item.title)+'"></button>').join(''):'';
+  entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="vc-entry" data-vc-entry="'+esc(item.title)+'"><strong>'+esc(item.title)+'</strong><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title)+'"></button>').join(''):'';
   entryHost.querySelectorAll('[data-vc-entry]').forEach(button=>button.addEventListener('click',()=>openVipChannelEntry(button.dataset.vcEntry)));
  }
  const heading=document.querySelector('.vc-gallery-heading');
@@ -1423,11 +1457,12 @@ function renderVipChannelContent(){
  const galleryHost=document.getElementById('vipChannelGallery');
  if(galleryHost){
   if(gallery.length){
-   galleryHost.innerHTML=gallery.map(item=>'<article class="vc-gallery-card"><button type="button" class="vc-favorite-btn'+(isFavorite(item)?' active':'')+'" data-vc-favorite="'+esc(item.id)+'" aria-label="'+esc(T(isFavorite(item)?'Remove from Favorites':'Add to Favorites'))+'" title="'+esc(T(isFavorite(item)?'Remove from Favorites':'Add to Favorites'))+'">'+(isFavorite(item)?'♥':'♡')+'</button><img loading="eager" decoding="async" fetchpriority="high" src="'+esc(item.image)+'" alt="'+esc(item.title)+'"><strong>'+esc(item.title)+'</strong><small>'+esc(item.caption||'')+'</small></article>').join('');
+   galleryHost.innerHTML=gallery.map(item=>'<article class="vc-gallery-card"><button type="button" class="vc-favorite-btn'+(isFavorite(item)?' active':'')+'" data-vc-favorite="'+esc(item.id)+'" aria-label="'+esc(T(isFavorite(item)?'Remove from Favorites':'Add to Favorites'))+'" title="'+esc(T(isFavorite(item)?'Remove from Favorites':'Add to Favorites'))+'">'+(isFavorite(item)?'♥':'♡')+'</button><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title)+'"><strong>'+esc(item.title)+'</strong><small>'+esc(item.caption||'')+'</small></article>').join('');
    galleryHost.querySelectorAll('[data-vc-favorite]').forEach(button=>button.addEventListener('click',()=>toggleVipChannelFavorite(button.dataset.vcFavorite)));
   }else galleryHost.innerHTML='<div class="vc-empty">'+esc(T(vipChannelFilter==='favorites'?'No favorites yet.':'No pictures have been added yet.'))+'</div>';
  }
  renderVipChannelVideos();
+ watchVipChannelImages();
 }
 
 
