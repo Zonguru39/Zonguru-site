@@ -1034,7 +1034,7 @@ document.addEventListener('click',function(e){
  if(notificationsOpen&&panel&&!panel.contains(e.target)&&bell&&!bell.contains(e.target)){notificationsOpen=false;panel.classList.remove('show');panel.setAttribute('aria-hidden','true')}
 });
 
-const token=()=>localStorage.getItem('zonguru_token')||'';
+const token=()=>sessionStorage.getItem('zonguru_token')||'';
 async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();if(path.includes('/api/me/vip-channel/activations')){const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';if(channelToken)opt.headers['x-vip-channel-token']=channelToken;}const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
@@ -2394,7 +2394,12 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 <script id="vipStandaloneBoot">
 (function(){
   document.title='VIP Channel';
-  if(!localStorage.getItem('zonguru_token')){location.replace('vip-channel-login.html');return;}
+  // Sweet standalone login is tab-session scoped: migrate the login-page token
+  // once, then remove its persistent copy so a fresh browser session must sign in.
+  var sweetSessionToken=sessionStorage.getItem('zonguru_token')||localStorage.getItem('zonguru_token')||'';
+  if(!sweetSessionToken){location.replace('vip-channel-login.html');return;}
+  sessionStorage.setItem('zonguru_token',sweetSessionToken);
+  localStorage.removeItem('zonguru_token');
 
   // The chat panel was nested inside the bottom navigation, which is hidden
   // in standalone mode. Move support overlays to body so they remain visible.
