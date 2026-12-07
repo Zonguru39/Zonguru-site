@@ -2396,10 +2396,9 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   document.title='VIP Channel';
   // Sweet standalone login is tab-session scoped: migrate the login-page token
   // once, then remove its persistent copy so a fresh browser session must sign in.
-  var sweetSessionToken=sessionStorage.getItem('zonguru_token')||localStorage.getItem('zonguru_token')||'';
-  if(!sweetSessionToken){location.replace('vip-channel-login.html');return;}
-  sessionStorage.setItem('zonguru_token',sweetSessionToken);
+  var sweetSessionToken=sessionStorage.getItem('zonguru_token')||'';
   localStorage.removeItem('zonguru_token');
+  if(!sweetSessionToken){location.replace('vip-channel-login.html');return;}
 
   // The chat panel was nested inside the bottom navigation, which is hidden
   // in standalone mode. Move support overlays to body so they remain visible.
