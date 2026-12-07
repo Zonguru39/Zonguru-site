@@ -2394,8 +2394,7 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 <script id="vipStandaloneBoot">
 (function(){
   document.title='VIP Channel';
-  // Sweet standalone login is tab-session scoped: migrate the login-page token
-  // once, then remove its persistent copy so a fresh browser session must sign in.
+  // Sweet standalone login is tab-session scoped; never accept a persistent legacy token.
   var sweetSessionToken=sessionStorage.getItem('zonguru_token')||'';
   localStorage.removeItem('zonguru_token');
   if(!sweetSessionToken){location.replace('vip-channel-login.html');return;}
