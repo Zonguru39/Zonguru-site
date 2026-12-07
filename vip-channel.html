@@ -1125,7 +1125,7 @@ async function vipChannelApi(path){
   const headers={'Content-Type':'application/json','Authorization':'Bearer '+token(),'X-Vip-Channel-Token':sessionStorage.getItem('zonguru_vip_channel_token')||''};
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try{
-   const response=await fetch(API+path,{method:'GET',headers,cache:'no-store',signal:controller.signal});
+   const response=await fetch(API+path+(path.includes('?')?'&':'?')+'_vipts='+Date.now(),{method:'GET',headers:{...headers,'Cache-Control':'no-cache','Pragma':'no-cache'},cache:'no-store',signal:controller.signal});
    const data=await response.json().catch(()=>({}));
    if(!response.ok||data.success===false)throw Error(data.message||T('Request failed'));
    return data;
@@ -1141,13 +1141,15 @@ async function loadVipChannelContent(){
  let lastError=null,loaded=false;
  const firstLoad=!window._sweetVipInitialContentLoaded;
  try{
-  // On the first unlock, keep the screen in a loading state and retry empty
-  // responses briefly: the media bridge/database can become ready just after auth.
   if(firstLoad){
    const gallery=document.getElementById('vipChannelGallery');
    if(gallery&&!vipChannelItems.length)gallery.innerHTML='<div class="vc-empty">Loading photos and videos…</div>';
   }
-  for(let attempt=0;attempt<(firstLoad?6:4);attempt++){
+  // A cold API/database response can briefly return an empty list immediately
+  // after PIN unlock. Do not turn that transient response into a permanent
+  // empty-state; keep retrying in short intervals until the shared feed arrives.
+  const maxAttempts=firstLoad?8:2;
+  for(let attempt=0;attempt<maxAttempts;attempt++){
    try{
     const data=await vipChannelApi('/api/me/vip-channel/content');
     const items=Array.isArray(data.items)?data.items:[];
@@ -1158,35 +1160,32 @@ async function loadVipChannelContent(){
      window._sweetVipInitialContentLoaded=true;
      break;
     }
-    // Keep the last good feed if an intermittent API response comes back empty.
+    // Never replace a previously loaded feed with an empty/intermittent response.
     if(vipChannelItems.length){
      loaded=true;
      window._sweetVipInitialContentLoaded=true;
      break;
     }
-    if(attempt===5){
-     vipChannelItems=[];
-     renderVipChannelContent();
+    if(!firstLoad){
+     // Empty refreshes after a successful first load are not authoritative.
      loaded=true;
-     window._sweetVipInitialContentLoaded=true;
      break;
     }
-    // A successful but momentarily empty response is not final during initial login.
-    await new Promise(resolve=>setTimeout(resolve,700));
+    if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,650+250*attempt));
    }catch(error){
     lastError=error;
     if(/lock expired|unlock again|invalid or expired token/i.test(String(error.message||''))){
      sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return;
     }
-    if(attempt<(firstLoad?5:3))await new Promise(resolve=>setTimeout(resolve,500+350*attempt));
+    if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,500+350*attempt));
    }
   }
   if(!loaded){
-   if(!vipChannelItems.length){
-    const gallery=document.getElementById('vipChannelGallery');
-    if(gallery)gallery.innerHTML='<div class="vc-empty">Connecting to VIP Channel…</div>';
-   }
-   console.warn('VIP Channel content load failed after automatic retries:',lastError);
+   // Keep the loading/connecting state and leave the initial-load flag false.
+   // The fast startup poll below will retry without requiring a page refresh.
+   const gallery=document.getElementById('vipChannelGallery');
+   if(gallery&&!vipChannelItems.length)gallery.innerHTML='<div class="vc-empty">Connecting to VIP Channel…</div>';
+   if(lastError)console.warn('VIP Channel content is still connecting; will retry:',lastError);
    return;
   }
   if(!_vipChannelSupportLoaded){
@@ -1200,10 +1199,11 @@ async function loadVipChannelContent(){
 // Keep every signed-in VIP Channel session in sync with Main Admin changes.
 // Requests bypass browser caches and refresh promptly for both old and new accounts.
 if(!window._sweetVipContentSyncTimer){
- window._sweetVipContentSyncTimer=setInterval(()=>{
-  if(document.hidden||!token()||!sessionStorage.getItem('zonguru_vip_channel_token'))return;
-  loadVipChannelContent();
- },5000);
+ const vipContentSyncTick=()=>{
+  if(!document.hidden&&token()&&sessionStorage.getItem('zonguru_vip_channel_token'))loadVipChannelContent();
+  window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,window._sweetVipInitialContentLoaded?5000:1800);
+ };
+ window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,1800);
 }
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&token()&&sessionStorage.getItem('zonguru_vip_channel_token'))loadVipChannelContent();
