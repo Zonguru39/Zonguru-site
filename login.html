@@ -1299,7 +1299,7 @@ document.getElementById(
     if(!n){n=document.createElement("div");n.id="zDownloadNotice";n.style.cssText="position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:100001;background:#17112b;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 8px 30px #0005;font-size:13px;font-weight:700;text-align:center;max-width:92%";document.body.appendChild(n);}
     n.textContent=t;n.style.background=ok?"#166534":"#17112b";setTimeout(()=>n.remove(),6500);
   }
-  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
   document.getElementById("androidGuide").onclick=()=>{
     notice("⬇️ Download started. Check your Android download notification.");
     const a=document.createElement("a");a.href=APK_URL;a.download="Zonguru.apk";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
