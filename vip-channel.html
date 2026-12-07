@@ -1326,7 +1326,7 @@ function renderVipChannelVideos(){
  // Replacing its children here interrupted playback before the video could finish.
  host.innerHTML=items.length?items.map((item,index)=>{
   const id=vipChannelVideoId(item),fav=favorites.has(id),raw=String(item.videoUrl||''),direct=/\.(mp4|webm|ogg)(?:$|[?#])/i.test(raw);
-  const sourceIndex=vipChannelVideoItems.indexOf(item);const media=direct?'<video class="vc-video-preview" src="'+esc(raw)+'" poster="'+esc(item.image||'')+'" muted loop playsinline preload="metadata" data-vc-preview="'+index+'" onclick="toggleVipChannelVideoSound(this)" aria-label="'+esc(item.title||'Video preview')+'"></video><span class="vc-video-play vc-video-play-overlay">▶</span>':'<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+sourceIndex+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(item.image||'')+'" alt="'+esc(item.title||'Video cover')+'"><span class="vc-video-play">▶</span></button>';
+  const sourceIndex=vipChannelVideoItems.indexOf(item);const media=direct?'<video class="vc-video-preview" src="'+esc(raw)+'" poster="'+esc(item.image||'')+'" muted loop playsinline preload="metadata" data-vc-preview="'+index+'" onclick="toggleVipChannelVideoSound(this)" aria-label="'+esc(item.title||'Video preview')+'"></video>':'<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+sourceIndex+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(item.image||'')+'" alt="'+esc(item.title||'Video cover')+'"></button>';
   return '<article class="vc-video-card" data-vc-video-card="'+esc(id)+'"><div class="vc-video-media">'+media+'<button type="button" class="vc-video-favorite'+(fav?' active':'')+'" data-vc-video-favorite="'+esc(id)+'" aria-label="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'" title="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'">'+(fav?'♥':'♡')+'</button></div><div class="vc-video-meta"><strong>'+esc(item.title||('Video '+(index+1)))+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>';
  }).join(''):'<div class="vc-video-empty">'+(vipChannelFilter==='favorites'?'No favorite videos yet.':'No videos have been added yet.')+'</div>';
  host.querySelectorAll('[data-vc-video-favorite]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVipChannelFavorite(button.dataset.vcVideoFavorite);}));
@@ -1396,8 +1396,6 @@ function playVipChannelVideo(index){
   card.append(frame);
   const note=document.createElement('small');note.className='vc-video-embed-note';note.textContent='If this video provider blocks embedded playback, its player may not load here.';
   meta.append(note);
-  const external=document.createElement('a');external.className='vc-video-open-source';external.href=u.href;external.target='_blank';external.rel='noopener noreferrer';external.textContent='Open original website (optional)';
-  meta.append(external);
  }
  card.append(meta);player.append(card);
  player.scrollIntoView({behavior:'smooth',block:'start'});
