@@ -1092,7 +1092,11 @@ window.openVipChannel=openVipChannel;
 function enterVipChannel(data){
  if(!data?.channelToken)throw Error('The VIP Channel unlock token was not returned.');
  sessionStorage.setItem('zonguru_vip_channel_token',data.channelToken);
- closeVipChannelLockModal();showPage('vipChannelPage');
+ window._sweetVipInitialContentLoaded=false;
+ closeVipChannelLockModal();
+ showPage('vipChannelPage');
+ // Explicitly kick off the first media fetch after the unlock token is committed.
+ setTimeout(()=>loadVipChannelContent(),0);
 }
 async function setupVipChannelLock(){
  const pin=document.getElementById('vipChannelPinNew').value,confirmPin=document.getElementById('vipChannelPinConfirm').value;
@@ -1135,21 +1139,33 @@ async function loadVipChannelContent(){
  if(_vipChannelContentBusy||!token()||!sessionStorage.getItem('zonguru_vip_channel_token'))return;
  _vipChannelContentBusy=true;
  let lastError=null,loaded=false;
+ const firstLoad=!window._sweetVipInitialContentLoaded;
  try{
-  // Retry quickly after login if the API/database is still warming up.
-  for(let attempt=0;attempt<4;attempt++){
+  // On the first unlock, keep the screen in a loading state and retry empty
+  // responses briefly: the media bridge/database can become ready just after auth.
+  if(firstLoad){
+   const gallery=document.getElementById('vipChannelGallery');
+   if(gallery&&!vipChannelItems.length)gallery.innerHTML='<div class="vc-empty">Loading photos and videos…</div>';
+  }
+  for(let attempt=0;attempt<(firstLoad?6:4);attempt++){
    try{
     const data=await vipChannelApi('/api/me/vip-channel/content');
-    vipChannelItems=Array.isArray(data.items)?data.items:[];
-    renderVipChannelContent();
-    loaded=true;
-    break;
+    const items=Array.isArray(data.items)?data.items:[];
+    if(items.length||!firstLoad||attempt===5){
+     vipChannelItems=items;
+     renderVipChannelContent();
+     loaded=true;
+     window._sweetVipInitialContentLoaded=true;
+     break;
+    }
+    // A successful but momentarily empty response is not final during initial login.
+    await new Promise(resolve=>setTimeout(resolve,700));
    }catch(error){
     lastError=error;
     if(/lock expired|unlock again|invalid or expired token/i.test(String(error.message||''))){
      sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return;
     }
-    if(attempt<3)await new Promise(resolve=>setTimeout(resolve,350*Math.pow(2,attempt)));
+    if(attempt<(firstLoad?5:3))await new Promise(resolve=>setTimeout(resolve,500+350*attempt));
    }
   }
   if(!loaded){
