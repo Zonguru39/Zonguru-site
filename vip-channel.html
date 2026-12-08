@@ -1323,7 +1323,7 @@ function loadVipChannelImageElement(element){
  processVipChannelImageQueue();
 }
 function processVipChannelImageQueue(){
- while(vipChannelImageActive<4&&vipChannelImageQueue.length){
+ while(vipChannelImageActive<6&&vipChannelImageQueue.length){
   const {id}=vipChannelImageQueue.shift();vipChannelImageActive++;
   (async()=>{
    let timer=null;
@@ -1347,7 +1347,7 @@ function watchVipChannelImages(){
  if(!('IntersectionObserver' in window)){nodes.forEach(loadVipChannelImageElement);return;}
  if(!vipChannelImageObserver)vipChannelImageObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{if(!entry.isIntersecting)return;vipChannelImageObserver.unobserve(entry.target);loadVipChannelImageElement(entry.target);});
- },{rootMargin:'700px 0px',threshold:0.01});
+ },{rootMargin:'1800px 0px',threshold:0.01});
  nodes.forEach(node=>{
   const cached=vipChannelImageUrls.get(String(node.dataset.vcImageId||''));
   if(cached){if(node.tagName==='VIDEO')node.poster=cached;else node.src=cached;}
@@ -1614,8 +1614,17 @@ async function selectCurrency(code){
   }
 }
 let _syncBusy=false,_lastServerState='';
+async function loadUserProfitSummary(){
+ try{
+  const d=await api('/api/me/profit-summary');const p=d.profit||d;
+  window._profitUSDT=Number(p.todayProfit||0);
+  window._weeklyProfitUSDT=Number(p.weeklyProfit||0);
+  window._monthlyProfitUSDT=Number(p.monthlyProfit||0);
+  displayBalance();
+ }catch(e){console.warn('Profit summary is temporarily unavailable:',e.message)}
+}
 async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const accountNameEl=document.getElementById('vipAccountUsername');if(accountNameEl)accountNameEl.textContent=name;const accountCreditEl=document.getElementById('vipAccountCredit');if(accountCreditEl)accountCreditEl.textContent=Number(u.creditScore??0).toFixed(0);const serverCurrency='USD';accountCurrency='USD';localStorage.setItem('sweet_vip_currency','USD');const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;
-const profileName=document.getElementById('sweetProfileUsername');if(profileName)profileName.textContent=name;const profileBalance=document.getElementById('sweetProfileBalance');if(profileBalance)profileBalance.textContent=money((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:selectedBalance,'USDT');const profileCredit=document.getElementById('sweetProfileCredit');if(profileCredit)profileCredit.textContent=Number(u.creditScore??0).toFixed(0);const profileFrozen=document.getElementById('sweetProfileFrozen');if(profileFrozen)profileFrozen.textContent=money(u.frozenAmount||0,'USDT');const profileVip=document.getElementById('sweetProfileVip');if(profileVip)profileVip.textContent='VIP '+Number(u.vipLevel||0);const profileAvatar=document.getElementById('sweetProfileAvatar');if(profileAvatar&&u.avatarUrl){profileAvatar.innerHTML='<img src="'+esc(u.avatarUrl)+'" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';}_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));const accountBalanceEl=document.getElementById('vipAccountBalance');if(accountBalanceEl)accountBalanceEl.textContent=lastAccountBalance.toFixed(2);window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
+const profileName=document.getElementById('sweetProfileUsername');if(profileName)profileName.textContent=name;const profileBalance=document.getElementById('sweetProfileBalance');if(profileBalance)profileBalance.textContent=money((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:selectedBalance,'USDT');const profileCredit=document.getElementById('sweetProfileCredit');if(profileCredit)profileCredit.textContent=Number(u.creditScore??0).toFixed(0);const profileFrozen=document.getElementById('sweetProfileFrozen');if(profileFrozen)profileFrozen.textContent=money(u.frozenAmount||0,'USDT');const profileVip=document.getElementById('sweetProfileVip');if(profileVip)profileVip.textContent='VIP '+Number(u.vipLevel||0);const profileAvatar=document.getElementById('sweetProfileAvatar');if(profileAvatar&&u.avatarUrl){profileAvatar.innerHTML='<img src="'+esc(u.avatarUrl)+'" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';}_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));const accountBalanceEl=document.getElementById('vipAccountBalance');if(accountBalanceEl)accountBalanceEl.textContent=lastAccountBalance.toFixed(2);window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}loadUserProfitSummary()}catch(e){console.warn('Sweet account information could not load:',e);}}
 let depositMethod='',depositCoin='',depositNetwork='';
 let depositAddresses={};
 async function loadDepositAddresses(){
