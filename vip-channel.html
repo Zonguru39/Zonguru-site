@@ -922,7 +922,7 @@ html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-foot
     <button class="account-action" onclick="openAccountDetail('settings')">⚙ <span data-i18n="Settings">Settings</span><span data-i18n="Account preferences">Account preferences</span></button>
     <button class="account-action" onclick="openAccountDetail('password')">🔐 <span data-i18n="Password Change">Password Change</span><span data-i18n="Update your password">Update your password</span></button>
     <button class="account-action" onclick="openChat()">💬 <span data-i18n="Customer Service">Customer Service</span><span data-i18n="Chat with support">Chat with support</span></button>
-    <button class="account-action logout" style="color:#fff" onclick="logout()">⎋ <span data-i18n="Logout">Logout</span><span style="color:#fff9" data-i18n="Sign out of this account">Sign out of this account</span></button>
+    <button class="account-action logout" type="button" style="color:#fff" onclick="window.vipStandaloneLogout()">⎋ <span data-i18n="Logout">Logout</span><span style="color:#fff9" data-i18n="Sign out of this account">Sign out of this account</span></button>
   </div>
 </div>
 </section>
