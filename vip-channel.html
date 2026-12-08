@@ -1311,7 +1311,7 @@ let vipChannelVideoItems=[];
 const vipChannelImageUrls=new Map(),vipChannelImageLoading=new Set();
 let vipChannelImageObserver=null;
 const vipChannelImagePlaceholder='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
-function vipChannelImageSrc(item){return vipChannelImageUrls.get(String(item.id||''))||vipChannelImagePlaceholder;}
+function vipChannelImageSrc(item){const id=String(item.id||'');const cached=vipChannelImageUrls.get(id);if(cached)return cached;const inline=String(item.image||'');return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,/i.test(inline)?inline:vipChannelImagePlaceholder;}
 async function loadVipChannelImageElement(element){
  const id=String(element?.dataset?.vcImageId||'');if(!id)return;
  const cached=vipChannelImageUrls.get(id);
