@@ -1026,7 +1026,7 @@ async function loadNotifications(){
 }
 async function claimBonus(id){
  const buttons=document.querySelectorAll('[data-claim-bonus="'+id+'"]');buttons.forEach(b=>{b.disabled=true;b.textContent=T('Loading...')});
- try{const d=await api('/api/me/bonuses/'+encodeURIComponent(id)+'/claim',{method:'POST',body:JSON.stringify({})});if(d.user){localStorage.setItem('zonguru_user',JSON.stringify(d.user));if(typeof loadUser==='function')await loadUser();}await loadNotifications();if(typeof showToast==='function')showToast(T('Bonus claimed')+' · '+Number(d.amountUSDT||0).toFixed(2)+' USDT');}
+ try{const d=await api('/api/me/bonuses/'+encodeURIComponent(id)+'/claim',{method:'POST',body:JSON.stringify({})});if(d.user){localStorage.setItem('sweet_vip_user',JSON.stringify(d.user));if(typeof loadUser==='function')await loadUser();}await loadNotifications();if(typeof showToast==='function')showToast(T('Bonus claimed')+' · '+Number(d.amountUSDT||0).toFixed(2)+' USDT');}
  catch(e){await loadNotifications();if(typeof showToast==='function')showToast(T(e.message||'Bonus has expired'));else console.warn('Bonus claim failed',e.message);}
 }
 async function markNotificationRead(id){
@@ -1045,7 +1045,7 @@ document.addEventListener('click',function(e){
  if(notificationsOpen&&panel&&!panel.contains(e.target)&&bell&&!bell.contains(e.target)){notificationsOpen=false;panel.classList.remove('show');panel.setAttribute('aria-hidden','true')}
 });
 
-const token=()=>sessionStorage.getItem('zonguru_token')||localStorage.getItem('zonguru_token')||'';
+const token=()=>sessionStorage.getItem('sweet_vip_token')||localStorage.getItem('sweet_vip_token')||'';
 async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();if(path.includes('/api/me/vip-channel/activations')){}const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
@@ -1174,24 +1174,24 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&token())loadVipChannelContent();
 });
 function syncVipChannelProfile(){
- let user={};try{user=JSON.parse(localStorage.getItem('zonguru_user')||'{}')}catch(e){}
+ let user={};try{user=JSON.parse(localStorage.getItem('sweet_vip_user')||'{}')}catch(e){}
  const name=document.getElementById('vipChannelUsername');
  if(name)name.textContent=String(user.username||user.email||T('VIP Member'));
  const language=document.getElementById('vipChannelLanguage');
- if(language){const current=localStorage.getItem('zonguru_lang')||'en';language.value=['en','zh','es','pt','ar','my','ur'].includes(current)?current:'en';}
+ if(language){const current=localStorage.getItem('sweet_vip_lang')||'en';language.value=['en','zh','es','pt','ar','my','ur'].includes(current)?current:'en';}
 }
 function setVipChannelLanguage(language){
  const supported=['en','zh','es','pt','ar','my','ur'];
  if(!supported.includes(language))return;
- localStorage.setItem('zonguru_lang',language);
+ localStorage.setItem('sweet_vip_lang',language);
  applyLang();
  syncVipChannelProfile();
  renderVipChannelContent();
 }
 function vipChannelFavoriteStorageKey(){
- let user={};try{user=JSON.parse(localStorage.getItem('zonguru_user')||'{}')}catch(e){}
+ let user={};try{user=JSON.parse(localStorage.getItem('sweet_vip_user')||'{}')}catch(e){}
  const identity=String(user._id||user.id||user.username||'account').toLowerCase().replace(/[^a-z0-9_-]/g,'_');
- return 'zonguru_vip_channel_favorites_'+identity;
+ return 'sweet_vip_favorites_'+identity;
 }
 function getVipChannelFavoriteIds(){
  try{const value=JSON.parse(localStorage.getItem(vipChannelFavoriteStorageKey())||'[]');return new Set(Array.isArray(value)?value.map(String):[])}catch(e){return new Set()}
@@ -1510,22 +1510,22 @@ function openVipLevels(){
 function goToVipDeposit(){closeVipLevels();showPage('depositPage');}
 function closeVipLevels(){const modal=document.getElementById('vipLevelsModal');if(modal)modal.classList.remove('open');document.body.style.overflow='';}
 function applyDarkMode(){
- const enabled=localStorage.getItem('zonguru_dark_mode')==='on';
+ const enabled=localStorage.getItem('sweet_vip_dark_mode')==='on';
  document.body.classList.toggle('dark-mode',enabled);
  document.documentElement.style.colorScheme=enabled?'dark':'light';
  updateDarkModeControl();
 }
 function updateDarkModeControl(){
  const btn=document.getElementById('darkModeToggle');if(!btn)return;
- const enabled=localStorage.getItem('zonguru_dark_mode')==='on';
+ const enabled=localStorage.getItem('sweet_vip_dark_mode')==='on';
  btn.textContent=enabled?T('ON'):T('OFF');
  btn.setAttribute('aria-checked',enabled?'true':'false');
  btn.style.background=enabled?'#263f39':'';
  btn.style.color=enabled?'#72dfbd':'';
 }
 function toggleDarkMode(){
- const enabled=localStorage.getItem('zonguru_dark_mode')==='on';
- localStorage.setItem('zonguru_dark_mode',enabled?'off':'on');
+ const enabled=localStorage.getItem('sweet_vip_dark_mode')==='on';
+ localStorage.setItem('sweet_vip_dark_mode',enabled?'off':'on');
  applyDarkMode();
 }
 function showPage(id){
@@ -1570,7 +1570,7 @@ const currencyOptions=[
   ["PKR","₨","Pakistani Rupee"]
 ];
 const currencyRates={USDT:1,USD:1,MXN:18.5,EUR:0.86,GBP:0.75,CAD:1.38,AUD:1.51,JPY:148,CNY:7.1,SGD:1.28,THB:32.5,MYR:4.25,BRL:5.35,INR:88,EGP:51.75,ARS:1400,PKR:280};
-let accountCurrency='USD',lastAccountBalance=0;localStorage.setItem('zonguru_currency','USD');
+let accountCurrency='USD',lastAccountBalance=0;localStorage.setItem('sweet_vip_currency','USD');
 function currencyMeta(code){return currencyOptions.find(x=>x[0]===code)||currencyOptions[0]}
 function renderCurrencyList(){const box=document.getElementById('currencyList');if(!box)return;box.innerHTML=currencyOptions.map(([code,sym,name])=>'<button type="button" class="currency-option '+(code===accountCurrency?'selected':'')+'" data-currency-code="'+code+'" aria-label="Select '+name+'"><span style="font-size:22px">'+(code==='MXN'?'🇲🇽':code==='USD'?'🇺🇸':code==='EUR'?'🇪🇺':code==='GBP'?'🇬🇧':code==='CAD'?'🇨🇦':code==='AUD'?'🇦🇺':code==='JPY'?'🇯🇵':code==='CNY'?'🇨🇳':code==='SGD'?'🇸🇬':code==='THB'?'🇹🇭':code==='MYR'?'🇲🇾':code==='BRL'?'🇧🇷':code==='INR'?'🇮🇳':code==='EGP'?'🇪🇬':code==='ARS'?'🇦🇷':code==='PKR'?'🇵🇰':'₮')+'</span><span>'+code+'<small>'+name+'</small></span></button>').join('');box.querySelectorAll('[data-currency-code]').forEach(button=>button.addEventListener('click',()=>selectCurrency(button.getAttribute('data-currency-code'))))}
 function convertUSDT(v){const n=Number(v||0);return Number.isFinite(n)?n:0}
@@ -1578,14 +1578,14 @@ function convertCurrencyAmount(v,fromCurrency,toCurrency=accountCurrency){const 
 function normCurrency(v){const x=String(v||'USDT').trim().toUpperCase();return currencyOptions.some(item=>item[0]===x)?x:'USDT'}
 function money(v,fromCurrency='USDT'){const value=convertCurrencyAmount(v,fromCurrency,'USD');return '$'+value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' USD'}
 function displayBalance(){const value=convertUSDT(Number(lastAccountBalance||0));document.getElementById('balance').textContent=value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('topBalance').textContent=value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('balanceCurrency').textContent=accountCurrency;const label=document.querySelector('[data-i18n="Balance USDT"]');if(label)label.textContent='Balance USD';const frozen=document.getElementById('frozenAmount');if(frozen)frozen.textContent=money(window._frozenUSDT||0);const profit=document.getElementById('profit');if(profit)profit.textContent=money(window._profitUSDT||0);const sp=document.getElementById('securityProfit');if(sp)sp.textContent=money(window._securityProfitUSDT||0);const wp=document.getElementById('weeklyProfit');if(wp)wp.textContent=money(window._weeklyProfitUSDT||0);const mp=document.getElementById('monthlyProfit');if(mp)mp.textContent=money(window._monthlyProfitUSDT||0);if(window.cachedTransactions)renderTransactions()}
-function openCurrencyPicker(){accountCurrency='USD';localStorage.setItem('zonguru_currency','USD');displayBalance();}
+function openCurrencyPicker(){accountCurrency='USD';localStorage.setItem('sweet_vip_currency','USD');displayBalance();}
 function closeCurrencyPicker(){document.getElementById('currencyModal').classList.remove('show')}
 async function selectCurrency(code){
   code='USD';
   if(!currencyOptions.some(item=>item[0]===code)){alert('Unsupported currency.');return}
   const previousCurrency=accountCurrency;
   accountCurrency=code;
-  localStorage.setItem('zonguru_currency',code);
+  localStorage.setItem('sweet_vip_currency',code);
   renderCurrencyList();
   displayBalance();
   updateWithdrawAmountLabels();
@@ -1595,7 +1595,7 @@ async function selectCurrency(code){
     // Keep the exact currency selected by the user. An older API deployment may
     // still return USDT in its response, which must not override display preference.
     accountCurrency=code;
-    localStorage.setItem('zonguru_currency',code);
+    localStorage.setItem('sweet_vip_currency',code);
     if(u.balances&&u.balances.USDT!==undefined)lastAccountBalance=Number(u.balances.USDT||0);
     window._walletBalances=u.balances||window._walletBalances||{};
     displayBalance();
@@ -1606,7 +1606,7 @@ async function selectCurrency(code){
     console.error('currency preference sync failed; keeping local display currency',e);
     // Keep the user's selection active even if the preference API is temporarily unavailable.
     accountCurrency=code;
-    localStorage.setItem('zonguru_currency',code);
+    localStorage.setItem('sweet_vip_currency',code);
     renderCurrencyList();
     displayBalance();
     updateWithdrawAmountLabels();
@@ -1614,7 +1614,7 @@ async function selectCurrency(code){
   }
 }
 let _syncBusy=false,_lastServerState='';
-async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const accountNameEl=document.getElementById('vipAccountUsername');if(accountNameEl)accountNameEl.textContent=name;const accountCreditEl=document.getElementById('vipAccountCredit');if(accountCreditEl)accountCreditEl.textContent=Number(u.creditScore??0).toFixed(0);const serverCurrency='USD';accountCurrency='USD';localStorage.setItem('zonguru_currency','USD');const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;
+async function loadUser(opts={}){try{const d=await api('/api/me');const u=d.user||d;const name=u.username||'User';const accountNameEl=document.getElementById('vipAccountUsername');if(accountNameEl)accountNameEl.textContent=name;const accountCreditEl=document.getElementById('vipAccountCredit');if(accountCreditEl)accountCreditEl.textContent=Number(u.creditScore??0).toFixed(0);const serverCurrency='USD';accountCurrency='USD';localStorage.setItem('sweet_vip_currency','USD');const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;
 const profileName=document.getElementById('sweetProfileUsername');if(profileName)profileName.textContent=name;const profileBalance=document.getElementById('sweetProfileBalance');if(profileBalance)profileBalance.textContent=money((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:selectedBalance,'USDT');const profileCredit=document.getElementById('sweetProfileCredit');if(profileCredit)profileCredit.textContent=Number(u.creditScore??0).toFixed(0);const profileFrozen=document.getElementById('sweetProfileFrozen');if(profileFrozen)profileFrozen.textContent=money(u.frozenAmount||0,'USDT');const profileVip=document.getElementById('sweetProfileVip');if(profileVip)profileVip.textContent='VIP '+Number(u.vipLevel||0);const profileAvatar=document.getElementById('sweetProfileAvatar');if(profileAvatar&&u.avatarUrl){profileAvatar.innerHTML='<img src="'+esc(u.avatarUrl)+'" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';}_lastServerState=nextState;welcome.textContent='Welcome, '+name;const profileInvite=document.getElementById('profileInviteCode');if(profileInvite)profileInvite.textContent=u.referralCode||'—';lastAccountBalance=Number((u.balances&&u.balances.USDT!==undefined)?u.balances.USDT:convertCurrencyAmount(selectedBalance,accountCurrency,'USDT'));const accountBalanceEl=document.getElementById('vipAccountBalance');if(accountBalanceEl)accountBalanceEl.textContent=lastAccountBalance.toFixed(2);window._frozenUSDT=Number(u.frozenAmount||0);window._profitUSDT=Number(u.todayProfit||0);window._securityProfitUSDT=Number(u.securityProfit||0);window._weeklyProfitUSDT=Number(u.weeklyProfit||0);window._monthlyProfitUSDT=Number(u.monthlyProfit||0);window._vipLevel=Number(u.vipLevel||0);displayBalance();setAvatar(u.avatarUrl||'');document.getElementById('trustScore').textContent=Number(u.creditScore??100).toFixed(0);const hv=document.getElementById('productVipLevel');if(hv)hv.textContent='VIP '+window._vipLevel;const topVip=document.getElementById('topVipLevel');if(topVip)topVip.textContent='VIP '+window._vipLevel;if((opts.refreshTask||changed)&&!_syncBusy&&typeof loadProducts==='function'){_syncBusy=true;try{await loadProducts();if(typeof loadTransactions==='function')await loadTransactions()}finally{_syncBusy=false}}}catch(e){console.log(e)}}
 let depositMethod='',depositCoin='',depositNetwork='';
 let depositAddresses={};
@@ -2010,7 +2010,7 @@ async function shareReferral(){const code=(document.getElementById('referralCode
 function setAvatar(src){const top=document.querySelector('.avatar'),profile=document.getElementById('sweetProfileAvatar');const markup=src?'<img src="'+esc(src)+'" alt="Profile photo" style="width:100%;height:100%;border-radius:50%;object-fit:cover">':'👤';if(top)top.innerHTML=markup;if(profile)profile.innerHTML=markup;}
 function renderAccountDetail(type){const title=document.getElementById('accountDetailTitle'),box=document.getElementById('accountDetailContent');if(!title||!box)return;
 if(type==='edit'||type==='photo'){title.textContent=type==='photo'?'Profile Photo':'Edit Information';box.innerHTML='<div class="profile-edit"><div class="form-group"><label>Username</label><input id="profileUsername" autocomplete="username"></div><div class="form-group"><label>Email</label><input id="profileEmail" type="email" autocomplete="email"></div><div class="form-group"><label>Phone</label><input id="profilePhone" autocomplete="tel"></div><div class="form-group"><label>Profile Photo</label><input id="profilePhoto" type="file" accept="image/*" onchange="previewProfilePhoto(event)"><div class="photo-actions"><button class="secondary" type="button" onclick="clearProfilePhoto()">Remove Photo</button><small id="photoStatus" style="color:#777"></small></div></div><button class="primary" onclick="saveProfile()">Save Information</button></div>';
-api('/api/me').then(d=>{const u=d.user||d;document.getElementById('profileUsername').value=u.username||'';document.getElementById('profileEmail').value=u.email||'';document.getElementById('profilePhone').value=u.phone||'';window._profileAvatar=u.avatarUrl||'';if(u.avatarUrl){setAvatar(u.avatarUrl);document.getElementById('photoStatus').textContent='Photo saved'}else{document.getElementById('photoStatus').textContent='No photo saved'}}).catch(()=>{const u=JSON.parse(localStorage.getItem('zonguru_user')||'{}');document.getElementById('profileUsername').value=u.username||'';document.getElementById('profileEmail').value=u.email||'';document.getElementById('profilePhone').value=u.phone||'';window._profileAvatar=u.avatarUrl||''});}
+api('/api/me').then(d=>{const u=d.user||d;document.getElementById('profileUsername').value=u.username||'';document.getElementById('profileEmail').value=u.email||'';document.getElementById('profilePhone').value=u.phone||'';window._profileAvatar=u.avatarUrl||'';if(u.avatarUrl){setAvatar(u.avatarUrl);document.getElementById('photoStatus').textContent='Photo saved'}else{document.getElementById('photoStatus').textContent='No photo saved'}}).catch(()=>{const u=JSON.parse(localStorage.getItem('sweet_vip_user')||'{}');document.getElementById('profileUsername').value=u.username||'';document.getElementById('profileEmail').value=u.email||'';document.getElementById('profilePhone').value=u.phone||'';window._profileAvatar=u.avatarUrl||''});}
 else if(type==='withdrawPassword'){
  title.textContent='Set Withdrawal Password';
  box.innerHTML='<div class="form-group"><label>New Withdrawal Password</label><input id="accountNewWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><div class="form-group"><label>Confirm Withdrawal Password</label><input id="accountConfirmWithdrawalPassword" type="password" minlength="6" autocomplete="new-password"></div><button class="primary" onclick="saveWithdrawalPassword(false)">Save Withdrawal Password</button>';
@@ -2053,7 +2053,7 @@ function cancelBankAccountEdit(){
 }
 const bankDeleteTranslations={en:{title:'Delete bank account?',message:'Are you sure you want to delete this saved bank account?',cancel:'Cancel',confirm:'Confirm',done:'Bank account deleted successfully.',error:'Unable to delete bank account.'},es:{title:'¿Eliminar cuenta bancaria?',message:'¿Seguro que deseas eliminar esta cuenta bancaria guardada?',cancel:'Cancelar',confirm:'Confirmar',done:'Cuenta bancaria eliminada correctamente.',error:'No se pudo eliminar la cuenta bancaria.'},pt:{title:'Excluir conta bancária?',message:'Tem certeza de que deseja excluir esta conta bancária salva?',cancel:'Cancelar',confirm:'Confirmar',done:'Conta bancária excluída com sucesso.',error:'Não foi possível excluir a conta bancária.'},my:{title:'ဘဏ်အကောင့်ကို ဖျက်မလား?',message:'သိမ်းထားသော ဤဘဏ်အကောင့်ကို ဖျက်ရန် သေချာပါသလား။',cancel:'မလုပ်တော့ပါ',confirm:'အတည်ပြုပါ',done:'ဘဏ်အကောင့်ကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။',error:'ဘဏ်အကောင့်ကို ဖျက်၍မရပါ။'},ar:{title:'حذف الحساب البنكي؟',message:'هل أنت متأكد أنك تريد حذف هذا الحساب البنكي المحفوظ؟',cancel:'إلغاء',confirm:'تأكيد',done:'تم حذف الحساب البنكي بنجاح.',error:'تعذر حذف الحساب البنكي.'},ur:{title:'بینک اکاؤنٹ حذف کریں؟',message:'کیا آپ واقعی یہ محفوظ شدہ بینک اکاؤنٹ حذف کرنا چاہتے ہیں؟',cancel:'منسوخ',confirm:'تصدیق کریں',done:'بینک اکاؤنٹ کامیابی سے حذف ہوگیا۔',error:'بینک اکاؤنٹ حذف نہیں ہو سکا۔'}};
 function confirmDeleteBankAccount(id){
- const lang=localStorage.getItem('zonguru_lang')||'en',t=bankDeleteTranslations[lang]||bankDeleteTranslations.en;
+ const lang=localStorage.getItem('sweet_vip_lang')||'en',t=bankDeleteTranslations[lang]||bankDeleteTranslations.en;
  const modal=document.createElement('div');modal.id='deleteBankConfirmModal';modal.style.cssText='position:fixed;inset:0;z-index:10050;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px';
  modal.innerHTML='<div class="delete-bank-confirm-card"><h3>'+t.title+'</h3><p>'+t.message+'</p><div class="delete-bank-confirm-actions"><button type="button" class="delete-bank-cancel" id="cancelDeleteBank">'+t.cancel+'</button><button type="button" class="delete-bank-confirm" id="confirmDeleteBank">'+t.confirm+'</button></div></div>';
  document.body.appendChild(modal);
@@ -2099,7 +2099,7 @@ async function saveBankAccount(){
 function openAccountDetail(type){renderAccountDetail(type)}
 function previewProfilePhoto(e){const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert(T('Please select an image.'));const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const max=600,scale=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const src=cv.toDataURL('image/jpeg',.78);document.getElementById('photoStatus').textContent=T('Photo ready');setAvatar(src);window._profileAvatar=src};img.src=r.result};r.readAsDataURL(file)}
 function clearProfilePhoto(){window._profileAvatar='';const p=document.getElementById('profilePhoto');if(p)p.value='';const s=document.getElementById('photoStatus');if(s)s.textContent=T('Photo removed');setAvatar('')}
-async function saveProfile(){try{const current=JSON.parse(localStorage.getItem('zonguru_user')||'{}');const avatarUrl=window._profileAvatar!==undefined?window._profileAvatar:(current.avatarUrl||'');const d=await api('/api/me/profile',{method:'PATCH',body:JSON.stringify({username:document.getElementById('profileUsername').value.trim(),email:document.getElementById('profileEmail').value.trim(),phone:document.getElementById('profilePhone').value.trim(),avatarUrl})});localStorage.setItem('zonguru_user',JSON.stringify(d.user||{}));window._profileAvatar=undefined;alert(T('Information updated successfully.'));loadUser()}catch(e){alert(e.message)}}
+async function saveProfile(){try{const current=JSON.parse(localStorage.getItem('sweet_vip_user')||'{}');const avatarUrl=window._profileAvatar!==undefined?window._profileAvatar:(current.avatarUrl||'');const d=await api('/api/me/profile',{method:'PATCH',body:JSON.stringify({username:document.getElementById('profileUsername').value.trim(),email:document.getElementById('profileEmail').value.trim(),phone:document.getElementById('profilePhone').value.trim(),avatarUrl})});localStorage.setItem('sweet_vip_user',JSON.stringify(d.user||{}));window._profileAvatar=undefined;alert(T('Information updated successfully.'));loadUser()}catch(e){alert(e.message)}}
 function openHistory(type){
  const allowed=['deposit','withdrawal','all'];const filter=allowed.includes(String(type))?String(type):'all';
  try{showPage('transactionsPage')}catch(e){console.warn('History navigation fallback',e)}
@@ -2114,7 +2114,7 @@ function openHistory(type){
 }
 async function changePassword(){const oldEl=document.getElementById('oldPassword'),newEl=document.getElementById('newPassword'),confirmEl=document.getElementById('confirmPassword');if(!oldEl?.value||!newEl?.value||!confirmEl?.value)return alert(T('Please enter current password, new password, and confirmation.'));if(newEl.value.length<6)return alert(T('New password must be at least 6 characters.'));if(newEl.value!==confirmEl.value)return alert(T('New password and confirmation do not match.'));if(newEl.value===oldEl.value)return alert(T('New password must be different from the current password.'));try{const d=await api('/api/auth/change-password',{method:'POST',body:JSON.stringify({currentPassword:oldEl.value,newPassword:newEl.value})});if(!d.passwordChanged)return alert(T('Password was not changed. Please try again.'));alert(T('Password changed successfully. Your new password is now active for future logins.'));oldEl.value='';newEl.value='';confirmEl.value='';}catch(e){alert(T(e.message||'Password change failed.'))}}
 async function changeWithdrawalPassword(){const oldEl=document.getElementById('oldWithdrawalPassword'),newEl=document.getElementById('newWithdrawalPasswordChange'),confirmEl=document.getElementById('confirmWithdrawalPasswordChange'),status=document.getElementById('withdrawalPasswordChangeStatus');if(!oldEl.value||!newEl.value||!confirmEl.value){status.textContent=T('Please fill in all fields.');return}if(newEl.value.length<6||newEl.value.length>128){status.textContent=T('New withdrawal password must be 6 to 128 characters.');return}if(newEl.value!==confirmEl.value){status.textContent=T('New withdrawal passwords do not match.');return}if(newEl.value===oldEl.value){status.textContent=T('New withdrawal password must be different.');return}status.textContent=T('Updating...');try{const d=await api('/api/me/change-withdrawal-password',{method:'POST',body:JSON.stringify({currentPassword:oldEl.value,newPassword:newEl.value,confirmPassword:confirmEl.value})});if(!d.passwordChanged)throw Error('Password was not changed.');status.textContent=T('Withdrawal password changed successfully.');oldEl.value='';newEl.value='';confirmEl.value='';}catch(e){status.textContent=T(e.message||'Unable to change withdrawal password.')}}
-function logout(){if(document.documentElement.classList.contains('vip-channel-standalone')||document.body.classList.contains('vip-channel-mode')||document.body.classList.contains('vip-profile-mode')){if(typeof window.vipStandaloneLogout==='function'){window.vipStandaloneLogout();return}sessionStorage.removeItem('zonguru_token');sessionStorage.removeItem('zonguru_refresh_token');localStorage.removeItem('zonguru_token');localStorage.removeItem('zonguru_user');localStorage.removeItem('zonguru_refresh_token');location.replace('vip-channel-login.html?loggedout=1');return}localStorage.removeItem('zonguru_token');localStorage.removeItem('zonguru_user');location.href='login.html'}
+function logout(){if(document.documentElement.classList.contains('vip-channel-standalone')||document.body.classList.contains('vip-channel-mode')||document.body.classList.contains('vip-profile-mode')){if(typeof window.vipStandaloneLogout==='function'){window.vipStandaloneLogout();return}sessionStorage.removeItem('sweet_vip_token');sessionStorage.removeItem('sweet_vip_refresh_token');localStorage.removeItem('sweet_vip_token');localStorage.removeItem('sweet_vip_user');localStorage.removeItem('sweet_vip_refresh_token');location.replace('vip-channel-login.html?loggedout=1');return}localStorage.removeItem('sweet_vip_token');localStorage.removeItem('sweet_vip_user');location.href='login.html'}
 const tr={
 en:{'Bind bank account':'Bind bank account','Manage your saved bank accounts':'Manage your saved bank accounts','Select Currency':'Select Currency','Your account balance is stored in USDT. The selected currency is for display only.':'Your account balance is stored in USDT. The selected currency is for display only.','Withdrawal History':'Withdrawal History','Deposit History':'Deposit History','View all withdrawals':'View all withdrawals','View all deposits':'View all deposits','Edit Information':'Edit Information','Username, email and phone':'Username, email and phone','Profile Photo':'Profile Photo','Choose your own photo':'Choose your own photo','Settings':'Settings','Account preferences':'Account preferences','Password Change':'Password Change','Update your password':'Update your password','Customer Service':'Customer Service','Chat with support':'Chat with support','Logout':'Logout','Sign out of this account':'Sign out of this account','← Back to Account':'← Back to Account','All':'All','Withdrawal':'Withdrawal','Type your message...':'Type your message...','Send':'Send','Loading...':'Loading...','No messages yet.':'No messages yet.','No team members yet.':'No team members yet.','No transactions yet.':'No transactions yet.','No products available.':'No products available.','Current Password':'Current Password','New Password':'New Password','Change Password':'Change Password','Save Information':'Save Information','Remove Photo':'Remove Photo','Open Chat':'Open Chat','Change Language':'Change Language','Account Status':'Account Status','Photo ready':'Photo ready','Photo removed':'Photo removed','Available Balance':'Available Balance','Total Profit':'Total Profit','Account':'Account','Username':'Username','Currency':'Currency','Status':'Status','Active':'Active','Deposit':'Deposit','Withdraw':'Withdraw','Products':'Products','History':'History','Messages':'Messages','Home':'Home','Customer account':'Customer account','Balance USDT':'Balance USDT','Frozen Amount':'Frozen Amount','Credit Score':'Credit Score','Start Earning':'Start Earning','Invite Friends':'Invite Friends','Today Profit':'Today Profit','Secure Profit':'Secure Profit','Weekly Profit':'Weekly Profit','Monthly Profit':'Monthly Profit','Realtime Statistics':'Realtime Statistics','Total Online Users':'Total Online Users','Average User Optimization Volume':'Average User Optimization Volume','Optimize Needs Heatmap':'Optimize Needs Heatmap','Platform Promotion Optimization Quantity':'Platform Promotion Optimization Quantity','Choose your deposit method.':'Choose your deposit method.','Deposit Method':'Deposit Method','Crypto':'Crypto','Network':'Network','Deposit Address':'Deposit Address','Amount (USDT)':'Amount (USDT)','Note (optional)':'Note (optional)','Submit Deposit':'Submit Deposit','Method':'Method','Wallet Address':'Wallet Address','Bank Name':'Bank Name','Account Name':'Account Name','Account Number':'Account Number','Additional Details':'Additional Details','Submit Withdrawal':'Submit Withdrawal','Team':'Team'},
 es:{'Bind bank account':'Vincular cuenta bancaria','Manage your saved bank accounts':'Administrar cuentas bancarias guardadas','Select Currency':'Seleccionar moneda','Your account balance is stored in USDT. The selected currency is for display only.':'Tu saldo se almacena en USDT. La moneda seleccionada solo cambia la visualización.','Withdrawal History':'Historial de retiros','Deposit History':'Historial de depósitos','View all withdrawals':'Ver todos los retiros','View all deposits':'Ver todos los depósitos','Edit Information':'Editar información','Username, email and phone':'Usuario, correo y teléfono','Profile Photo':'Foto de perfil','Choose your own photo':'Elige tu propia foto','Settings':'Configuración','Account preferences':'Preferencias de cuenta','Password Change':'Cambiar contraseña','Update your password':'Actualizar tu contraseña','Customer Service':'Atención al cliente','Chat with support':'Chatear con soporte','Logout':'Cerrar sesión','Sign out of this account':'Salir de esta cuenta','← Back to Account':'← Volver a Cuenta','All':'Todos','Withdrawal':'Retiro','Type your message...':'Escribe tu mensaje...','Send':'Enviar','Loading...':'Cargando...','No messages yet.':'Aún no hay mensajes.','No team members yet.':'Aún no hay miembros del equipo.','No transactions yet.':'Aún no hay transacciones.','No products available.':'No hay productos disponibles.','Current Password':'Contraseña actual','New Password':'Nueva contraseña','Change Password':'Cambiar contraseña','Save Information':'Guardar información','Remove Photo':'Eliminar foto','Open Chat':'Abrir chat','Change Language':'Cambiar idioma','Account Status':'Estado de la cuenta','Photo ready':'Foto lista','Photo removed':'Foto eliminada','Available Balance':'Saldo disponible','Total Profit':'Beneficio total','Account':'Cuenta','Username':'Nombre de usuario','Currency':'Moneda','Status':'Estado','Active':'Activo','Deposit':'Depositar','Withdraw':'Retirar','Products':'Productos','History':'Historial','Messages':'Mensajes','Home':'Inicio','Customer account':'Cuenta del cliente','Balance USDT':'Saldo USDT','Frozen Amount':'Monto congelado','Credit Score':'Puntuación de crédito','Start Earning':'Comenzar a ganar','Invite Friends':'Invitar amigos','Today Profit':'Beneficio de hoy','Secure Profit':'Beneficio seguro','Weekly Profit':'Beneficio semanal','Monthly Profit':'Beneficio mensual','Realtime Statistics':'Estadísticas en tiempo real','Total Online Users':'Usuarios en línea','Average User Optimization Volume':'Volumen medio de optimización','Optimize Needs Heatmap':'Mapa de necesidades de optimización','Platform Promotion Optimization Quantity':'Cantidad de optimización promocional','Choose your deposit method.':'Elige tu método de depósito.','Deposit Method':'Método de depósito','Crypto':'Cripto','Network':'Red','Deposit Address':'Dirección de depósito','Amount (USDT)':'Cantidad (USDT)','Note (optional)':'Nota (opcional)','Submit Deposit':'Enviar depósito','Method':'Método','Wallet Address':'Dirección de billetera','Bank Name':'Nombre del banco','Account Name':'Nombre de la cuenta','Account Number':'Número de cuenta','Additional Details':'Detalles adicionales','Submit Withdrawal':'Enviar retiro','Team':'Equipo'},
@@ -2412,9 +2412,9 @@ Object.keys(vipChannelExtraTranslations).forEach(lang=>{vipChannelTranslations[l
 const vipChannelProfileTranslations={"en":{"VIP Member":"VIP Member"},"my":{"VIP Member":"VIP အဖွဲ့ဝင်"},"es":{"VIP Member":"Miembro VIP"},"pt":{"VIP Member":"Membro VIP"},"zh":{"VIP Member":"VIP 会员"},"ar":{"VIP Member":"عضو VIP"},"ur":{"VIP Member":"VIP ممبر"}};
 Object.keys(vipChannelProfileTranslations).forEach(lang=>{vipChannelTranslations[lang]=Object.assign({},vipChannelTranslations[lang]||{},vipChannelProfileTranslations[lang]);});
 Object.keys(vipChannelTranslations).forEach(lang=>{tr[lang]=Object.assign({},tr[lang]||{},vipChannelTranslations[lang]);});
-function T(key){const l=localStorage.getItem('zonguru_lang')||'en';return (tr[l]&&tr[l][key])||key;}
+function T(key){const l=localStorage.getItem('sweet_vip_lang')||'en';return (tr[l]&&tr[l][key])||key;}
 
-function applyLang(){const l=localStorage.getItem('zonguru_lang')||'en',d=tr[l]||tr.en;document.querySelectorAll('[data-i18n]').forEach(e=>{if(d[e.dataset.i18n])e.textContent=d[e.dataset.i18n]});document.querySelectorAll('[data-i18n-placeholder]').forEach(e=>{if(d[e.dataset.i18nPlaceholder])e.placeholder=d[e.dataset.i18nPlaceholder]});document.querySelectorAll('[data-i18n-title]').forEach(e=>{if(d[e.dataset.i18nTitle])e.title=d[e.dataset.i18nTitle]});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(n=>{const raw=n.nodeValue,trim=raw.trim();if(d[trim]&&trim){n.nodeValue=raw.replace(trim,d[trim])}});document.documentElement.dir=l==='ar'?'rtl':'ltr'}function toggleLang(){langMenu.classList.toggle('show')}function setLang(l){localStorage.setItem('zonguru_lang',l);location.reload()}document.addEventListener('click',e=>{if(!document.querySelector('.lang-wrap').contains(e.target))langMenu.classList.remove('show')});
+function applyLang(){const l=localStorage.getItem('sweet_vip_lang')||'en',d=tr[l]||tr.en;document.querySelectorAll('[data-i18n]').forEach(e=>{if(d[e.dataset.i18n])e.textContent=d[e.dataset.i18n]});document.querySelectorAll('[data-i18n-placeholder]').forEach(e=>{if(d[e.dataset.i18nPlaceholder])e.placeholder=d[e.dataset.i18nPlaceholder]});document.querySelectorAll('[data-i18n-title]').forEach(e=>{if(d[e.dataset.i18nTitle])e.title=d[e.dataset.i18nTitle]});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(n=>{const raw=n.nodeValue,trim=raw.trim();if(d[trim]&&trim){n.nodeValue=raw.replace(trim,d[trim])}});document.documentElement.dir=l==='ar'?'rtl':'ltr'}function toggleLang(){langMenu.classList.toggle('show')}function setLang(l){localStorage.setItem('sweet_vip_lang',l);location.reload()}document.addEventListener('click',e=>{if(!document.querySelector('.lang-wrap').contains(e.target))langMenu.classList.remove('show')});
 function updateChatBadge(n){const count=Number(n||0);['chatBadge','vipChannelChatBadge'].forEach(id=>{const b=document.getElementById(id);if(!b)return;if(count>0){b.textContent=count>99?'99+':count;b.style.display='block'}else{b.style.display='none'}})}
 let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
@@ -2490,15 +2490,15 @@ async function dismissCurrentAnnouncement(){
 }
 
 document.getElementById('bankAmount')?.addEventListener('input',updateBankAmountLabel);
-document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('zonguru_show_announcements_after_login')==='1'){sessionStorage.removeItem('zonguru_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
+document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('sweet_vip_show_announcements_after_login')==='1'){sessionStorage.removeItem('sweet_vip_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
 </script>
 
 <script id="vipStandaloneBoot">
 (function(){
   document.title='VIP Channel';
   // Sweet standalone login is tab-session scoped; never accept a persistent legacy token.
-  var sweetSessionToken=sessionStorage.getItem('zonguru_token')||'';
-  localStorage.removeItem('zonguru_token');
+  var sweetSessionToken=sessionStorage.getItem('sweet_vip_token')||'';
+  localStorage.removeItem('sweet_vip_token');
   if(!sweetSessionToken){location.replace('vip-channel-login.html');return;}
 
   // The chat panel was nested inside the bottom navigation, which is hidden
@@ -2593,11 +2593,11 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
   window.vipStandaloneLogout=function(){
     // Sweet login stores its access token in sessionStorage. Clear it as well
     // as legacy localStorage keys so the login page cannot auto-redirect back.
-    sessionStorage.removeItem('zonguru_token');
-    sessionStorage.removeItem('zonguru_refresh_token');
-    localStorage.removeItem('zonguru_token');
-    localStorage.removeItem('zonguru_user');
-    localStorage.removeItem('zonguru_refresh_token');
+    sessionStorage.removeItem('sweet_vip_token');
+    sessionStorage.removeItem('sweet_vip_refresh_token');
+    localStorage.removeItem('sweet_vip_token');
+    localStorage.removeItem('sweet_vip_user');
+    localStorage.removeItem('sweet_vip_refresh_token');
     location.replace('vip-channel-login.html?loggedout=1');
   };
 
