@@ -705,6 +705,95 @@ html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-foot
 </style>
 
 <style id="sweet-usd-display-lock">.currency-modal{display:none!important}.balance-click{cursor:default!important}</style>
+
+<style id="sweet-desktop-layout-only">
+/* Desktop/PC-only sizing. All existing phone breakpoints and mobile styles remain untouched. */
+@media (min-width:1100px){
+ html.vip-channel-standalone body:not(.vip-channel-mode) .top-inner,
+ html.vip-channel-standalone body:not(.vip-channel-mode) .container{max-width:1280px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .container{padding-left:28px!important;padding-right:28px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .top{padding:34px 32px 38px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .top .brand-word{font-size:26px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .top .brand-mark{width:52px!important;height:52px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .card{padding:26px!important;margin:20px 0!important;border-radius:24px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .section-title{font-size:23px!important;margin-bottom:18px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .quick-grid{gap:20px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .quick{padding:8px!important;min-height:104px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .quick-icon{width:76px!important;height:76px!important;border-radius:22px!important;font-size:32px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .quick span{font-size:15px!important;margin-top:9px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .start-btn{min-height:58px!important;padding:18px 24px!important;font-size:21px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .action{min-height:64px!important;padding:20px 24px!important;font-size:22px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .primary,
+ html.vip-channel-standalone body:not(.vip-channel-mode) .secondary,
+ html.vip-channel-standalone body:not(.vip-channel-mode) .method{min-height:50px!important;padding:14px 20px!important;font-size:16px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .form-group input,
+ html.vip-channel-standalone body:not(.vip-channel-mode) .form-group select,
+ html.vip-channel-standalone body:not(.vip-channel-mode) .form-group textarea{min-height:50px!important;padding:14px 16px!important;font-size:16px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .bottom{height:84px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .nav-btn{font-size:14px!important}
+ html.vip-channel-standalone body:not(.vip-channel-mode) .nav-icon{font-size:28px!important}
+ html.vip-channel-standalone body.vip-channel-mode .container{max-width:none!important;padding-left:28px!important;padding-right:28px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vip-channel-shell{max-width:1480px!important;padding:0 8px 40px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-topbar{padding:22px 4px 18px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-topbar strong{font-size:25px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-topbar button,
+ html.vip-channel-standalone body.vip-channel-mode .vc-search-row button{min-width:54px!important;height:50px!important;font-size:24px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-search-row{gap:12px!important;margin:20px 0!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-search-row input{min-height:52px!important;padding:14px 18px!important;font-size:17px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-user-row{margin:22px 0 14px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-user-row strong{font-size:20px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-user-row select{max-width:200px!important;min-height:46px!important;font-size:15px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-tabs{gap:12px!important;padding:6px 0 16px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-tabs>button{min-height:46px!important;padding:12px 22px!important;font-size:15px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-banner-card{height:290px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-banner-overlay{padding:42px 26px 22px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-banner-overlay strong{font-size:26px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-banner-overlay span{font-size:15px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-entries{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;margin:18px 0 26px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-entry{min-height:100px!important;padding:14px 18px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-entry strong{font-size:17px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-entry img{width:82px!important;height:76px!important;flex-basis:82px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery-heading{margin:26px 4px 14px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery-heading strong{font-size:22px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery-heading span{font-size:14px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery-card img{aspect-ratio:1.15/1!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery-card strong{padding:13px 14px 5px!important;font-size:17px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery-card small{padding:0 14px 14px!important;font-size:14px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-favorite-btn,
+ html.vip-channel-standalone body.vip-channel-mode .vc-video-favorite{width:46px!important;height:46px!important;font-size:27px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-inline-videos .vc-video-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important;padding:0 4px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-video-media{aspect-ratio:16/10!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-video-media .vc-video-cover,
+ html.vip-channel-standalone body.vip-channel-mode .vc-video-preview{aspect-ratio:16/10!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-inline-videos .vc-video-meta{padding:14px 16px 18px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-inline-videos .vc-video-meta strong{font-size:18px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-inline-videos .vc-video-meta small{font-size:14px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-bottom-nav{height:86px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-bottom-nav button{font-size:14px!important;gap:5px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-bottom-nav button span{font-size:29px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vip-channel-support-fab{width:56px!important;height:56px!important;right:24px!important}
+ html.vip-channel-standalone body.vip-channel-mode .vip-channel-support-fab svg{width:29px!important;height:29px!important}
+ html.vip-channel-standalone .vc-videos-shell{max-width:1480px!important}
+ html.vip-channel-standalone .vc-videos-head{padding:20px 26px!important}
+ html.vip-channel-standalone .vc-videos-head strong{font-size:24px!important}
+ html.vip-channel-standalone .vc-videos-head button{width:48px!important;height:48px!important;font-size:28px!important}
+ html.vip-channel-standalone .vc-video-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:24px!important;padding:24px!important}
+ html.vip-channel-standalone .vc-video-card .vc-video-meta strong{font-size:18px!important}
+ html.vip-channel-standalone .vc-video-card .vc-video-meta small{font-size:14px!important}
+ html.vip-channel-standalone .vc-video-player{margin:20px 24px 14px!important}
+ html.vip-channel-standalone .vc-video-player video,
+ html.vip-channel-standalone .vc-video-player iframe,
+ html.vip-channel-standalone .vc-video-card video,
+ html.vip-channel-standalone .vc-video-card iframe{max-height:72vh!important}
+}
+@media (min-width:1600px){
+ html.vip-channel-standalone body.vip-channel-mode .vc-gallery{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html.vip-channel-standalone body.vip-channel-mode .vc-inline-videos .vc-video-list,
+ html.vip-channel-standalone .vc-video-list{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+</style>
+
 </head>
 <body class="sweet-premium-app">
 
