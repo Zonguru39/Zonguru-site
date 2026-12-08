@@ -1046,7 +1046,29 @@ document.addEventListener('click',function(e){
 });
 
 const token=()=>sessionStorage.getItem('sweet_vip_token')||localStorage.getItem('sweet_vip_token')||'';
-async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();if(path.includes('/api/me/vip-channel/activations')){}const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
+async function api(path,opt={}){
+ const method=String(opt.method||'GET').toUpperCase(),headers={...(opt.headers||{})};
+ if(method!=='GET'&&method!=='HEAD'&&!headers['Content-Type'])headers['Content-Type']='application/json';
+ if(token())headers.Authorization='Bearer '+token();
+ const maxAttempts=(method==='GET'||method==='HEAD')?2:1;
+ let lastError;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const request={...opt,method,headers,signal:controller.signal};
+   if(method==='GET'||method==='HEAD')request.cache='no-store';
+   const r=await fetch(API+path,request),d=await r.json().catch(()=>({}));
+   if(!r.ok||d.success===false)throw Error(T(d.message||('Request failed ('+r.status+')')));
+   return d;
+  }catch(e){
+   lastError=e;
+   if(e.name!=='AbortError'&&attempt+1>=maxAttempts)throw e;
+   if(attempt+1>=maxAttempts)throw Error('Sweet server did not respond in time. Please try again.');
+   await new Promise(resolve=>setTimeout(resolve,700));
+  }finally{clearTimeout(timer)}
+ }
+ throw lastError||Error('Request failed');
+}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
 let vipChannelItems=[],vipChannelFilter='all';
