@@ -1213,7 +1213,7 @@ async function vipChannelApi(path){
   }finally{clearTimeout(timer);}
 }
 let _vipChannelContentBusy=false,_vipChannelSupportLoaded=false;
-async async function loadVipChannelContent(){
+async function loadVipChannelContent(){
  if(_vipChannelContentBusy||!token())return;
  _vipChannelContentBusy=true;
  let lastError=null,loaded=false;
