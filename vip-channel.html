@@ -1213,7 +1213,7 @@ async function vipChannelApi(path){
   }finally{clearTimeout(timer);}
 }
 let _vipChannelContentBusy=false,_vipChannelSupportLoaded=false;
-async function loadVipChannelContent(){
+async async function loadVipChannelContent(){
  if(_vipChannelContentBusy||!token())return;
  _vipChannelContentBusy=true;
  let lastError=null,loaded=false;
@@ -1223,52 +1223,46 @@ async function loadVipChannelContent(){
    const gallery=document.getElementById('vipChannelGallery');
    if(gallery&&!vipChannelItems.length)gallery.innerHTML='<div class="vc-empty">Loading photos and videos…</div>';
   }
-  // A cold API/database response can briefly return an empty list immediately
-  // after PIN unlock. Do not turn that transient response into a permanent
-  // empty-state; keep retrying in short intervals until the shared feed arrives.
-  const maxAttempts=firstLoad?8:2;
+  // A single quick retry handles a transient empty response without holding the
+  // whole gallery behind a long chain of repeated requests.
+  const maxAttempts=firstLoad?2:1;
   for(let attempt=0;attempt<maxAttempts;attempt++){
    try{
     const data=await vipChannelApi('/api/me/vip-channel/content');
     const items=Array.isArray(data.items)?data.items:[];
-    if(items.length){
-     vipChannelItems=items;
-     renderVipChannelContent();
+    if(!items.length&&vipChannelItems.length){
      loaded=true;
      window._sweetVipInitialContentLoaded=true;
      break;
     }
-    // Never replace a previously loaded feed with an empty/intermittent response.
-    if(vipChannelItems.length){
+    if(items.length||attempt===maxAttempts-1){
+     if(JSON.stringify(items)!==JSON.stringify(vipChannelItems)){
+      vipChannelItems=items;
+      renderVipChannelContent();
+     }
      loaded=true;
      window._sweetVipInitialContentLoaded=true;
      break;
     }
-    if(!firstLoad){
-     // Empty refreshes after a successful first load are not authoritative.
-     loaded=true;
-     break;
-    }
-    if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,650+250*attempt));
+    if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,300));
    }catch(error){
     lastError=error;
     if(/invalid or expired token/i.test(String(error.message||''))){vipStandaloneLogout();return;}
-    if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,500+350*attempt));
+    if(attempt<maxAttempts-1)await new Promise(resolve=>setTimeout(resolve,450));
    }
   }
   if(!loaded){
-   // Keep the loading/connecting state and leave the initial-load flag false.
-   // The fast startup poll below will retry without requiring a page refresh.
    const gallery=document.getElementById('vipChannelGallery');
    if(gallery&&!vipChannelItems.length)gallery.innerHTML='<div class="vc-empty">Connecting to VIP Channel…</div>';
    if(lastError)console.warn('VIP Channel content is still connecting; will retry:',lastError);
    return;
   }
   if(!_vipChannelSupportLoaded){
-   try{const support=await vipChannelApi('/api/me/vip-channel/support');telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support');}
-   catch(e){telegramSupportUrl='https://t.me/Zonguru_support';}
    _vipChannelSupportLoaded=true;
-   const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl;
+   vipChannelApi('/api/me/vip-channel/support').then(support=>{
+    telegramSupportUrl=String(support.telegramUrl||'https://t.me/Zonguru_support');
+    const supportButton=document.getElementById('vipChannelSupportButton');if(supportButton)supportButton.href=telegramSupportUrl;
+   }).catch(()=>{_vipChannelSupportLoaded=false;});
   }
  }finally{_vipChannelContentBusy=false;}
 }
@@ -1277,7 +1271,7 @@ async function loadVipChannelContent(){
 if(!window._sweetVipContentSyncTimer){
  const vipContentSyncTick=()=>{
   if(!document.hidden&&token())loadVipChannelContent();
-  window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,window._sweetVipInitialContentLoaded?5000:1800);
+  window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,window._sweetVipInitialContentLoaded?30000:3000);
  };
  window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,1800);
 }
@@ -1434,7 +1428,7 @@ function loadVipChannelImageElement(element){
  processVipChannelImageQueue();
 }
 function processVipChannelImageQueue(){
- while(vipChannelImageActive<6&&vipChannelImageQueue.length){
+ while(vipChannelImageActive<3&&vipChannelImageQueue.length){
   const {id}=vipChannelImageQueue.shift();vipChannelImageActive++;
   (async()=>{
    let timer=null;
@@ -1458,7 +1452,7 @@ function watchVipChannelImages(){
  if(!('IntersectionObserver' in window)){nodes.forEach(loadVipChannelImageElement);return;}
  if(!vipChannelImageObserver)vipChannelImageObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{if(!entry.isIntersecting)return;vipChannelImageObserver.unobserve(entry.target);loadVipChannelImageElement(entry.target);});
- },{rootMargin:'1800px 0px',threshold:0.01});
+ },{rootMargin:'450px 0px',threshold:0.01});
  nodes.forEach(node=>{
   const cached=vipChannelImageUrls.get(String(node.dataset.vcImageId||''));
   if(cached){if(node.tagName==='VIDEO')node.poster=cached;else node.src=cached;}
@@ -1467,7 +1461,7 @@ function watchVipChannelImages(){
 }
 function vipChannelVideoId(item){return String(item.id||item._id||item.videoUrl||item.title||'video');}
 function renderVipChannelVideos(){
- const section=document.getElementById('vipChannelVideosSection'),host=document.getElementById('vipChannelVideoList'),player=document.getElementById('vipChannelVideoPlayer');
+ const section=document.getElementById('vipChannelVideosSection'),host=document.getElementById('vipChannelVideoList');
  if(!section||!host)return;
  const favorites=getVipChannelFavoriteIds();
  const search=String(document.getElementById('vipChannelSearch')?.value||'').trim().toLowerCase();
@@ -1476,20 +1470,17 @@ function renderVipChannelVideos(){
  section.style.display=visible?'block':'none';
  if(!visible)return;
  const items=vipChannelFilter==='favorites'?vipChannelVideoItems.filter(item=>favorites.has(vipChannelVideoId(item))):vipChannelVideoItems;
- // Keep the active player mounted while the 5-second content sync refreshes the video list.
- // Replacing its children here interrupted playback before the video could finish.
+ // Use lightweight poster thumbnails in the list. The actual video stream is
+ // opened only after a user taps a thumbnail, avoiding background data usage.
  host.innerHTML=items.length?items.map((item,index)=>{
-  const id=vipChannelVideoId(item),fav=favorites.has(id),raw=String(item.videoUrl||''),direct=/\.(mp4|webm|ogg)(?:$|[?#])/i.test(raw);
-  const sourceIndex=vipChannelVideoItems.indexOf(item),imageId=esc(item.id||'');const media=direct?'<video class="vc-video-preview" src="'+esc(raw)+'" poster="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+imageId+'" muted loop playsinline preload="metadata" data-vc-preview="'+index+'" onclick="toggleVipChannelVideoSound(this)" aria-label="'+esc(item.title||'Video preview')+'"></video>':'<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+sourceIndex+')" aria-label="Play '+esc(item.title||'video')+'"><img src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+imageId+'" alt="'+esc(item.title||'Video cover')+'"></button>';
+  const id=vipChannelVideoId(item),fav=favorites.has(id);
+  const sourceIndex=vipChannelVideoItems.indexOf(item),imageId=esc(item.id||'');
+  const media='<button type="button" class="vc-video-cover" onclick="playVipChannelVideo('+sourceIndex+')" aria-label="Play '+esc(item.title||'video')+'"><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+imageId+'" alt="'+esc(item.title||'Video cover')+'"></button>';
   return '<article class="vc-video-card" data-vc-video-card="'+esc(id)+'"><div class="vc-video-media">'+media+'<button type="button" class="vc-video-favorite'+(fav?' active':'')+'" data-vc-video-favorite="'+esc(id)+'" aria-label="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'" title="'+esc(T(fav?'Remove from Favorites':'Add to Favorites'))+'">'+(fav?'♥':'♡')+'</button></div><div class="vc-video-meta"><strong>'+esc(item.title||('Video '+(index+1)))+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>';
  }).join(''):'<div class="vc-video-empty">'+(vipChannelFilter==='favorites'?'No favorite videos yet.':'No videos have been added yet.')+'</div>';
  host.querySelectorAll('[data-vc-video-favorite]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVipChannelFavorite(button.dataset.vcVideoFavorite);}));
- const videos=Array.from(host.querySelectorAll('video[data-vc-preview]'));
- if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting){video.play().catch(()=>{});}else{video.pause();}}),{threshold:.55});
-  videos.forEach(video=>observer.observe(video));
- }else videos.forEach(video=>video.play().catch(()=>{}));
 }
+
 function toggleVipChannelVideoSound(video){video.muted=!video.muted;video.controls=!video.muted;}
 function openVipChannelVideos(){
  if(vipChannelFilter!=='all'&&vipChannelFilter!=='favorites')setVipChannelFilter('all');
