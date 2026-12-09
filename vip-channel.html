@@ -1564,6 +1564,19 @@ function renderVipChannelContent(){
  const bannerHost=document.getElementById('vipChannelBanners');
  if(bannerHost)bannerHost.style.display=vipChannelFilter==='favorites'?'none':'block';
  if(bannerHost&&vipChannelFilter!=='favorites')bannerHost.innerHTML=banners.length?'<div class="vc-banner-track">'+banners.map(item=>'<article class="vc-banner-card"><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title)+'"><div class="vc-banner-overlay"><strong>'+esc(item.title)+'</strong><span>'+esc(item.caption||'')+'</span></div></article>').join('')+'</div>':'<div class="vc-empty-banner"><strong>VIP CHANNEL</strong><span>'+esc(T('Banner images will appear here when added by Admin.'))+'</span></div>';
+ if(window.__sweetVipBannerAutoTimer){clearInterval(window.__sweetVipBannerAutoTimer);window.__sweetVipBannerAutoTimer=null;}
+ const bannerTrack=bannerHost?.querySelector('.vc-banner-track');
+ if(bannerTrack&&bannerTrack.children.length>1){
+  let bannerIndex=0;
+  bannerTrack.style.scrollBehavior='smooth';
+  window.__sweetVipBannerAutoTimer=setInterval(()=>{
+   if(!bannerTrack.isConnected){clearInterval(window.__sweetVipBannerAutoTimer);window.__sweetVipBannerAutoTimer=null;return;}
+   bannerIndex=(bannerIndex+1)%bannerTrack.children.length;
+   const card=bannerTrack.children[bannerIndex];
+   const left=card.getBoundingClientRect().left-bannerTrack.getBoundingClientRect().left+bannerTrack.scrollLeft;
+   bannerTrack.scrollTo({left,behavior:'smooth'});
+  },4500);
+ }
  const entryHost=document.getElementById('vipChannelEntries');
  if(entryHost)entryHost.style.display=vipChannelFilter==='favorites'?'none':'grid';
  if(entryHost&&vipChannelFilter!=='favorites'){
