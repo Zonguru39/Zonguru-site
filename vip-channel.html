@@ -1260,7 +1260,7 @@ function enterVipChannel(){
  loadVipChannelContent();
 }
 async function submitVipChannelLock(endpoint,pin,buttonId){
- const message=document.getElementById('vipChannelLockMessage'),button=document.querySelector('#'+buttonId);
+ const message=document.getElementById('vipChannelLockMessage'),button=document.querySelector('#'+buttonId+' button');
  if(!/^\\d{6}$/.test(String(pin||''))){setVipChannelLockMessage('Enter a valid 6-digit PIN.');return;}
  if(button)button.disabled=true;
  setVipChannelLockMessage('Checking…');
@@ -1345,7 +1345,12 @@ async function loadVipChannelContent(){
   }
   if(!loaded){
    const gallery=document.getElementById('vipChannelGallery');
-   if(gallery&&!vipChannelItems.length)gallery.innerHTML='<div class="vc-empty">Connecting to VIP Channel…</div>';
+   if(lastError&&/VIP Channel lock expired|VIP Channel access/i.test(String(lastError.message||''))){
+    sessionStorage.removeItem('zonguru_vip_channel_token');
+    showVipChannelLockModal('verify');
+   }else if(gallery&&!vipChannelItems.length){
+    gallery.innerHTML='<div class="vc-empty">'+esc(lastError?.message||'Connecting to VIP Channel…')+'</div>';
+   }
    if(lastError)console.warn('VIP Channel content is still connecting; will retry:',lastError);
    return;
   }
