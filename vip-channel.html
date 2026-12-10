@@ -794,6 +794,27 @@ html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-foot
 }
 </style>
 
+<style id="sweet-hot-service-area-notes">
+html.vip-channel-standalone body.vip-channel-mode .vc-search-row,
+html.vip-channel-standalone body.vip-channel-mode .vc-tabs,
+html.vip-channel-standalone body.vip-channel-mode #vipChannelBanners,
+html.vip-channel-standalone body.vip-channel-mode .vc-user-row,
+html.vip-channel-standalone body.vip-channel-mode #vipChannelEntries{display:none!important}
+.vc-area-intro{margin:12px 0 16px;padding:16px 14px;border-radius:12px;background:#421727;color:#fff0f5;font-size:15px;line-height:1.55}
+.vc-area-intro p{margin:0}
+.vc-area-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.vc-area-tabs button{min-height:48px;border:1px solid #4c3047;border-radius:10px;background:#160b19;color:#f5eaf1;font-size:16px;font-weight:700}
+.vc-area-tabs button.active{border:2px solid transparent;background:linear-gradient(#160b19,#160b19) padding-box,linear-gradient(110deg,#d84e9a,#f0a04c) border-box;color:#e58ba9}
+.vc-notes-panel{margin:0 0 100px;padding:18px 14px 22px;border:1px solid #503448;border-radius:12px;background:#100711;color:#e9c5d5}
+.vc-notes-panel[hidden],.vc-service-area[hidden]{display:none!important}
+.vc-notes-panel h2{margin:4px 0 10px;text-align:center;font-size:19px;line-height:1.35;background:linear-gradient(90deg,#e65ca5,#efa05a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vc-notes-copy{padding:18px 14px;border:2px solid transparent;border-radius:12px;background:linear-gradient(#100711,#100711) padding-box,linear-gradient(110deg,#d84e9a,#f0a04c) border-box;font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.vc-notes-copy p{margin:0 0 18px}
+.vc-notes-copy p:last-child{margin-bottom:0}
+.vc-service-area{margin-bottom:100px}
+.vc-service-area>.vc-gallery-heading{display:none}
+</style>
+
 </head>
 <body class="sweet-premium-app">
 
@@ -900,18 +921,24 @@ html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-foot
    <strong>👑 <span data-i18n="VIP Channel Girl">VIP Channel Girl</span></strong>
    <button type="button" class="vc-header-support" onclick="openChat()" aria-label="Customer Service" title="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.8A3.8 3.8 0 0 1 7.8 2h8.4A3.8 3.8 0 0 1 20 5.8v6.4a3.8 3.8 0 0 1-3.8 3.8H10l-5.5 4v-4.5A3.8 3.8 0 0 1 4 12.2V5.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="vip-channel-chat-badge" id="vipChannelChatBadge" style="display:none">0</span></button>
   </header>
-  <div class="vc-search-row"><input id="vipChannelSearch" type="search" placeholder="Search" data-i18n-placeholder="Search VIP Channel" oninput="renderVipChannelContent()"><button type="button" onclick="loadVipChannelContent()" aria-label="Refresh VIP Channel">↻</button></div>
-  <div class="vc-tabs">
-   <button type="button" class="active" data-vc-filter="all" onclick="setVipChannelFilter('all')" data-i18n="Recommended">Recommended</button>
-   <button type="button" data-vc-filter="hot" onclick="setVipChannelFilter('hot')" data-i18n="Hot">Hot</button>
-   <button type="button" data-vc-filter="gallery" onclick="setVipChannelFilter('gallery')" data-i18n="Gallery">Gallery</button>
-   <button type="button" class="vc-video-tab" onclick="openVipChannelVideos()" data-i18n="Video">▶ Video</button>
+  <section class="vc-area-intro" aria-label="Membership information">
+   <p>To protect your personal information, membership registration can only be completed after consulting with staff. You may also register through recommendations from existing members.</p>
+  </section>
+  <div class="vc-area-tabs" role="tablist" aria-label="Service area and notes">
+   <button type="button" id="vcServiceAreaTab" class="active" role="tab" aria-selected="true" onclick="setVipChannelSection('service')">Service Area</button>
+   <button type="button" id="vcNotesTab" role="tab" aria-selected="false" onclick="setVipChannelSection('notes')">Notes</button>
   </div>
-  <div id="vipChannelBanners"><div class="vc-empty-banner"><strong>VIP CHANNEL</strong><span>VIP Channel banner images will appear here</span></div></div>
-  <div class="vc-user-row"><strong id="vipChannelUsername">VIP Member</strong><select id="vipChannelLanguage" aria-label="VIP Channel language" onchange="setVipChannelLanguage(this.value)"><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="pt">🇵🇹 Português</option><option value="ar">🇸🇦 العربية</option><option value="my">🇲🇲 မြန်မာ</option><option value="ur">🇵🇰 اردو</option></select></div>
-  <div id="vipChannelEntries" class="vc-entries"></div>
-  <div class="vc-gallery-heading"><strong data-i18n="Popular Picks">Popular Picks</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
-  <div id="vipChannelGallery" class="vc-gallery"><div class="vc-empty" data-i18n="No pictures have been added yet.">No pictures have been added yet.</div></div>
+  <section id="vcNotesPanel" class="vc-notes-panel" role="tabpanel" hidden>
+   <h2>🔔 MATTERS NEEDING ATTENTION</h2>
+   <div class="vc-notes-copy">
+    <p>저희 플랫폼은 모델, 대학생, 직장인 등 다양한 여성 파트너를 제공하며, 매칭은 오직 저희 플랫폼을 통해서만 가능합니다.</p>
+    <p>저희 플랫폼을 통해 모델, 승무원, 대학생, 직장인 등 다양한 여성 파트너를 만나보실 수 있습니다. 이러한 만남은 오직 저희 플랫폼을 통해서만 가능합니다.</p>
+   </div>
+  </section>
+  <section id="vcServiceAreaPanel" class="vc-service-area" role="tabpanel">
+   <div class="vc-gallery-heading"><strong>Service Area</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
+   <div id="vipChannelGallery" class="vc-gallery"><div class="vc-empty" data-i18n="No pictures have been added yet.">No pictures have been added yet.</div></div>
+  </section>
   <section id="vipChannelVideosSection" class="vc-inline-videos" aria-label="Videos">
    <div class="vc-gallery-heading"><strong data-i18n="Videos">Videos</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
    <div id="vipChannelVideoPlayer" class="vc-video-player" style="display:none"></div>
@@ -1160,7 +1187,7 @@ async function api(path,opt={}){
 }
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
-let vipChannelItems=[],vipChannelFilter='all';
+let vipChannelItems=[],vipChannelFilter='hot';
 let vipChannelBalanceUSDT=0;
 function showVipChannelLockModal(mode){
  const modal=document.getElementById('vipChannelLockModal');if(!modal)return;
@@ -1307,8 +1334,27 @@ function toggleVipChannelFavorite(id){
  localStorage.setItem(vipChannelFavoriteStorageKey(),JSON.stringify(Array.from(favorites)));
  renderVipChannelContent();
 }
+function setVipChannelSection(section){
+ const notes=section==='notes';
+ const notesPanel=document.getElementById('vcNotesPanel');
+ const servicePanel=document.getElementById('vcServiceAreaPanel');
+ const notesTab=document.getElementById('vcNotesTab');
+ const serviceTab=document.getElementById('vcServiceAreaTab');
+ if(notesPanel)notesPanel.hidden=!notes;
+ if(servicePanel)servicePanel.hidden=notes;
+ if(notesTab){notesTab.classList.toggle('active',notes);notesTab.setAttribute('aria-selected',String(notes));}
+ if(serviceTab){serviceTab.classList.toggle('active',!notes);serviceTab.setAttribute('aria-selected',String(!notes));}
+ if(!notes&&vipChannelFilter!=='hot')setVipChannelFilter('hot');
+}
 function setVipChannelFilter(filter){
  vipChannelFilter=filter||'all';
+ const notesPanel=document.getElementById('vcNotesPanel');
+ const servicePanel=document.getElementById('vcServiceAreaPanel');
+ if(notesPanel)notesPanel.hidden=true;
+ if(servicePanel)servicePanel.hidden=false;
+ const notesTab=document.getElementById('vcNotesTab'),serviceTab=document.getElementById('vcServiceAreaTab');
+ if(notesTab){notesTab.classList.remove('active');notesTab.setAttribute('aria-selected','false');}
+ if(serviceTab){serviceTab.classList.add('active');serviceTab.setAttribute('aria-selected','true');}
  document.querySelectorAll('[data-vc-filter]').forEach(button=>button.classList.toggle('active',button.dataset.vcFilter===vipChannelFilter));
  document.querySelectorAll('[data-vc-nav]').forEach(button=>{
   const active=(vipChannelFilter==='all'&&button.dataset.vcNav==='home')||(vipChannelFilter==='hot'&&button.dataset.vcNav==='hot')||(vipChannelFilter==='favorites'&&button.dataset.vcNav==='favorites');
