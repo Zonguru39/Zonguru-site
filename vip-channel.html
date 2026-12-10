@@ -1333,7 +1333,8 @@ if(!window._sweetVipContentSyncTimer){
  };
  window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,1800);
 }
-if(token())loadVipChannelContent();\ndocument.addEventListener('visibilitychange',()=>{
+if(token())loadVipChannelContent();
+document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&token())loadVipChannelContent();
 });
 function syncVipChannelProfile(){
