@@ -797,9 +797,9 @@ html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-foot
 <style id="sweet-hot-service-area-notes">
 html.vip-channel-standalone body.vip-channel-mode .vc-search-row,
 html.vip-channel-standalone body.vip-channel-mode .vc-tabs,
-html.vip-channel-standalone body.vip-channel-mode .vc-user-row,
-html.vip-channel-standalone body.vip-channel-mode #vipChannelEntries{display:none!important}
-.vc-area-intro,.vc-area-tabs,#vcNotesPanel,#vcServiceAreaPanel{display:none!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-user-row{display:none!important}
+.vc-area-intro,.vc-area-tabs,#vcNotesPanel{display:none!important}
+html.vip-channel-standalone body.vip-channel-mode:not(.vip-channel-hot-mode) #vcServiceAreaPanel{display:block!important}
 html.vip-channel-standalone body.vip-channel-hot-mode .vc-area-intro,
 html.vip-channel-standalone body.vip-channel-hot-mode .vc-area-tabs{display:grid!important}
 html.vip-channel-standalone body.vip-channel-hot-mode .vc-area-intro{display:block!important}
@@ -1740,7 +1740,7 @@ function renderVipChannelContent(){
  const favorites=getVipChannelFavoriteIds(),isFavorite=item=>favorites.has(String(item.id));
  const banners=['favorites','hot'].includes(vipChannelFilter)?[]:vipChannelItems.filter(x=>x.type==='banner'&&matches(x));
  const entries=(vipChannelFilter==='gallery'||vipChannelFilter==='favorites'||vipChannelFilter==='hot')?[]:vipChannelItems.filter(x=>x.type==='entry'&&matches(x));
- let gallery=vipChannelFilter==='hot'?vipChannelItems.filter(x=>x.type==='hot'&&matches(x)):vipChannelItems.filter(x=>(x.type==='gallery'||(vipChannelFilter==='favorites'&&x.type==='hot'))&&matches(x));
+ let gallery=vipChannelFilter==='hot'?vipChannelItems.filter(x=>x.type==='hot'&&matches(x)):vipChannelItems.filter(x=>(x.type==='gallery'||x.type==='hot')&&matches(x));
  if(vipChannelFilter==='favorites')gallery=gallery.filter(isFavorite);
  if(vipChannelFilter==='hot')gallery=gallery.slice().sort((a,b)=>Number(b.sortOrder||0)-Number(a.sortOrder||0));
  const bannerHost=document.getElementById('vipChannelBanners');
