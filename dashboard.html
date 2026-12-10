@@ -560,7 +560,7 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
   <header class="vc-topbar">
    <button type="button" onclick="showPage('homePage')" aria-label="Back to Home">‹</button>
    <strong>👑 <span data-i18n="VIP Channel Girl">VIP Channel Girl</span></strong>
-   <button type="button" onclick="lockVipChannel()" aria-label="Lock VIP Channel">🔒</button>
+   <button type="button" onclick="closeVipChannel()" aria-label="Close VIP Channel">×</button>
   </header>
   <div class="vc-search-row"><input id="vipChannelSearch" type="search" placeholder="Search" data-i18n-placeholder="Search VIP Channel" oninput="renderVipChannelContent()"><button type="button" onclick="loadVipChannelContent()" aria-label="Refresh VIP Channel">↻</button></div>
   <div class="vc-tabs">
@@ -845,7 +845,7 @@ function showVipChannelProfile(){
  if(profileCode&&accountCode)profileCode.textContent=accountCode.textContent;
 }
 function returnToVipChannel(){showPage('vipChannelPage')}
-function lockVipChannel(){vipChannelItems=[];showPage('homePage')}
+function closeVipChannel(){vipChannelItems=[];showPage('homePage')}
 async function vipChannelApi(path){
  const headers={'Content-Type':'application/json','Authorization':'Bearer '+token()};
  const response=await fetch(API+path,{method:'GET',headers,cache:'no-store'}),data=await response.json().catch(()=>({}));
