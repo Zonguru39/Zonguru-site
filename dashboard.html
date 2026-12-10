@@ -2032,6 +2032,28 @@ function initSweetHomeAudio(){
  if(!window._sweetHomeAudioListener){window._sweetHomeAudioListener=true;document.addEventListener('play',event=>{if(event.target&&event.target.tagName==='VIDEO')event.target.muted=!sweetHomeAudioEnabled;},true);}
 }
 function toggleSweetHomeAudio(){sweetHomeAudioEnabled=!sweetHomeAudioEnabled;localStorage.setItem('sweet_home_audio_enabled',sweetHomeAudioEnabled?'on':'off');applySweetHomeAudio();}
+function playSweetHomeVideo(id,button){
+ const item=sweetHomeMediaItems.find(row=>String(row.id)===String(id));
+ if(!item||!item.videoUrl)return;
+ let url;try{url=new URL(item.videoUrl)}catch{return}
+ if(url.protocol!=='https:'||url.username||url.password)return;
+ const path=url.pathname+url.search+url.hash;
+ let player;
+ if(/\\.(mp4|webm|ogg)(?:$|[?#])/i.test(path)){
+  player=document.createElement('video');player.controls=true;player.playsInline=true;player.preload='metadata';player.src=url.href;player.setAttribute('aria-label',item.title||'Sweet video');player.style.width='100%';player.style.borderRadius='12px';
+ }else{
+  let embed=url.href;const host=url.hostname.toLowerCase();
+  if(host==='youtu.be'||host.endsWith('youtube.com')||host.endsWith('youtube-nocookie.com')){
+   let videoId=host==='youtu.be'?url.pathname.split('/').filter(Boolean)[0]:url.searchParams.get('v');
+   if(!videoId){const parts=url.pathname.split('/').filter(Boolean);const marker=parts.findIndex(part=>['embed','shorts','live'].includes(part));if(marker>=0)videoId=parts[marker+1];}
+   if(!videoId)return;embed='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId);
+  }else if(host==='vimeo.com'||host==='www.vimeo.com'||host==='player.vimeo.com'){
+   const parts=url.pathname.split('/').filter(Boolean);const videoId=parts.find(part=>/^\\d+$/.test(part));if(!videoId)return;embed='https://player.vimeo.com/video/'+videoId;
+  }
+  player=document.createElement('iframe');player.src=embed;player.title=item.title||'Sweet video';player.loading='eager';player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';player.allowFullscreen=true;player.referrerPolicy='strict-origin-when-cross-origin';player.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');player.style.width='100%';player.style.aspectRatio='16/9';player.style.border='0';player.style.borderRadius='12px';
+ }
+ button.replaceWith(player);
+}
 function renderSweetHomeMedia(items){
  sweetHomeMediaItems=Array.isArray(items)?items:[];
  (window._sweetHomeImageObjectUrls||[]).forEach(url=>URL.revokeObjectURL(url));
@@ -2055,8 +2077,12 @@ function renderSweetHomeMedia(items){
   entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="sweet-home-entry-card" data-sweet-home-entry="'+esc(item.title||'Limited-Time Event')+'"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Limited-Time Event')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</button>').join(''):'<div class="sweet-home-media-empty" style="grid-column:1/-1">Activation images will appear here when added by Sweet Main Admin.</div>';
   entryHost.querySelectorAll('[data-sweet-home-entry]').forEach(button=>button.addEventListener('click',()=>openSweetHomeActivationEntry(button.dataset.sweetHomeEntry)));
  }
+ const videos=sweetHomeMediaItems.filter(item=>item.type==='video'&&item.id&&item.active!==false&&item.videoUrl);
  if(popularHost){
-  popularHost.innerHTML=popular.length?popular.map(item=>'<article class="sweet-home-popular-card"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Popular pick')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</article>').join(''):'<div class="sweet-home-media-empty" style="grid-column:1/-1">Popular photos will appear here when added by Sweet Main Admin.</div>';
+  const photoCards=popular.map(item=>'<article class="sweet-home-popular-card"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Popular pick')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</article>').join('');
+  const videoCards=videos.map(item=>'<article class="sweet-home-popular-card sweet-home-video-card"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Video cover')+'" loading="lazy"><button type="button" data-sweet-home-video-id="'+esc(item.id)+'">▶ Play video</button>'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</article>').join('');
+  popularHost.innerHTML=photoCards+videoCards||'<div class="sweet-home-media-empty" style="grid-column:1/-1">Photos and videos will appear here when added by Sweet Main Admin.</div>';
+  popularHost.querySelectorAll('[data-sweet-home-video-id]').forEach(button=>button.addEventListener('click',()=>playSweetHomeVideo(button.dataset.sweetHomeVideoId,button)));
  }
  hydrateSweetHomeMediaImages();
  applySweetHomeAudio();
