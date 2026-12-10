@@ -1707,23 +1707,20 @@ function renderHomeVipMedia(){
  const gallerySection=document.getElementById('homeVipGallerySection'),galleryGrid=document.getElementById('homeVipGalleryGrid');
  const videosSection=document.getElementById('homeVipVideosSection'),videosGrid=document.getElementById('homeVipVideosGrid');
  if(!media||!track||!eventSection||!eventGrid)return;
- // Restore the original Sweet Home source for banners, entries and popular photos:
- // these are managed through the existing VIP Channel content feed.
- const banners=vipChannelItems.filter(item=>item&&item.type==='banner').sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- const entries=vipChannelItems.filter(item=>item&&item.type==='entry').sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- const photos=vipChannelItems.filter(item=>item&&(item.type==='gallery'||item.type==='hot')).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- // Keep the separately managed Sweet Home video feed intact.
+ const banners=sweetHomeMediaItems.filter(item=>item&&item.type==='banner'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const entries=sweetHomeMediaItems.filter(item=>item&&item.type==='entry'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const photos=sweetHomeMediaItems.filter(item=>item&&item.type==='gallery'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const videos=sweetHomeMediaItems.filter(item=>item&&item.type==='video'&&item.active!==false&&/^https:\/\//i.test(String(item.videoUrl||''))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  media.hidden=!banners.length;
- track.innerHTML=banners.map(item=>'<article class="home-vip-banner-card"><img loading="eager" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Banner')+'"></article>').join('');
+ track.innerHTML=banners.map(item=>'<article class="home-vip-banner-card"><img loading="eager" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Banner')+'"></article>').join('');
  if(window.__homeVipBannerTimer){clearInterval(window.__homeVipBannerTimer);window.__homeVipBannerTimer=null;}
  if(banners.length>1){let index=0;window.__homeVipBannerTimer=setInterval(()=>{if(!track.isConnected){clearInterval(window.__homeVipBannerTimer);window.__homeVipBannerTimer=null;return;}index=(index+1)%track.children.length;track.scrollTo({left:track.clientWidth*index,behavior:'smooth'});},2500);}
  eventSection.hidden=!entries.length;
- eventGrid.innerHTML=entries.map(item=>'<button type="button" class="home-vip-event-item" data-home-vip-entry="'+esc(item.title||'Limited-Time Event')+'"><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Activation')+'"><span>'+esc(item.title||'')+'</span></button>').join('');
+ eventGrid.innerHTML=entries.map(item=>'<button type="button" class="home-vip-event-item" data-home-vip-entry="'+esc(item.title||'Limited-Time Event')+'"><img loading="lazy" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Activation')+'"><span>'+esc(item.title||'')+'</span></button>').join('');
  eventGrid.querySelectorAll('[data-home-vip-entry]').forEach(button=>button.addEventListener('click',()=>openVipChannelEntry(button.dataset.homeVipEntry)));
  if(gallerySection&&galleryGrid){
   gallerySection.hidden=!photos.length;
-  galleryGrid.innerHTML=photos.map(item=>'<article class="vc-gallery-card"><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Photo')+'"><strong>'+esc(item.title||'')+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</article>').join('');
+  galleryGrid.innerHTML=photos.map(item=>'<article class="vc-gallery-card"><img loading="lazy" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Photo')+'"><strong>'+esc(item.title||'')+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</article>').join('');
  }
  if(videosSection&&videosGrid){
   videosSection.hidden=!videos.length;
@@ -1732,7 +1729,6 @@ function renderHomeVipMedia(){
  }
  if(speaker)speaker.hidden=!banners.length&&!videos.length;
  syncHomeVipSpeaker();
- watchVipChannelImages();
  watchSweetHomeImages();
 }
 
