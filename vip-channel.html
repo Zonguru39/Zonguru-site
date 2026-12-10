@@ -797,9 +797,14 @@ html.vip-channel-standalone body #vipChannelEventOrder.show .vc-event-order-foot
 <style id="sweet-hot-service-area-notes">
 html.vip-channel-standalone body.vip-channel-mode .vc-search-row,
 html.vip-channel-standalone body.vip-channel-mode .vc-tabs,
-html.vip-channel-standalone body.vip-channel-mode #vipChannelBanners,
 html.vip-channel-standalone body.vip-channel-mode .vc-user-row,
 html.vip-channel-standalone body.vip-channel-mode #vipChannelEntries{display:none!important}
+.vc-area-intro,.vc-area-tabs,#vcNotesPanel,#vcServiceAreaPanel{display:none!important}
+html.vip-channel-standalone body.vip-channel-hot-mode .vc-area-intro,
+html.vip-channel-standalone body.vip-channel-hot-mode .vc-area-tabs{display:grid!important}
+html.vip-channel-standalone body.vip-channel-hot-mode .vc-area-intro{display:block!important}
+html.vip-channel-standalone body.vip-channel-hot-mode #vcNotesPanel:not([hidden]),
+html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([hidden]){display:block!important}
 .vc-area-intro{margin:12px 0 16px;padding:16px 14px;border-radius:12px;background:#421727;color:#fff0f5;font-size:15px;line-height:1.55}
 .vc-area-intro p{margin:0}
 .vc-area-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
@@ -1187,7 +1192,7 @@ async function api(path,opt={}){
 }
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
-let vipChannelItems=[],vipChannelFilter='hot';
+let vipChannelItems=[],vipChannelFilter='all';
 let vipChannelBalanceUSDT=0;
 function showVipChannelLockModal(mode){
  const modal=document.getElementById('vipChannelLockModal');if(!modal)return;
@@ -1340,14 +1345,17 @@ function setVipChannelSection(section){
  const servicePanel=document.getElementById('vcServiceAreaPanel');
  const notesTab=document.getElementById('vcNotesTab');
  const serviceTab=document.getElementById('vcServiceAreaTab');
+ document.body.classList.add('vip-channel-hot-mode');
  if(notesPanel)notesPanel.hidden=!notes;
  if(servicePanel)servicePanel.hidden=notes;
  if(notesTab){notesTab.classList.toggle('active',notes);notesTab.setAttribute('aria-selected',String(notes));}
  if(serviceTab){serviceTab.classList.toggle('active',!notes);serviceTab.setAttribute('aria-selected',String(!notes));}
- if(!notes&&vipChannelFilter!=='hot')setVipChannelFilter('hot');
+ if(vipChannelFilter!=='hot')setVipChannelFilter('hot');
 }
 function setVipChannelFilter(filter){
  vipChannelFilter=filter||'all';
+ const isHot=vipChannelFilter==='hot';
+ document.body.classList.toggle('vip-channel-hot-mode',isHot);
  const notesPanel=document.getElementById('vcNotesPanel');
  const servicePanel=document.getElementById('vcServiceAreaPanel');
  if(notesPanel)notesPanel.hidden=true;
@@ -1608,7 +1616,7 @@ function renderVipChannelContent(){
  if(vipChannelFilter==='favorites')gallery=gallery.filter(isFavorite);
  if(vipChannelFilter==='hot')gallery=gallery.slice().sort((a,b)=>Number(b.sortOrder||0)-Number(a.sortOrder||0));
  const bannerHost=document.getElementById('vipChannelBanners');
- if(bannerHost)bannerHost.style.display=vipChannelFilter==='favorites'?'none':'block';
+ if(bannerHost)bannerHost.style.display=vipChannelFilter==='all'?'block':'none';
  if(bannerHost&&vipChannelFilter!=='favorites')bannerHost.innerHTML=banners.length?'<div class="vc-banner-track">'+banners.map(item=>'<article class="vc-banner-card"><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'VIP banner')+'"><div class="vc-banner-overlay">'+(item.title&&String(item.title).trim().toLowerCase()!=='image'?'<strong>'+esc(item.title)+'</strong>':'')+(item.caption?'<span>'+esc(item.caption)+'</span>':'')+'</div></article>').join('')+'</div>':'<div class="vc-empty-banner"><strong>VIP CHANNEL</strong><span>'+esc(T('Banner images will appear here when added by Admin.'))+'</span></div>';
  if(window.__sweetVipBannerAutoTimer){clearInterval(window.__sweetVipBannerAutoTimer);window.__sweetVipBannerAutoTimer=null;}
  const bannerTrack=bannerHost?.querySelector('.vc-banner-track');
