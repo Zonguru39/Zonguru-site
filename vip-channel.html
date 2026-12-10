@@ -989,24 +989,6 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
 
 
 <div id="vipChannelDemoRecords" class="vc-event-records" role="dialog" aria-modal="true"><div class="vc-event-records-head"><button onclick="closeVipChannelDemoRecords()" aria-label="Back">‹</button><strong>Activation records</strong><button onclick="closeVipChannelDemoRecords()" aria-label="Close">×</button></div><div id="vcEventDemoRecordList"></div></div>
-<div id="vipChannelLockModal" class="vc-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="vipChannelLockTitle">
- <div class="vc-lock-card">
-  <div class="vc-lock-icon">🔐</div>
-  <h3 id="vipChannelLockTitle" data-i18n="VIP Channel Lock">VIP Channel Lock</h3>
-  <p id="vipChannelLockDescription" data-i18n="Create a private 6-digit PIN to protect this page.">Create a private 6-digit PIN to protect this page.</p>
-  <div id="vipChannelPinSetup">
-   <input id="vipChannelPinNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Create 6-digit PIN" data-i18n-placeholder="Create 6-digit PIN">
-   <input id="vipChannelPinConfirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Confirm 6-digit PIN" data-i18n-placeholder="Confirm 6-digit PIN">
-   <button type="button" onclick="setupVipChannelLock()" data-i18n="Save Lock">Save Lock</button>
-  </div>
-  <div id="vipChannelPinVerify" style="display:none">
-   <input id="vipChannelPinExisting" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Enter 6-digit PIN" data-i18n-placeholder="Enter 6-digit PIN">
-   <button type="button" onclick="verifyVipChannelLock()" data-i18n="Unlock Channel">Unlock Channel</button>
-  </div>
-  <div id="vipChannelLockMessage" class="vc-lock-message" role="status"></div>
-  <button type="button" class="vc-lock-cancel" onclick="closeVipChannelLockModal()" data-i18n="Cancel">Cancel</button>
- </div>
-</div>
 <section class="page" id="productsPage"><div class="card"><h2 class="section-title" data-i18n="Products">Products</h2><div class="vip-panel"><div class="vip-title">Nivel de miembro / Member Level</div><div class="vip-level" id="productVipLevel">VIP 0</div><div class="vip-stats"><div><b id="vipCompleted">0</b><span>Completado</span></div><div><b id="vipTotal">5</b><span>Pedidos</span></div><div><b id="vipIncomplete">5</b><span>Incompleto</span></div></div></div><div id="taskSummary" style="font-weight:700">Task 0/5</div><div class="task-progress" id="taskProgress"></div><div id="productList"><div class="empty">Loading...</div></div></div></section>
 <section class="page" id="transactionsPage"><div class="card"><button type="button" class="secondary" onclick="showPage('accountPage')" style="margin-bottom:14px">‹ Back to Account</button><h2 class="section-title" data-i18n="History">History</h2><div class="history-filters" style="display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding:2px 0 4px"><button class="history-filter selected" id="historyAll" onclick="setHistoryFilter('all')" data-i18n="All">All</button><button class="history-filter" id="historyDeposit" onclick="setHistoryFilter('deposit')" data-i18n="Deposit">Deposit</button><button class="history-filter" id="historyWithdrawal" onclick="setHistoryFilter('withdrawal')" data-i18n="Withdrawal">Withdrawal</button><button class="history-filter" id="historyOrder" onclick="setHistoryFilter('order')" data-i18n="Order History">Order History</button><button class="history-filter" id="historySpin" onclick="loadSpinHistory(true)" data-i18n="Spin History">Spin History</button></div><div id="transactionList"><div class="empty">Loading...</div></div><div id="orderHistoryList" style="display:none"><div class="empty">Loading orders...</div></div><div id="spinHistoryList" style="display:none;margin-top:12px"></div></div></section>
 <section class="page" id="messagesPage"><div class="card"><h2 class="section-title" data-i18n="Messages">Messages</h2><div id="messageList"><div class="empty">Loading...</div></div></div></section>
@@ -1236,20 +1218,9 @@ async function openVipChannel(){
  const errorPanel=document.getElementById('vipChannelOpenError');if(errorPanel)errorPanel.remove();
  if(!token()){vipStandaloneLogout();return;}
  window._sweetVipInitialContentLoaded=false;
- try{
-  const status=await api('/api/me/vip-channel/status');
-  const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';
-  if(channelToken){
-   showPage('vipChannelPage');syncVipChannelProfile();loadVipChannelContent();return;
-  }
-  showVipChannelLockModal(status.hasPin?'verify':'setup');
- }catch(error){
-  const message=String(error.message||'Unable to open VIP Channel');
-  if(/invalid or expired token/i.test(message)){vipStandaloneLogout();return;}
-  const host=document.getElementById('vipChannelGallery');
-  if(host)host.innerHTML='<div class="vc-empty">'+esc(message)+'</div>';
-  showPage('vipChannelPage');
- }
+ showPage('vipChannelPage');
+ syncVipChannelProfile();
+ loadVipChannelContent();
 }
 // Explicitly expose the VIP unlock function for the standalone boot script.
 window.openVipChannel=openVipChannel;
@@ -1259,29 +1230,8 @@ function enterVipChannel(){
  syncVipChannelProfile();
  loadVipChannelContent();
 }
-async function submitVipChannelLock(endpoint,pin,buttonId){
- const message=document.getElementById('vipChannelLockMessage'),button=document.querySelector('#'+buttonId+' button');
- if(!/^\d{6}$/.test(String(pin||''))){setVipChannelLockMessage('Enter a valid 6-digit PIN.');return;}
- if(button)button.disabled=true;
- setVipChannelLockMessage('Checking…');
- try{
-  const result=await api(endpoint,{method:'POST',body:JSON.stringify({pin:String(pin)})});
-  if(!result.channelToken)throw new Error('VIP Channel access could not be confirmed. Please try again.');
-  sessionStorage.setItem('zonguru_vip_channel_token',result.channelToken);
-  enterVipChannel();
- }catch(error){setVipChannelLockMessage(String(error.message||'Unable to unlock VIP Channel.'));}
- finally{if(button)button.disabled=false;}
-}
-async function setupVipChannelLock(){
- const pin=document.getElementById('vipChannelPinNew')?.value||'';
- const confirmPin=document.getElementById('vipChannelPinConfirm')?.value||'';
- if(pin!==confirmPin){setVipChannelLockMessage('The PINs do not match.');return;}
- return submitVipChannelLock('/api/me/vip-channel/pin/setup',pin,'vipChannelPinSetup');
-}
-async function verifyVipChannelLock(){
- const pin=document.getElementById('vipChannelPinExisting')?.value||'';
- return submitVipChannelLock('/api/me/vip-channel/pin/verify',pin,'vipChannelPinVerify');
-}
+async function setupVipChannelLock(){return enterVipChannel();}
+async function verifyVipChannelLock(){return enterVipChannel();}
 function openVipChannelSubPage(id){
  if(!['accountPage','messagesPage'].includes(id))return;
  document.body.classList.remove('vip-channel-mode');
@@ -1291,8 +1241,6 @@ function returnToVipChannel(){showPage('vipChannelPage');}
 function lockVipChannel(){vipChannelItems=[];telegramSupportUrl='https://t.me/Zonguru_support';showPage('homePage')}
 async function vipChannelApi(path){
   const headers={'Content-Type':'application/json','Authorization':'Bearer '+token()};
-  const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';
-  if(channelToken)headers['X-Vip-Channel-Token']=channelToken;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try{
    const response=await fetch(API+path+(path.includes('?')?'&':'?')+'_vipts='+Date.now(),{method:'GET',headers,cache:'no-store',signal:controller.signal});
@@ -1345,12 +1293,7 @@ async function loadVipChannelContent(){
   }
   if(!loaded){
    const gallery=document.getElementById('vipChannelGallery');
-   if(lastError&&/VIP Channel lock expired|VIP Channel access/i.test(String(lastError.message||''))){
-    sessionStorage.removeItem('zonguru_vip_channel_token');
-    showVipChannelLockModal('verify');
-   }else if(gallery&&!vipChannelItems.length){
-    gallery.innerHTML='<div class="vc-empty">'+esc(lastError?.message||'Connecting to VIP Channel…')+'</div>';
-   }
+   if(gallery&&!vipChannelItems.length)gallery.innerHTML='<div class="vc-empty">Connecting to VIP Channel…</div>';
    if(lastError)console.warn('VIP Channel content is still connecting; will retry:',lastError);
    return;
   }
@@ -1554,10 +1497,7 @@ function processVipChannelImageQueue(){
    let timer=null;
    try{
     const controller=new AbortController();timer=setTimeout(()=>controller.abort(),15000);
-    const imageHeaders={Authorization:'Bearer '+token()};
-    const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';
-    if(channelToken)imageHeaders['X-Vip-Channel-Token']=channelToken;
-    const response=await fetch(API+'/api/me/vip-channel/media/'+encodeURIComponent(id)+'/image',{headers:imageHeaders,cache:'force-cache',signal:controller.signal});
+    const response=await fetch(API+'/api/me/vip-channel/media/'+encodeURIComponent(id)+'/image',{headers:{Authorization:'Bearer '+token()},cache:'force-cache',signal:controller.signal});
     if(!response.ok)throw new Error('Image request failed ('+response.status+')');
     const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Image response was not an image');
     const url=URL.createObjectURL(blob);vipChannelImageUrls.set(id,url);
@@ -2797,7 +2737,7 @@ async function dismissCurrentAnnouncement(){
 }
 
 document.getElementById('bankAmount')?.addEventListener('input',updateBankAmountLabel);
-document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();if(!document.documentElement.classList.contains('vip-channel-standalone'))loadVipChannelContent();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('sweet_vip_show_announcements_after_login')==='1'){sessionStorage.removeItem('sweet_vip_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
+document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();loadVipChannelContent();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('sweet_vip_show_announcements_after_login')==='1'){sessionStorage.removeItem('sweet_vip_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
 </script>
 
 <script id="vipStandaloneBoot">
@@ -2901,7 +2841,6 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     // Sweet login stores its access token in sessionStorage. Clear it as well
     // as legacy localStorage keys so the login page cannot auto-redirect back.
     sessionStorage.removeItem('sweet_vip_token');
-    sessionStorage.removeItem('zonguru_vip_channel_token');
     sessionStorage.removeItem('sweet_vip_refresh_token');
     localStorage.removeItem('sweet_vip_token');
     localStorage.removeItem('sweet_vip_user');
