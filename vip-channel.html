@@ -2797,7 +2797,7 @@ async function dismissCurrentAnnouncement(){
 }
 
 document.getElementById('bankAmount')?.addEventListener('input',updateBankAmountLabel);
-document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();loadVipChannelContent();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('sweet_vip_show_announcements_after_login')==='1'){sessionStorage.removeItem('sweet_vip_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
+document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();if(!document.documentElement.classList.contains('vip-channel-standalone'))loadVipChannelContent();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('sweet_vip_show_announcements_after_login')==='1'){sessionStorage.removeItem('sweet_vip_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
 </script>
 
 <script id="vipStandaloneBoot">
@@ -2901,6 +2901,7 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
     // Sweet login stores its access token in sessionStorage. Clear it as well
     // as legacy localStorage keys so the login page cannot auto-redirect back.
     sessionStorage.removeItem('sweet_vip_token');
+    sessionStorage.removeItem('zonguru_vip_channel_token');
     sessionStorage.removeItem('sweet_vip_refresh_token');
     localStorage.removeItem('sweet_vip_token');
     localStorage.removeItem('sweet_vip_user');
