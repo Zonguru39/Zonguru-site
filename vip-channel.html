@@ -861,6 +861,14 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
  <h2 class="home-vip-event-title"><span aria-hidden="true">🌟</span> Limited-Time Event</h2>
  <div id="homeVipEventGrid" class="home-vip-event-grid"></div>
 </div>
+<div id="homeVipGallerySection" class="home-vip-media" hidden>
+ <h2 class="home-vip-event-title"><span aria-hidden="true">🖼️</span> Popular Photos</h2>
+ <div id="homeVipGalleryGrid" class="vc-gallery"></div>
+</div>
+<div id="homeVipVideosSection" class="home-vip-media" hidden>
+ <h2 class="home-vip-event-title"><span aria-hidden="true">▶</span> Videos</h2>
+ <div id="homeVipVideosGrid" class="vc-video-list"></div>
+</div>
 
 <div class="card balance-card">
 <div class="balance-label" data-i18n="Available Balance">Available Balance</div>
@@ -1289,14 +1297,14 @@ async function loadVipChannelContent(){
 // Requests bypass browser caches and refresh promptly for both old and new accounts.
 if(!window._sweetVipContentSyncTimer){
  const vipContentSyncTick=()=>{
-  if(!document.hidden&&token())loadVipChannelContent();
+  if(!document.hidden&&token()){loadVipChannelContent();loadSweetHomeMedia();}
   window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,window._sweetVipInitialContentLoaded?30000:3000);
  };
  window._sweetVipContentSyncTimer=setTimeout(vipContentSyncTick,1800);
 }
 if(token())loadVipChannelContent();
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&token())loadVipChannelContent();
+ if(!document.hidden&&token()){loadVipChannelContent();loadSweetHomeMedia();}
 });
 function syncVipChannelProfile(){
  let user={};try{user=JSON.parse(localStorage.getItem('sweet_vip_user')||'{}')}catch(e){}
@@ -1612,21 +1620,106 @@ function toggleHomeVipSound(){
   try{const u=new URL(frame.dataset.originalSrc);if(u.hostname.includes('youtube'))u.searchParams.set('mute',homeVipSoundEnabled?'0':'1');else if(u.hostname.includes('vimeo'))u.searchParams.set('muted',homeVipSoundEnabled?'0':'1');frame.src=u.href;}catch{}
  }
 }
+let sweetHomeMediaItems=[],sweetHomeMediaBusy=false,sweetHomeImageObserver=null,sweetHomeImageQueue=[],sweetHomeImageActive=0;
+const sweetHomeImageUrls=new Map(),sweetHomeImageLoading=new Set();
+async function loadSweetHomeMedia(){
+ if(sweetHomeMediaBusy||!token())return;
+ sweetHomeMediaBusy=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(API+'/api/me/sweet-home/media?_ts='+Date.now(),{headers:{Authorization:'Bearer '+token()},cache:'no-store',signal:controller.signal});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.success===false)throw new Error(data.message||'Home media request failed ('+response.status+')');
+  sweetHomeMediaItems=Array.isArray(data.items)?data.items:[];
+  renderHomeVipMedia();
+ }catch(error){console.warn('Sweet Home media load failed:',error.message);}
+ finally{clearTimeout(timer);sweetHomeMediaBusy=false;}
+}
+function loadSweetHomeImageElement(element){
+ const id=String(element?.dataset?.sweetHomeImageId||'');if(!id)return;
+ const cached=sweetHomeImageUrls.get(id);if(cached){element.src=cached;return;}
+ if(sweetHomeImageLoading.has(id))return;
+ sweetHomeImageLoading.add(id);sweetHomeImageQueue.push({id});processSweetHomeImageQueue();
+}
+function processSweetHomeImageQueue(){
+ while(sweetHomeImageActive<3&&sweetHomeImageQueue.length){
+  const {id}=sweetHomeImageQueue.shift();sweetHomeImageActive++;
+  (async()=>{
+   let timer=null;
+   try{
+    const controller=new AbortController();timer=setTimeout(()=>controller.abort(),15000);
+    const response=await fetch(API+'/api/me/sweet-home/media/'+encodeURIComponent(id)+'/image',{headers:{Authorization:'Bearer '+token()},cache:'no-store',signal:controller.signal});
+    if(!response.ok)throw new Error('Home image request failed ('+response.status+')');
+    const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Home image response was not an image');
+    const url=URL.createObjectURL(blob);sweetHomeImageUrls.set(id,url);
+    document.querySelectorAll('[data-sweet-home-image-id]').forEach(node=>{if(node.dataset.sweetHomeImageId===id)node.src=url;});
+   }catch(error){console.warn('Sweet Home image could not load:',id,error.message);}
+   finally{if(timer)clearTimeout(timer);sweetHomeImageLoading.delete(id);sweetHomeImageActive--;processSweetHomeImageQueue();}
+  })();
+ }
+}
+function watchSweetHomeImages(){
+ const nodes=document.querySelectorAll('[data-sweet-home-image-id]');
+ if(!('IntersectionObserver' in window)){nodes.forEach(loadSweetHomeImageElement);return;}
+ if(!sweetHomeImageObserver)sweetHomeImageObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(!entry.isIntersecting)return;sweetHomeImageObserver.unobserve(entry.target);loadSweetHomeImageElement(entry.target);});
+ },{rootMargin:'450px 0px',threshold:0.01});
+ nodes.forEach(node=>{
+  const cached=sweetHomeImageUrls.get(String(node.dataset.sweetHomeImageId||''));
+  if(cached)node.src=cached;else sweetHomeImageObserver.observe(node);
+ });
+}
+function playSweetHomeVideo(id,button){
+ const item=sweetHomeMediaItems.find(row=>String(row.id)===String(id));
+ if(!item||!item.videoUrl)return;
+ let url;try{url=new URL(item.videoUrl)}catch{return}
+ if(url.protocol!=='https:'||url.username||url.password)return;
+ const path=url.pathname+url.search+url.hash;
+ let player;
+ if(/\.(mp4|webm|ogg)(?:$|[?#])/i.test(path)){
+  player=document.createElement('video');player.controls=true;player.playsInline=true;player.preload='metadata';player.autoplay=true;player.muted=!homeVipSoundEnabled;player.src=url.href;player.setAttribute('aria-label',item.title||'Sweet video');player.style.width='100%';player.style.aspectRatio='16/9';player.style.objectFit='contain';player.play().catch(()=>{});
+ }else{
+  let embed=url.href;const host=url.hostname.toLowerCase();
+  if(host==='youtu.be'||host.endsWith('youtube.com')||host.endsWith('youtube-nocookie.com')){
+   let videoId=host==='youtu.be'?url.pathname.split('/').filter(Boolean)[0]:url.searchParams.get('v');
+   if(!videoId){const parts=url.pathname.split('/').filter(Boolean);const marker=parts.findIndex(part=>['embed','shorts','live'].includes(part));if(marker>=0)videoId=parts[marker+1];}
+   if(!videoId)return;embed='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?autoplay=1&mute='+(homeVipSoundEnabled?'0':'1');
+  }else if(host==='vimeo.com'||host==='www.vimeo.com'||host==='player.vimeo.com'){
+   const parts=url.pathname.split('/').filter(Boolean);const videoId=parts.find(part=>/^\d+$/.test(part));if(!videoId)return;embed='https://player.vimeo.com/video/'+videoId+'?autoplay=1&muted='+(homeVipSoundEnabled?'0':'1');
+  }
+  player=document.createElement('iframe');player.src=embed;player.title=item.title||'Sweet video';player.loading='eager';player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';player.allowFullscreen=true;player.referrerPolicy='strict-origin-when-cross-origin';player.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');player.style.width='100%';player.style.aspectRatio='16/9';player.style.border='0';
+ }
+ button.replaceWith(player);
+}
 function renderHomeVipMedia(){
  const media=document.getElementById('homeVipMedia'),track=document.getElementById('homeVipBannerTrack'),speaker=document.getElementById('homeVipSpeaker');
  const eventSection=document.getElementById('homeVipEvents'),eventGrid=document.getElementById('homeVipEventGrid');
+ const gallerySection=document.getElementById('homeVipGallerySection'),galleryGrid=document.getElementById('homeVipGalleryGrid');
+ const videosSection=document.getElementById('homeVipVideosSection'),videosGrid=document.getElementById('homeVipVideosGrid');
  if(!media||!track||!eventSection||!eventGrid)return;
- const banners=vipChannelItems.filter(item=>item&&item.type==='banner').sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- const entries=vipChannelItems.filter(item=>item&&item.type==='entry').sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- media.hidden=!banners.length;if(speaker)speaker.hidden=!banners.length;
- track.innerHTML=banners.map(item=>'<article class="home-vip-banner-card"><img loading="eager" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Banner')+'"></article>').join('');
+ const banners=sweetHomeMediaItems.filter(item=>item&&item.type==='banner'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const entries=sweetHomeMediaItems.filter(item=>item&&item.type==='entry'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const photos=sweetHomeMediaItems.filter(item=>item&&item.type==='gallery'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const videos=sweetHomeMediaItems.filter(item=>item&&item.type==='video'&&item.active!==false&&/^https:\/\//i.test(String(item.videoUrl||''))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ media.hidden=!banners.length;
+ track.innerHTML=banners.map(item=>'<article class="home-vip-banner-card"><img loading="eager" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Banner')+'"></article>').join('');
  if(window.__homeVipBannerTimer){clearInterval(window.__homeVipBannerTimer);window.__homeVipBannerTimer=null;}
  if(banners.length>1){let index=0;window.__homeVipBannerTimer=setInterval(()=>{if(!track.isConnected){clearInterval(window.__homeVipBannerTimer);window.__homeVipBannerTimer=null;return;}index=(index+1)%track.children.length;track.scrollTo({left:track.clientWidth*index,behavior:'smooth'});},2500);}
  eventSection.hidden=!entries.length;
- eventGrid.innerHTML=entries.map(item=>'<button type="button" class="home-vip-event-item" data-home-vip-entry="'+esc(item.title||'Limited-Time Event')+'"><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Activation')+'"><span>'+esc(item.title||'')+'</span></button>').join('');
+ eventGrid.innerHTML=entries.map(item=>'<button type="button" class="home-vip-event-item" data-home-vip-entry="'+esc(item.title||'Limited-Time Event')+'"><img loading="lazy" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Activation')+'"><span>'+esc(item.title||'')+'</span></button>').join('');
  eventGrid.querySelectorAll('[data-home-vip-entry]').forEach(button=>button.addEventListener('click',()=>openVipChannelEntry(button.dataset.homeVipEntry)));
+ if(gallerySection&&galleryGrid){
+  gallerySection.hidden=!photos.length;
+  galleryGrid.innerHTML=photos.map(item=>'<article class="vc-gallery-card"><img loading="lazy" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Photo')+'"><strong>'+esc(item.title||'')+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</article>').join('');
+ }
+ if(videosSection&&videosGrid){
+  videosSection.hidden=!videos.length;
+  videosGrid.innerHTML=videos.map(item=>'<article class="vc-video-card"><div class="vc-video-media"><button type="button" class="vc-video-cover" data-sweet-home-play-video="'+esc(item.id||'')+'"><img loading="lazy" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Video cover')+'"></button></div><div class="vc-video-meta"><strong>'+esc(item.title||'Video')+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>').join('');
+  videosGrid.querySelectorAll('[data-sweet-home-play-video]').forEach(button=>button.addEventListener('click',()=>playSweetHomeVideo(button.dataset.sweetHomePlayVideo,button)));
+ }
+ if(speaker)speaker.hidden=!banners.length&&!videos.length;
  syncHomeVipSpeaker();
- watchVipChannelImages();
+ watchSweetHomeImages();
 }
 
 function renderVipChannelContent(){
@@ -2716,7 +2809,7 @@ async function dismissCurrentAnnouncement(){
 }
 
 document.getElementById('bankAmount')?.addEventListener('input',updateBankAmountLabel);
-document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();loadVipChannelContent();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('sweet_vip_show_announcements_after_login')==='1'){sessionStorage.removeItem('sweet_vip_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
+document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.replace(document.documentElement.classList.contains('vip-channel-standalone')?'vip-channel-login.html':'login.html');return}applyLang();window._profileAvatar=undefined;loadNotifications();loadSweetHomeMedia();loadVipChannelContent();if(document.documentElement.classList.contains('vip-channel-standalone')){setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadUser();checkChatNotice();return}setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('sweet_vip_show_announcements_after_login')==='1'){sessionStorage.removeItem('sweet_vip_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
 </script>
 
 <script id="vipStandaloneBoot">
