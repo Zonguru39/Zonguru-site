@@ -831,7 +831,7 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
 .home-vip-speaker{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 16px;padding:9px 14px;border:1px solid #9b773d;border-radius:11px;background:linear-gradient(110deg,#342714,#1a140c);color:#f1d28b;text-align:left;font-size:23px;cursor:pointer}
 .home-vip-speaker small{font-size:13px;font-weight:800;letter-spacing:.3px}
 .home-vip-event-title{display:flex;align-items:center;gap:9px;margin:16px 0 12px;color:#f6edf3;font-size:19px;font-weight:900}
-.home-vip-event-title span{font-size:22px}
+.home-vip-event-title span{font-size:22px}.vc-section-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:34px;flex:0 0 30px;line-height:0}.vc-section-badge svg{display:block;width:100%;height:100%}.vc-gallery-title-badge[hidden]{display:none!important}.vc-gallery-heading{display:flex;align-items:center;gap:9px}.vc-gallery-heading .vc-section-badge{width:27px;height:31px;flex-basis:27px}
 .home-vip-event-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:8px}
 .home-vip-event-item{min-width:0;border:0;background:transparent;color:#fff;text-align:center;padding:0;cursor:pointer}
 .home-vip-event-item img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;background:#241324}
@@ -975,11 +975,11 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
    </div>
   </section>
   <section id="vipChannelBanners" class="vc-home-banners" aria-label="Home banners"></section>
-  <h2 class="home-vip-event-title vc-time-limited-title"><span aria-hidden="true">⏳</span> TIME LIMITED EVENT</h2>
+  <h2 class="home-vip-event-title vc-time-limited-title"><span class="vc-section-badge" aria-hidden="true"><svg viewBox="0 0 32 36" role="img"><path d="M16 1 30 7v10c0 8-5.7 14.5-14 18C7.7 31.5 2 25 2 17V7z" fill="url(#vcEventBadgeGradient)"/><defs><linearGradient id="vcEventBadgeGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5b9a"/><stop offset="1" stop-color="#f6a34b"/></linearGradient></defs><path d="m16 8 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z" fill="#fff"/></svg></span> TIME LIMITED EVENT</h2>
   <div id="vipChannelEntries" class="vc-entries" aria-label="Limited-Time Events"></div>
   <button id="vipChannelSpeaker" class="home-vip-speaker vc-entry-speaker" type="button" onclick="toggleHomeVipSound()" aria-pressed="false" aria-label="Toggle sound"><span id="vipChannelSpeakerIcon" aria-hidden="true">🔊</span><small id="vipChannelSpeakerLabel">Sound on</small></button>
   <section id="vcServiceAreaPanel" class="vc-service-area" role="tabpanel">
-   <div class="vc-gallery-heading"><strong>Service Area</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
+   <div class="vc-gallery-heading"><span id="vcGalleryTitleBadge" class="vc-section-badge vc-gallery-title-badge" aria-hidden="true" hidden><svg viewBox="0 0 32 36"><path d="M16 1 30 7v10c0 8-5.7 14.5-14 18C7.7 31.5 2 25 2 17V7z" fill="url(#vcGalleryBadgeGradient)"/><defs><linearGradient id="vcGalleryBadgeGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5b9a"/><stop offset="1" stop-color="#f6a34b"/></linearGradient></defs><path d="m16 8 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z" fill="#fff"/></svg></span><strong>Service Area</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
    <div id="vipChannelGallery" class="vc-gallery"><div class="vc-empty" data-i18n="No pictures have been added yet.">No pictures have been added yet.</div></div>
   </section>
   <section id="vipChannelVideosSection" class="vc-inline-videos" aria-label="Videos">
@@ -1744,7 +1744,7 @@ function renderVipChannelContent(){
  const favorites=getVipChannelFavoriteIds(),isFavorite=item=>favorites.has(String(item.id));
  const banners=['favorites','hot'].includes(vipChannelFilter)?[]:vipChannelItems.filter(x=>x.type==='banner'&&matches(x));
  const entries=(vipChannelFilter==='gallery'||vipChannelFilter==='favorites'||vipChannelFilter==='hot')?[]:vipChannelItems.filter(x=>x.type==='entry'&&matches(x));
- let gallery=vipChannelFilter==='hot'?vipChannelItems.filter(x=>x.type==='hot'&&matches(x)):vipChannelItems.filter(x=>x.type==='gallery'&&matches(x));
+ let gallery=vipChannelFilter==='hot'?vipChannelItems.filter(x=>x.type==='hot'&&matches(x)):vipChannelItems.filter(x=>x.type==='gallery'&&!x.hotProfileSlot&&!x.hotProfileId&&matches(x));
  if(vipChannelFilter==='favorites')gallery=vipChannelItems.filter(x=>(x.type==='gallery'||x.type==='hot')&&matches(x)).filter(isFavorite);
  if(vipChannelFilter==='favorites')gallery=gallery.filter(isFavorite);
  if(vipChannelFilter==='hot')gallery=gallery.slice().sort((a,b)=>Number(b.sortOrder||0)-Number(a.sortOrder||0));
@@ -1775,7 +1775,7 @@ function renderVipChannelContent(){
   entryHost.querySelectorAll('[data-vc-entry]').forEach(button=>button.addEventListener('click',()=>openVipChannelEntry(button.dataset.vcEntry)));
  }
  const heading=document.querySelector('.vc-gallery-heading');
- if(heading)heading.querySelector('strong').textContent=T(vipChannelFilter==='hot'?'Hot':(vipChannelFilter==='favorites'?'Favorites':'Popular Picks'));
+ if(heading){heading.querySelector('strong').textContent=T(vipChannelFilter==='hot'?'Hot':(vipChannelFilter==='favorites'?'Favorites':'Popular Picks'));const badge=document.getElementById('vcGalleryTitleBadge');if(badge)badge.hidden=vipChannelFilter!=='all';}
  const galleryHost=document.getElementById('vipChannelGallery');
  if(galleryHost){
   if(gallery.length){
