@@ -2061,6 +2061,7 @@ function renderSweetHomeMedia(items){
  hydrateSweetHomeMediaImages();
  applySweetHomeAudio();
 }
+// Home banners, activation cards, and popular photos use the signed-in Home media image endpoint.
 async function hydrateSweetHomeMediaImages(){
  const images=[...document.querySelectorAll('#sweetHomeBannerHost img[data-sweet-home-image-id],#sweetHomeActivationHost img[data-sweet-home-image-id],#sweetHomePopularHost img[data-sweet-home-image-id]')];
  await Promise.all(images.map(async img=>{
