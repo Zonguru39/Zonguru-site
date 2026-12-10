@@ -1261,7 +1261,7 @@ function enterVipChannel(){
 }
 async function submitVipChannelLock(endpoint,pin,buttonId){
  const message=document.getElementById('vipChannelLockMessage'),button=document.querySelector('#'+buttonId+' button');
- if(!/^\\d{6}$/.test(String(pin||''))){setVipChannelLockMessage('Enter a valid 6-digit PIN.');return;}
+ if(!/^\d{6}$/.test(String(pin||''))){setVipChannelLockMessage('Enter a valid 6-digit PIN.');return;}
  if(button)button.disabled=true;
  setVipChannelLockMessage('Checking…');
  try{
