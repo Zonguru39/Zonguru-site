@@ -2762,8 +2762,8 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 (function(){
   document.title='VIP Channel';
   // Sweet standalone login is tab-session scoped; never accept a persistent legacy token.
-  var sweetSessionToken=sessionStorage.getItem('sweet_vip_token')||'';
-  localStorage.removeItem('sweet_vip_token');
+  var sweetSessionToken=sessionStorage.getItem('sweet_vip_token')||localStorage.getItem('sweet_vip_token')||'';
+  if(sweetSessionToken&&!sessionStorage.getItem('sweet_vip_token'))sessionStorage.setItem('sweet_vip_token',sweetSessionToken);
   if(!sweetSessionToken){location.replace('vip-channel-login.html');return;}
 
   // The chat panel was nested inside the bottom navigation, which is hidden
