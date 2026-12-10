@@ -1202,36 +1202,15 @@ function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 
 let vipChannelItems=[],vipChannelFilter='all';
 let vipChannelBalanceUSDT=0;
-function showVipChannelLockModal(mode){
- const modal=document.getElementById('vipChannelLockModal');if(!modal)return;
- const setup=mode==='setup';document.getElementById('vipChannelPinSetup').style.display=setup?'block':'none';document.getElementById('vipChannelPinVerify').style.display=setup?'none':'block';
- document.getElementById('vipChannelLockTitle').textContent=T(setup?'Set VIP Channel Lock':'Unlock VIP Channel');
- document.getElementById('vipChannelLockDescription').textContent=T(setup?'Create a private 6-digit PIN to protect this page.':'Enter your 6-digit PIN to open the VIP Channel.');
- document.getElementById('vipChannelLockMessage').textContent='';
- ['vipChannelPinNew','vipChannelPinConfirm','vipChannelPinExisting'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
- modal.classList.add('show');
- setTimeout(()=>{const el=document.getElementById(setup?'vipChannelPinNew':'vipChannelPinExisting');if(el)el.focus()},80);
-}
-function closeVipChannelLockModal(){const modal=document.getElementById('vipChannelLockModal');if(modal)modal.classList.remove('show')}
-function setVipChannelLockMessage(message){const el=document.getElementById('vipChannelLockMessage');if(el)el.textContent=message||''}
 async function openVipChannel(){
- const errorPanel=document.getElementById('vipChannelOpenError');if(errorPanel)errorPanel.remove();
  if(!token()){vipStandaloneLogout();return;}
  window._sweetVipInitialContentLoaded=false;
  showPage('vipChannelPage');
  syncVipChannelProfile();
  loadVipChannelContent();
 }
-// Explicitly expose the VIP unlock function for the standalone boot script.
 window.openVipChannel=openVipChannel;
-function enterVipChannel(){
- closeVipChannelLockModal();
- showPage('vipChannelPage');
- syncVipChannelProfile();
- loadVipChannelContent();
-}
-async function setupVipChannelLock(){return enterVipChannel();}
-async function verifyVipChannelLock(){return enterVipChannel();}
+function enterVipChannel(){return openVipChannel();}
 function openVipChannelSubPage(id){
  if(!['accountPage','messagesPage'].includes(id))return;
  document.body.classList.remove('vip-channel-mode');
