@@ -856,11 +856,11 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
 <div id="homeVipMedia" class="card home-vip-media" hidden>
  <div id="homeVipBannerTrack" class="home-vip-banner-track"></div>
 </div>
-<button id="homeVipSpeaker" class="home-vip-speaker" type="button" onclick="toggleHomeVipSound()" aria-pressed="false" aria-label="Mute videos"><span id="homeVipSpeakerIcon" aria-hidden="true">🔊</span><small id="homeVipSpeakerLabel">Sound on</small></button>
 <div id="homeVipEvents" class="home-vip-media" hidden>
- <h2 class="home-vip-event-title"><span aria-hidden="true">🌟</span> Limited-Time Event</h2>
+ <h2 class="home-vip-event-title"><span aria-hidden="true">⏳</span> TIME LIMITED EVENT</h2>
  <div id="homeVipEventGrid" class="home-vip-event-grid"></div>
 </div>
+<button id="homeVipSpeaker" class="home-vip-speaker" type="button" onclick="toggleHomeVipSound()" aria-pressed="false" aria-label="Toggle sound"><span id="homeVipSpeakerIcon" aria-hidden="true">🔊</span><small id="homeVipSpeakerLabel">Sound on</small></button>
 <div id="homeVipGallerySection" class="home-vip-media" hidden>
  <h2 class="home-vip-event-title"><span aria-hidden="true">🖼️</span> Popular Photos</h2>
  <div id="homeVipGalleryGrid" class="vc-gallery"></div>
@@ -1711,7 +1711,7 @@ function renderHomeVipMedia(){
  if(!media||!track||!eventSection||!eventGrid)return;
  const banners=sweetHomeMediaItems.filter(item=>item&&item.type==='banner'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const entries=sweetHomeMediaItems.filter(item=>item&&item.type==='entry'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- const photos=sweetHomeMediaItems.filter(item=>item&&(item.type==='gallery'||item.type==='hot')&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const photos=sweetHomeMediaItems.filter(item=>item&&item.type==='gallery'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const videos=sweetHomeMediaItems.filter(item=>item&&item.type==='video'&&item.active!==false&&/^https:\/\//i.test(String(item.videoUrl||''))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  media.hidden=!banners.length;
  track.innerHTML=banners.map(item=>'<article class="home-vip-banner-card"><img loading="eager" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Banner')+'"></article>').join('');
@@ -1729,7 +1729,7 @@ function renderHomeVipMedia(){
   videosGrid.innerHTML=videos.map(item=>'<article class="vc-video-card"><div class="vc-video-media"><button type="button" class="vc-video-cover" data-sweet-home-play-video="'+esc(item.id||'')+'"><img loading="lazy" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Video cover')+'"></button></div><div class="vc-video-meta"><strong>'+esc(item.title||'Video')+'</strong>'+(item.caption?'<small>'+esc(item.caption)+'</small>':'')+'</div></article>').join('');
   videosGrid.querySelectorAll('[data-sweet-home-play-video]').forEach(button=>button.addEventListener('click',()=>playSweetHomeVideo(button.dataset.sweetHomePlayVideo,button)));
  }
- if(speaker)speaker.hidden=!banners.length&&!videos.length;
+ if(speaker)speaker.hidden=!entries.length&&!banners.length&&!videos.length;
  syncHomeVipSpeaker();
  watchSweetHomeImages();
 }
