@@ -975,7 +975,9 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
    </div>
   </section>
   <section id="vipChannelBanners" class="vc-home-banners" aria-label="Home banners"></section>
+  <h2 class="home-vip-event-title vc-time-limited-title"><span aria-hidden="true">⏳</span> TIME LIMITED EVENT</h2>
   <div id="vipChannelEntries" class="vc-entries" aria-label="Limited-Time Events"></div>
+  <button id="vipChannelSpeaker" class="home-vip-speaker vc-entry-speaker" type="button" onclick="toggleHomeVipSound()" aria-pressed="false" aria-label="Toggle sound"><span id="vipChannelSpeakerIcon" aria-hidden="true">🔊</span><small id="vipChannelSpeakerLabel">Sound on</small></button>
   <section id="vcServiceAreaPanel" class="vc-service-area" role="tabpanel">
    <div class="vc-gallery-heading"><strong>Service Area</strong><span data-i18n="Updated by Admin">Updated by Admin</span></div>
    <div id="vipChannelGallery" class="vc-gallery"><div class="vc-empty" data-i18n="No pictures have been added yet.">No pictures have been added yet.</div></div>
@@ -1607,10 +1609,12 @@ function closeVipChannelVideos(){
 
 let homeVipSoundEnabled=localStorage.getItem('sweet_home_vip_sound')!=='off';
 function syncHomeVipSpeaker(){
- const button=document.getElementById('homeVipSpeaker'),icon=document.getElementById('homeVipSpeakerIcon'),label=document.getElementById('homeVipSpeakerLabel');
- if(button){button.setAttribute('aria-pressed',String(homeVipSoundEnabled));button.setAttribute('aria-label',homeVipSoundEnabled?'Mute videos':'Unmute videos');}
- if(icon)icon.textContent=homeVipSoundEnabled?'🔊':'🔇';
- if(label)label.textContent=homeVipSoundEnabled?'Sound on':'Sound off';
+ [['homeVipSpeaker','homeVipSpeakerIcon','homeVipSpeakerLabel'],['vipChannelSpeaker','vipChannelSpeakerIcon','vipChannelSpeakerLabel']].forEach(([buttonId,iconId,labelId])=>{
+  const button=document.getElementById(buttonId),icon=document.getElementById(iconId),label=document.getElementById(labelId);
+  if(button){button.setAttribute('aria-pressed',String(homeVipSoundEnabled));button.setAttribute('aria-label',homeVipSoundEnabled?'Mute videos':'Unmute videos');}
+  if(icon)icon.textContent=homeVipSoundEnabled?'🔊':'🔇';
+  if(label)label.textContent=homeVipSoundEnabled?'Sound on':'Sound off';
+ });
 }
 function toggleHomeVipSound(){
  homeVipSoundEnabled=!homeVipSoundEnabled;
@@ -1740,7 +1744,8 @@ function renderVipChannelContent(){
  const favorites=getVipChannelFavoriteIds(),isFavorite=item=>favorites.has(String(item.id));
  const banners=['favorites','hot'].includes(vipChannelFilter)?[]:vipChannelItems.filter(x=>x.type==='banner'&&matches(x));
  const entries=(vipChannelFilter==='gallery'||vipChannelFilter==='favorites'||vipChannelFilter==='hot')?[]:vipChannelItems.filter(x=>x.type==='entry'&&matches(x));
- let gallery=vipChannelFilter==='hot'?vipChannelItems.filter(x=>x.type==='hot'&&matches(x)):vipChannelItems.filter(x=>(x.type==='gallery'||x.type==='hot')&&matches(x));
+ let gallery=vipChannelFilter==='hot'?vipChannelItems.filter(x=>x.type==='hot'&&matches(x)):vipChannelItems.filter(x=>x.type==='gallery'&&matches(x));
+ if(vipChannelFilter==='favorites')gallery=vipChannelItems.filter(x=>(x.type==='gallery'||x.type==='hot')&&matches(x)).filter(isFavorite);
  if(vipChannelFilter==='favorites')gallery=gallery.filter(isFavorite);
  if(vipChannelFilter==='hot')gallery=gallery.slice().sort((a,b)=>Number(b.sortOrder||0)-Number(a.sortOrder||0));
  const bannerHost=document.getElementById('vipChannelBanners');
@@ -1761,6 +1766,10 @@ function renderVipChannelContent(){
  }
  const entryHost=document.getElementById('vipChannelEntries');
  if(entryHost)entryHost.style.display=vipChannelFilter==='favorites'?'none':'grid';
+ const eventTitle=document.querySelector('.vc-time-limited-title');
+ if(eventTitle)eventTitle.hidden=!entries.length;
+ const entrySpeaker=document.getElementById('vipChannelSpeaker');
+ if(entrySpeaker)entrySpeaker.hidden=!entries.length;
  if(entryHost&&vipChannelFilter!=='favorites'){
   entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="vc-entry" data-vc-entry="'+esc(item.title)+'"><strong>'+esc(item.title)+'</strong><img loading="lazy" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title)+'"></button>').join(''):'';
   entryHost.querySelectorAll('[data-vc-entry]').forEach(button=>button.addEventListener('click',()=>openVipChannelEntry(button.dataset.vcEntry)));
