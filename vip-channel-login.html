@@ -37,7 +37,7 @@ async function login(){
    throw new Error(data?.message||'Login failed. Please check your details and try again.');
   }
   sessionStorage.setItem('sweet_vip_token',data.token);
-  localStorage.removeItem('sweet_vip_token');
+  localStorage.setItem('sweet_vip_token',data.token);
   localStorage.setItem('sweet_vip_user',JSON.stringify(data.user||{}));
   msg.classList.add('ok');
   msg.textContent='Login successful. Opening Sweet…';
