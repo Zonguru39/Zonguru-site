@@ -413,6 +413,28 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 .vc-event-record-card{position:relative;margin:12px 9px;padding:14px 13px 15px;border:1px solid #50334e;border-radius:8px;background:linear-gradient(135deg,#241225,#311b31);font-size:13px;line-height:1.9;overflow-wrap:anywhere}
 .vc-event-record-status{position:absolute;right:0;top:0;background:#68d7ac;color:#15392b;padding:2px 8px;border-radius:0 7px 0 7px;font-size:12px}.vc-event-record-line{margin:3px 0}.vc-event-record-line b{font-weight:500;color:#f6eaf2}.vc-event-record-content{color:#e78cba;font-weight:700}.vc-event-record-points{color:#f1b48b;font-weight:700}.vc-event-record-auth{color:#69d9ae}.vc-event-record-value{color:#75dcb5;font-size:19px;font-weight:900;text-align:right;margin-top:-3px}.vc-event-record-demo{color:#b59cb3;text-align:center;font-size:11px;margin:10px}
 </style><script src="./branding.js?v=1" defer></script>
+<style id="sweet-home-media-styles">
+.sweet-home-media{margin:0 0 14px;width:100%}
+.sweet-home-banner-host{width:100%}
+.sweet-home-banner-frame{position:relative;width:100%;height:clamp(150px,34vw,260px);overflow:hidden;border-radius:14px;background:#17130d;border:1px solid #b58d43;box-shadow:0 5px 18px #0002}
+.sweet-home-banner-track{display:flex;width:100%;height:100%;transition:transform .48s ease}
+.sweet-home-banner-slide{flex:0 0 100%;width:100%;height:100%;overflow:hidden}
+.sweet-home-banner-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.sweet-home-banner-dots{display:flex;justify-content:center;gap:6px;padding:7px 0 2px}
+.sweet-home-banner-dots span{width:6px;height:6px;border-radius:50%;background:#d4c29a;opacity:.45}
+.sweet-home-banner-dots span.active{opacity:1;background:#d5a83f;transform:scale(1.25)}
+.sweet-home-media-loading,.sweet-home-media-empty{padding:18px 12px;text-align:center;border:1px dashed #b58d43;border-radius:12px;color:#927b50;background:#fffdf8;font-size:13px}
+.sweet-home-speaker{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:42px;margin:9px 0 14px;padding:9px 14px;border:1px solid #e6b93d;border-radius:10px;background:linear-gradient(180deg,#ffdf70,#f5bd2f);color:#4a3200;font-weight:900;font-size:14px;box-shadow:0 3px 9px #8a641b24}
+.sweet-home-speaker[aria-pressed="false"]{background:linear-gradient(180deg,#f4d36d,#e7b62b)}
+.sweet-home-speaker span:first-child{font-size:20px;line-height:1}
+.sweet-home-events{margin:0}
+.sweet-home-events-title{margin:0 0 10px;padding:0 2px;color:#b78627;font-size:18px;font-weight:900;letter-spacing:.1px}
+.sweet-home-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sweet-home-entry-card{display:block;min-width:0;width:100%;padding:0;overflow:hidden;border:1px solid #e2c47c;border-radius:12px;background:#fff;color:#3e321b;text-align:left;box-shadow:0 4px 14px #00000010}
+.sweet-home-entry-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f5edda}
+.sweet-home-entry-card strong{display:block;padding:8px 9px 10px;font-size:13px;line-height:1.35}
+@media(min-width:760px){.sweet-home-entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sweet-home-banner-frame{height:clamp(210px,25vw,330px)}}
+</style>
 </head>
 <body>
 <div class="tools"><button class="tool icon-tool" onclick="openChat()" aria-label="Customer Service" title="Customer Service">💬<span class="chat-badge" id="chatBadge">0</span></button><div class="lang-wrap"><button class="tool icon-tool" onclick="toggleLang()" aria-label="Language" title="Language">🌐</button><div class="lang-menu" id="langMenu"><button class="lang-item" onclick="setLang('en')">🇬🇧 English</button><button class="lang-item" onclick="setLang('es')">🇪🇸 Español</button><button class="lang-item" onclick="setLang('pt')">🇵🇹 Português</button><button class="lang-item" onclick="setLang('ar')">🇸🇦 العربية</button><button class="lang-item" onclick="setLang('my')">🇲🇲 မြန်မာ</button><button class="lang-item" onclick="setLang('ur')">🇵🇰 اردو (Pakistan)</button></div></div><button class="tool icon-tool notification-bell" id="notificationBell" type="button" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span></button></div>
@@ -428,6 +450,17 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 </div></header>
 <main class="container">
 <section class="page active" id="homePage">
+
+<div id="sweetHomeMedia" class="sweet-home-media" aria-label="Sweet Home media">
+ <div id="sweetHomeBannerHost" class="sweet-home-banner-host"><div class="sweet-home-media-loading">Loading banners…</div></div>
+ <button type="button" id="sweetHomeSpeakerToggle" class="sweet-home-speaker" onclick="toggleSweetHomeAudio()" aria-pressed="true">
+  <span id="sweetHomeSpeakerIcon" aria-hidden="true">🔊</span><span id="sweetHomeSpeakerText">Sound On</span>
+ </button>
+ <section class="sweet-home-events">
+  <h2 class="sweet-home-events-title">Limited-Time Event</h2>
+  <div id="sweetHomeActivationHost" class="sweet-home-entry-grid"><div class="sweet-home-media-loading">Loading activation images…</div></div>
+ </section>
+</div>
 
 <div class="card balance-card">
 <div class="balance-label" data-i18n="Available Balance">Available Balance</div>
@@ -773,6 +806,8 @@ function enterVipChannel(data){
  if(!data?.channelToken)throw Error('The VIP Channel unlock token was not returned.');
  sessionStorage.setItem('zonguru_vip_channel_token',data.channelToken);
  closeVipChannelLockModal();showPage('vipChannelPage');
+ const pendingTitle=window._sweetHomePendingActivationTitle;
+ if(pendingTitle){delete window._sweetHomePendingActivationTitle;setTimeout(()=>openVipChannelEntry(pendingTitle),120);}
 }
 async function setupVipChannelLock(){
  const pin=document.getElementById('vipChannelPinNew').value,confirmPin=document.getElementById('vipChannelPinConfirm').value;
@@ -1056,6 +1091,7 @@ function showPage(id){
  const page=document.getElementById(id);if(!page)return;page.classList.add('active');
  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
  if(id==='homePage')navHome.classList.add('active');
+ if(id==='homePage'&&typeof loadSweetHomeMedia==='function')loadSweetHomeMedia();
  if(id==='vipPage')renderVipLevelsInto(document.getElementById('vipPageContent'));
  if(id==='luckySpinPage')loadLuckySpinTickets();
  if(id==='vipChannelPage'){
@@ -1982,7 +2018,53 @@ async function dismissCurrentAnnouncement(){
 }
 
 document.getElementById('bankAmount')?.addEventListener('input',updateBankAmountLabel);
-document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.href='login.html';return}applyLang();window._profileAvatar=undefined;loadNotifications();setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('zonguru_show_announcements_after_login')==='1'){sessionStorage.removeItem('zonguru_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
+let sweetHomeMediaBusy=false,sweetHomeMediaItems=[],sweetHomeBannerIndex=0,sweetHomeBannerTimer=null;
+let sweetHomeAudioEnabled=localStorage.getItem('sweet_home_audio_enabled')!=='off';
+function applySweetHomeAudio(){
+ const button=document.getElementById('sweetHomeSpeakerToggle');
+ document.querySelectorAll('video').forEach(video=>{video.muted=!sweetHomeAudioEnabled;});
+ if(button){button.setAttribute('aria-pressed',sweetHomeAudioEnabled?'true':'false');const icon=document.getElementById('sweetHomeSpeakerIcon'),label=document.getElementById('sweetHomeSpeakerText');if(icon)icon.textContent=sweetHomeAudioEnabled?'🔊':'🔇';if(label)label.textContent=sweetHomeAudioEnabled?'Sound On':'Sound Off';}
+}
+function initSweetHomeAudio(){
+ applySweetHomeAudio();
+ if(!window._sweetHomeAudioListener){window._sweetHomeAudioListener=true;document.addEventListener('play',event=>{if(event.target&&event.target.tagName==='VIDEO')event.target.muted=!sweetHomeAudioEnabled;},true);}
+}
+function toggleSweetHomeAudio(){sweetHomeAudioEnabled=!sweetHomeAudioEnabled;localStorage.setItem('sweet_home_audio_enabled',sweetHomeAudioEnabled?'on':'off');applySweetHomeAudio();}
+function renderSweetHomeMedia(items){
+ sweetHomeMediaItems=Array.isArray(items)?items:[];
+ const banners=sweetHomeMediaItems.filter(item=>item.type==='banner'&&item.image&&item.active!==false);
+ const entries=sweetHomeMediaItems.filter(item=>item.type==='entry'&&item.image&&item.active!==false);
+ const bannerHost=document.getElementById('sweetHomeBannerHost');
+ const entryHost=document.getElementById('sweetHomeActivationHost');
+ if(bannerHost){
+  if(banners.length){
+   bannerHost.innerHTML='<div class="sweet-home-banner-frame"><div id="sweetHomeBannerTrack" class="sweet-home-banner-track">'+banners.map(item=>'<div class="sweet-home-banner-slide"><img src="'+esc(item.image)+'" alt="'+esc(item.title||'Sweet banner')+'" loading="eager"></div>').join('')+'</div></div>'+(banners.length>1?'<div class="sweet-home-banner-dots">'+banners.map((_,i)=>'<span class="'+(i===0?'active':'')+'"></span>').join('')+'</div>':'');
+   sweetHomeBannerIndex=0;
+   if(sweetHomeBannerTimer)clearInterval(sweetHomeBannerTimer);
+   sweetHomeBannerTimer=null;
+   if(banners.length>1)sweetHomeBannerTimer=setInterval(()=>{const track=document.getElementById('sweetHomeBannerTrack');if(!track)return;sweetHomeBannerIndex=(sweetHomeBannerIndex+1)%banners.length;track.style.transform='translateX(-'+(sweetHomeBannerIndex*100)+'%)';document.querySelectorAll('.sweet-home-banner-dots span').forEach((dot,i)=>dot.classList.toggle('active',i===sweetHomeBannerIndex));},3000);
+  }else bannerHost.innerHTML='<div class="sweet-home-media-empty">Banner images will appear here when added by Sweet Main Admin.</div>';
+ }
+ if(entryHost){
+  entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="sweet-home-entry-card" data-sweet-home-entry="'+esc(item.title||'Limited-Time Event')+'"><img src="'+esc(item.image)+'" alt="'+esc(item.title||'Limited-Time Event')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</button>').join(''):'<div class="sweet-home-media-empty" style="grid-column:1/-1">Activation images will appear here when added by Sweet Main Admin.</div>';
+  entryHost.querySelectorAll('[data-sweet-home-entry]').forEach(button=>button.addEventListener('click',()=>openSweetHomeActivationEntry(button.dataset.sweetHomeEntry)));
+ }
+ applySweetHomeAudio();
+}
+async function loadSweetHomeMedia(){
+ if(sweetHomeMediaBusy||!token())return;
+ sweetHomeMediaBusy=true;
+ try{const data=await api('/api/me/vip-channel/content');renderSweetHomeMedia(data.items||[]);}
+ catch(error){console.warn('Sweet Home media load failed:',error.message);const banner=document.getElementById('sweetHomeBannerHost'),entries=document.getElementById('sweetHomeActivationHost');if(banner)banner.innerHTML='<div class="sweet-home-media-empty">Unable to load banner images. Please try again.</div>';if(entries)entries.innerHTML='<div class="sweet-home-media-empty" style="grid-column:1/-1">Unable to load activation images. Please try again.</div>';}
+ finally{sweetHomeMediaBusy=false;}
+}
+function openSweetHomeActivationEntry(title){
+ const activationTitle=String(title||'Limited-Time Event');
+ if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');setTimeout(()=>openVipChannelEntry(activationTitle),120);return;}
+ window._sweetHomePendingActivationTitle=activationTitle;
+ openVipChannel();
+}
+document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.href='login.html';return}applyLang();initSweetHomeAudio();loadSweetHomeMedia();window._profileAvatar=undefined;loadNotifications();setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('zonguru_show_announcements_after_login')==='1'){sessionStorage.removeItem('zonguru_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
 </script>
 </body></html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
