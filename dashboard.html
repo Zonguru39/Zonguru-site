@@ -2032,13 +2032,15 @@ function initSweetHomeAudio(){
 function toggleSweetHomeAudio(){sweetHomeAudioEnabled=!sweetHomeAudioEnabled;localStorage.setItem('sweet_home_audio_enabled',sweetHomeAudioEnabled?'on':'off');applySweetHomeAudio();}
 function renderSweetHomeMedia(items){
  sweetHomeMediaItems=Array.isArray(items)?items:[];
- const banners=sweetHomeMediaItems.filter(item=>item.type==='banner'&&item.image&&item.active!==false);
- const entries=sweetHomeMediaItems.filter(item=>item.type==='entry'&&item.image&&item.active!==false);
+ (window._sweetHomeImageObjectUrls||[]).forEach(url=>URL.revokeObjectURL(url));
+ window._sweetHomeImageObjectUrls=[];
+ const banners=sweetHomeMediaItems.filter(item=>item.type==='banner'&&item.id&&item.active!==false);
+ const entries=sweetHomeMediaItems.filter(item=>item.type==='entry'&&item.id&&item.active!==false);
  const bannerHost=document.getElementById('sweetHomeBannerHost');
  const entryHost=document.getElementById('sweetHomeActivationHost');
  if(bannerHost){
   if(banners.length){
-   bannerHost.innerHTML='<div class="sweet-home-banner-frame"><div id="sweetHomeBannerTrack" class="sweet-home-banner-track">'+banners.map(item=>'<div class="sweet-home-banner-slide"><img src="'+esc(item.image)+'" alt="'+esc(item.title||'Sweet banner')+'" loading="eager"></div>').join('')+'</div></div>'+(banners.length>1?'<div class="sweet-home-banner-dots">'+banners.map((_,i)=>'<span class="'+(i===0?'active':'')+'"></span>').join('')+'</div>':'');
+   bannerHost.innerHTML='<div class="sweet-home-banner-frame"><div id="sweetHomeBannerTrack" class="sweet-home-banner-track">'+banners.map(item=>'<div class="sweet-home-banner-slide"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Sweet banner')+'" loading="eager"></div>').join('')+'</div></div>'+(banners.length>1?'<div class="sweet-home-banner-dots">'+banners.map((_,i)=>'<span class="'+(i===0?'active':'')+'"></span>').join('')+'</div>':'');
    sweetHomeBannerIndex=0;
    if(sweetHomeBannerTimer)clearInterval(sweetHomeBannerTimer);
    sweetHomeBannerTimer=null;
@@ -2046,10 +2048,24 @@ function renderSweetHomeMedia(items){
   }else bannerHost.innerHTML='<div class="sweet-home-media-empty">Banner images will appear here when added by Sweet Main Admin.</div>';
  }
  if(entryHost){
-  entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="sweet-home-entry-card" data-sweet-home-entry="'+esc(item.title||'Limited-Time Event')+'"><img src="'+esc(item.image)+'" alt="'+esc(item.title||'Limited-Time Event')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</button>').join(''):'<div class="sweet-home-media-empty" style="grid-column:1/-1">Activation images will appear here when added by Sweet Main Admin.</div>';
+  entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="sweet-home-entry-card" data-sweet-home-entry="'+esc(item.title||'Limited-Time Event')+'"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Limited-Time Event')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</button>').join(''):'<div class="sweet-home-media-empty" style="grid-column:1/-1">Activation images will appear here when added by Sweet Main Admin.</div>';
   entryHost.querySelectorAll('[data-sweet-home-entry]').forEach(button=>button.addEventListener('click',()=>openSweetHomeActivationEntry(button.dataset.sweetHomeEntry)));
  }
+ hydrateSweetHomeMediaImages();
  applySweetHomeAudio();
+}
+async function hydrateSweetHomeMediaImages(){
+ const images=[...document.querySelectorAll('#sweetHomeBannerHost img[data-sweet-home-image-id],#sweetHomeActivationHost img[data-sweet-home-image-id]')];
+ await Promise.all(images.map(async img=>{
+  try{
+   const id=img.getAttribute('data-sweet-home-image-id');
+   const response=await fetch(API+'/api/me/vip-channel/media/'+encodeURIComponent(id)+'/image',{headers:{Authorization:'Bearer '+token()},cache:'force-cache'});
+   if(!response.ok)throw new Error('Image request failed ('+response.status+')');
+   const blob=await response.blob(),url=URL.createObjectURL(blob);
+   window._sweetHomeImageObjectUrls.push(url);
+   img.src=url;
+  }catch(error){console.warn('Sweet Home image load failed:',error.message);img.style.display='none';}
+ }));
 }
 async function loadSweetHomeMedia(){
  if(sweetHomeMediaBusy||!token())return;
