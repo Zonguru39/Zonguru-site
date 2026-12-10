@@ -433,7 +433,12 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 .sweet-home-entry-card{display:block;min-width:0;width:100%;padding:0;overflow:hidden;border:1px solid #e2c47c;border-radius:12px;background:#fff;color:#3e321b;text-align:left;box-shadow:0 4px 14px #00000010}
 .sweet-home-entry-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f5edda}
 .sweet-home-entry-card strong{display:block;padding:8px 9px 10px;font-size:13px;line-height:1.35}
-@media(min-width:760px){.sweet-home-entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sweet-home-banner-frame{height:clamp(210px,25vw,330px)}}
+.sweet-home-popular{margin-top:16px}
+.sweet-home-popular-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sweet-home-popular-card{min-width:0;overflow:hidden;border:1px solid #e2c47c;border-radius:12px;background:#fff;box-shadow:0 4px 14px #00000010}
+.sweet-home-popular-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f5edda}
+.sweet-home-popular-card strong{display:block;padding:8px 9px 10px;font-size:13px;line-height:1.35}
+@media(min-width:760px){.sweet-home-entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sweet-home-popular-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sweet-home-banner-frame{height:clamp(210px,25vw,330px)}}
 </style>
 </head>
 <body>
@@ -459,6 +464,10 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
  <section class="sweet-home-events">
   <h2 class="sweet-home-events-title">Limited-Time Event</h2>
   <div id="sweetHomeActivationHost" class="sweet-home-entry-grid"><div class="sweet-home-media-loading">Loading activation images…</div></div>
+ </section>
+ <section class="sweet-home-popular">
+  <h2 class="sweet-home-events-title">Popular Picks</h2>
+  <div id="sweetHomePopularHost" class="sweet-home-popular-grid"><div class="sweet-home-media-loading">Loading popular photos…</div></div>
  </section>
 </div>
 
@@ -2036,8 +2045,10 @@ function renderSweetHomeMedia(items){
  window._sweetHomeImageObjectUrls=[];
  const banners=sweetHomeMediaItems.filter(item=>item.type==='banner'&&item.id&&item.active!==false);
  const entries=sweetHomeMediaItems.filter(item=>item.type==='entry'&&item.id&&item.active!==false);
+ const popular=sweetHomeMediaItems.filter(item=>item.type==='gallery'&&item.id&&item.active!==false);
  const bannerHost=document.getElementById('sweetHomeBannerHost');
  const entryHost=document.getElementById('sweetHomeActivationHost');
+ const popularHost=document.getElementById('sweetHomePopularHost');
  if(bannerHost){
   if(banners.length){
    bannerHost.innerHTML='<div class="sweet-home-banner-frame"><div id="sweetHomeBannerTrack" class="sweet-home-banner-track">'+banners.map(item=>'<div class="sweet-home-banner-slide"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Sweet banner')+'" loading="eager"></div>').join('')+'</div></div>'+(banners.length>1?'<div class="sweet-home-banner-dots">'+banners.map((_,i)=>'<span class="'+(i===0?'active':'')+'"></span>').join('')+'</div>':'');
@@ -2051,11 +2062,14 @@ function renderSweetHomeMedia(items){
   entryHost.innerHTML=entries.length?entries.map(item=>'<button type="button" class="sweet-home-entry-card" data-sweet-home-entry="'+esc(item.title||'Limited-Time Event')+'"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Limited-Time Event')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</button>').join(''):'<div class="sweet-home-media-empty" style="grid-column:1/-1">Activation images will appear here when added by Sweet Main Admin.</div>';
   entryHost.querySelectorAll('[data-sweet-home-entry]').forEach(button=>button.addEventListener('click',()=>openSweetHomeActivationEntry(button.dataset.sweetHomeEntry)));
  }
+ if(popularHost){
+  popularHost.innerHTML=popular.length?popular.map(item=>'<article class="sweet-home-popular-card"><img data-sweet-home-image-id="'+esc(item.id)+'" alt="'+esc(item.title||'Popular pick')+'" loading="lazy">'+(item.title?'<strong>'+esc(item.title)+'</strong>':'')+'</article>').join(''):'<div class="sweet-home-media-empty" style="grid-column:1/-1">Popular photos will appear here when added by Sweet Main Admin.</div>';
+ }
  hydrateSweetHomeMediaImages();
  applySweetHomeAudio();
 }
 async function hydrateSweetHomeMediaImages(){
- const images=[...document.querySelectorAll('#sweetHomeBannerHost img[data-sweet-home-image-id],#sweetHomeActivationHost img[data-sweet-home-image-id]')];
+ const images=[...document.querySelectorAll('#sweetHomeBannerHost img[data-sweet-home-image-id],#sweetHomeActivationHost img[data-sweet-home-image-id],#sweetHomePopularHost img[data-sweet-home-image-id]')];
  await Promise.all(images.map(async img=>{
   try{
    const id=img.getAttribute('data-sweet-home-image-id');
@@ -2071,14 +2085,13 @@ async function loadSweetHomeMedia(){
  if(sweetHomeMediaBusy||!token())return;
  sweetHomeMediaBusy=true;
  try{const data=await api('/api/me/vip-channel/content');renderSweetHomeMedia(data.items||[]);}
- catch(error){console.warn('Sweet Home media load failed:',error.message);const banner=document.getElementById('sweetHomeBannerHost'),entries=document.getElementById('sweetHomeActivationHost');if(banner)banner.innerHTML='<div class="sweet-home-media-empty">Unable to load banner images. Please try again.</div>';if(entries)entries.innerHTML='<div class="sweet-home-media-empty" style="grid-column:1/-1">Unable to load activation images. Please try again.</div>';}
+ catch(error){console.warn('Sweet Home media load failed:',error.message);const banner=document.getElementById('sweetHomeBannerHost'),entries=document.getElementById('sweetHomeActivationHost'),popular=document.getElementById('sweetHomePopularHost');if(banner)banner.innerHTML='<div class="sweet-home-media-empty">Unable to load banner images. Please try again.</div>';if(entries)entries.innerHTML='<div class="sweet-home-media-empty" style="grid-column:1/-1">Unable to load activation images. Please try again.</div>';if(popular)popular.innerHTML='<div class="sweet-home-media-empty" style="grid-column:1/-1">Unable to load popular photos. Please try again.</div>';}
  finally{sweetHomeMediaBusy=false;}
 }
 function openSweetHomeActivationEntry(title){
  const activationTitle=String(title||'Limited-Time Event');
- if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');setTimeout(()=>openVipChannelEntry(activationTitle),120);return;}
- window._sweetHomePendingActivationTitle=activationTitle;
  openVipChannel();
+ setTimeout(()=>openVipChannelEntry(activationTitle),180);
 }
 document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSupportUrl();if(!token()){location.href='login.html';return}applyLang();initSweetHomeAudio();loadSweetHomeMedia();window._profileAvatar=undefined;loadNotifications();setInterval(()=>{if(!document.hidden&&token())loadNotifications()},30000);loadDepositAddresses();loadUser();if(sessionStorage.getItem('zonguru_show_announcements_after_login')==='1'){sessionStorage.removeItem('zonguru_show_announcements_after_login');setTimeout(checkAnnouncements,900);}loadTransactions();loadLiveActivities();setInterval(()=>{if(!document.hidden)loadLiveActivities()},45000);startRealtimeSync();animateRealtimePreview();checkChatNotice();setTimeout(checkChatNotice,1000)});
 </script>
