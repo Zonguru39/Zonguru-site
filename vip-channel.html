@@ -1236,9 +1236,20 @@ async function openVipChannel(){
  const errorPanel=document.getElementById('vipChannelOpenError');if(errorPanel)errorPanel.remove();
  if(!token()){vipStandaloneLogout();return;}
  window._sweetVipInitialContentLoaded=false;
- showPage('vipChannelPage');
- syncVipChannelProfile();
- loadVipChannelContent();
+ try{
+  const status=await api('/api/me/vip-channel/status');
+  const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';
+  if(channelToken){
+   showPage('vipChannelPage');syncVipChannelProfile();loadVipChannelContent();return;
+  }
+  showVipChannelLockModal(status.hasPin?'verify':'setup');
+ }catch(error){
+  const message=String(error.message||'Unable to open VIP Channel');
+  if(/invalid or expired token/i.test(message)){vipStandaloneLogout();return;}
+  const host=document.getElementById('vipChannelGallery');
+  if(host)host.innerHTML='<div class="vc-empty">'+esc(message)+'</div>';
+  showPage('vipChannelPage');
+ }
 }
 // Explicitly expose the VIP unlock function for the standalone boot script.
 window.openVipChannel=openVipChannel;
@@ -1248,8 +1259,29 @@ function enterVipChannel(){
  syncVipChannelProfile();
  loadVipChannelContent();
 }
-async function setupVipChannelLock(){return enterVipChannel();}
-async function verifyVipChannelLock(){return enterVipChannel();}
+async function submitVipChannelLock(endpoint,pin,buttonId){
+ const message=document.getElementById('vipChannelLockMessage'),button=document.querySelector('#'+buttonId);
+ if(!/^\\d{6}$/.test(String(pin||''))){setVipChannelLockMessage('Enter a valid 6-digit PIN.');return;}
+ if(button)button.disabled=true;
+ setVipChannelLockMessage('Checking…');
+ try{
+  const result=await api(endpoint,{method:'POST',body:JSON.stringify({pin:String(pin)})});
+  if(!result.channelToken)throw new Error('VIP Channel access could not be confirmed. Please try again.');
+  sessionStorage.setItem('zonguru_vip_channel_token',result.channelToken);
+  enterVipChannel();
+ }catch(error){setVipChannelLockMessage(String(error.message||'Unable to unlock VIP Channel.'));}
+ finally{if(button)button.disabled=false;}
+}
+async function setupVipChannelLock(){
+ const pin=document.getElementById('vipChannelPinNew')?.value||'';
+ const confirmPin=document.getElementById('vipChannelPinConfirm')?.value||'';
+ if(pin!==confirmPin){setVipChannelLockMessage('The PINs do not match.');return;}
+ return submitVipChannelLock('/api/me/vip-channel/pin/setup',pin,'vipChannelPinSetup');
+}
+async function verifyVipChannelLock(){
+ const pin=document.getElementById('vipChannelPinExisting')?.value||'';
+ return submitVipChannelLock('/api/me/vip-channel/pin/verify',pin,'vipChannelPinVerify');
+}
 function openVipChannelSubPage(id){
  if(!['accountPage','messagesPage'].includes(id))return;
  document.body.classList.remove('vip-channel-mode');
@@ -1259,6 +1291,8 @@ function returnToVipChannel(){showPage('vipChannelPage');}
 function lockVipChannel(){vipChannelItems=[];telegramSupportUrl='https://t.me/Zonguru_support';showPage('homePage')}
 async function vipChannelApi(path){
   const headers={'Content-Type':'application/json','Authorization':'Bearer '+token()};
+  const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';
+  if(channelToken)headers['X-Vip-Channel-Token']=channelToken;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try{
    const response=await fetch(API+path+(path.includes('?')?'&':'?')+'_vipts='+Date.now(),{method:'GET',headers,cache:'no-store',signal:controller.signal});
@@ -1515,7 +1549,10 @@ function processVipChannelImageQueue(){
    let timer=null;
    try{
     const controller=new AbortController();timer=setTimeout(()=>controller.abort(),15000);
-    const response=await fetch(API+'/api/me/vip-channel/media/'+encodeURIComponent(id)+'/image',{headers:{Authorization:'Bearer '+token()},cache:'force-cache',signal:controller.signal});
+    const imageHeaders={Authorization:'Bearer '+token()};
+    const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';
+    if(channelToken)imageHeaders['X-Vip-Channel-Token']=channelToken;
+    const response=await fetch(API+'/api/me/vip-channel/media/'+encodeURIComponent(id)+'/image',{headers:imageHeaders,cache:'force-cache',signal:controller.signal});
     if(!response.ok)throw new Error('Image request failed ('+response.status+')');
     const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Image response was not an image');
     const url=URL.createObjectURL(blob);vipChannelImageUrls.set(id,url);
