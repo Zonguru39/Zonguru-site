@@ -1709,7 +1709,7 @@ function renderHomeVipMedia(){
  if(!media||!track||!eventSection||!eventGrid)return;
  const banners=sweetHomeMediaItems.filter(item=>item&&item.type==='banner'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const entries=sweetHomeMediaItems.filter(item=>item&&item.type==='entry'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- const photos=sweetHomeMediaItems.filter(item=>item&&item.type==='gallery'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const photos=sweetHomeMediaItems.filter(item=>item&&(item.type==='gallery'||item.type==='hot')&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const videos=sweetHomeMediaItems.filter(item=>item&&item.type==='video'&&item.active!==false&&/^https:\/\//i.test(String(item.videoUrl||''))).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  media.hidden=!banners.length;
  track.innerHTML=banners.map(item=>'<article class="home-vip-banner-card"><img loading="eager" decoding="async" data-sweet-home-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Banner')+'"></article>').join('');
