@@ -603,24 +603,6 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 <div id="vipChannelEventOrder" class="vc-event-order-overlay" role="dialog" aria-modal="true" aria-label="Limited-Time Event demo order"><div class="vc-event-order-shell"><header class="vc-event-order-top"><button type="button" onclick="closeVipChannelEventOrder()" aria-label="Back">‹</button><strong id="vcEventOrderTitle">Limited-Time Event</strong><button type="button" onclick="openVipChannelDemoRecords()" aria-label="Activation records" style="font-size:13px">Activation records</button></header><div class="vc-event-order-id"><span id="vcEventOrderNumber">Order ID —</span><span id="vcActivationCountdown">Ready</span></div><div class="vc-event-order-grid" id="vcEventOrderChoices"><button type="button" class="vc-event-order-choice active" data-choice="Pure" onclick="selectVipChannelDemoChoice('Pure')">Pure</button><button type="button" class="vc-event-order-choice" data-choice="Sexy" onclick="selectVipChannelDemoChoice('Sexy')">Sexy</button><button type="button" class="vc-event-order-choice" data-choice="Cute" onclick="selectVipChannelDemoChoice('Cute')">Cute</button><button type="button" class="vc-event-order-choice" data-choice="Fetish" onclick="selectVipChannelDemoChoice('Fetish')">Fetish</button></div><div class="vc-event-order-footer"><div class="vc-event-order-points"><label for="vcEventOrderPoints">Points</label><input id="vcEventOrderPoints" type="number" min="0" step="1" value="" placeholder="Enter amount" oninput="updateVipChannelDemoOrderSummary()"></div><div class="vc-event-order-summary"><span id="vcEventOrderCount">Total 1 item</span><span id="vcEventOrderSum">Sum 310.00</span><span id="vcEventOrderBalance">Balance 0.00</span></div><div class="vc-event-order-actions"><button type="button" class="vc-event-order-delete" onclick="clearVipChannelDemoOrder()" aria-label="Delete">🗑</button><button type="button" class="vc-event-order-activate" onclick="activateVipChannelDemoOrder()">Activation</button></div><div class="vc-event-order-note">Activation duration: 5 minutes</div><div class="vc-event-order-result" id="vcEventOrderResult" role="status"></div></div></div></div>
 
 <div id="vipChannelDemoRecords" class="vc-event-records" role="dialog" aria-modal="true"><div class="vc-event-records-head"><button onclick="closeVipChannelDemoRecords()" aria-label="Back">‹</button><strong>Activation records</strong><button onclick="closeVipChannelDemoRecords()" aria-label="Close">×</button></div><div id="vcEventDemoRecordList"></div></div>
-<div id="vipChannelLockModal" class="vc-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="vipChannelLockTitle">
- <div class="vc-lock-card">
-  <div class="vc-lock-icon">🔐</div>
-  <h3 id="vipChannelLockTitle" data-i18n="VIP Channel Lock">VIP Channel Lock</h3>
-  <p id="vipChannelLockDescription" data-i18n="Create a private 6-digit PIN to protect this page.">Create a private 6-digit PIN to protect this page.</p>
-  <div id="vipChannelPinSetup">
-   <input id="vipChannelPinNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Create 6-digit PIN" data-i18n-placeholder="Create 6-digit PIN">
-   <input id="vipChannelPinConfirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Confirm 6-digit PIN" data-i18n-placeholder="Confirm 6-digit PIN">
-   <button type="button" onclick="setupVipChannelLock()" data-i18n="Save Lock">Save Lock</button>
-  </div>
-  <div id="vipChannelPinVerify" style="display:none">
-   <input id="vipChannelPinExisting" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Enter 6-digit PIN" data-i18n-placeholder="Enter 6-digit PIN">
-   <button type="button" onclick="verifyVipChannelLock()" data-i18n="Unlock Channel">Unlock Channel</button>
-  </div>
-  <div id="vipChannelLockMessage" class="vc-lock-message" role="status"></div>
-  <button type="button" class="vc-lock-cancel" onclick="closeVipChannelLockModal()" data-i18n="Cancel">Cancel</button>
- </div>
-</div>
 <section class="page" id="productsPage"><div class="card"><h2 class="section-title" data-i18n="Products">Products</h2><div class="vip-panel"><div class="vip-title">Nivel de miembro / Member Level</div><div class="vip-level" id="productVipLevel">VIP 0</div><div class="vip-stats"><div><b id="vipCompleted">0</b><span>Completado</span></div><div><b id="vipTotal">5</b><span>Pedidos</span></div><div><b id="vipIncomplete">5</b><span>Incompleto</span></div></div></div><div id="taskSummary" style="font-weight:700">Task 0/5</div><div class="task-progress" id="taskProgress"></div><div id="productList"><div class="empty">Loading...</div></div></div></section>
 <section class="page" id="transactionsPage"><div class="card"><h2 class="section-title" data-i18n="History">History</h2><div class="history-filters" style="display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding:2px 0 4px"><button class="history-filter selected" id="historyAll" onclick="setHistoryFilter('all')" data-i18n="All">All</button><button class="history-filter" id="historyDeposit" onclick="setHistoryFilter('deposit')" data-i18n="Deposit">Deposit</button><button class="history-filter" id="historyWithdrawal" onclick="setHistoryFilter('withdrawal')" data-i18n="Withdrawal">Withdrawal</button><button class="history-filter" id="historyOrder" onclick="setHistoryFilter('order')" data-i18n="Order History">Order History</button><button class="history-filter" id="historySpin" onclick="loadSpinHistory(true)" data-i18n="Spin History">Spin History</button></div><div id="transactionList"><div class="empty">Loading...</div></div><div id="orderHistoryList" style="display:none"><div class="empty">Loading orders...</div></div><div id="spinHistoryList" style="display:none;margin-top:12px"></div></div></section>
 <section class="page" id="messagesPage"><div class="card"><button type="button" class="secondary" onclick="returnToVipChannel()" style="margin-bottom:14px">‹ Back to VIP Channel</button><h2 class="section-title" data-i18n="Messages">Messages</h2><div id="messageList"><div class="empty">Loading...</div></div></div></section>
@@ -789,48 +771,18 @@ document.addEventListener('click',function(e){
 });
 
 const token=()=>localStorage.getItem('zonguru_token')||'';
-async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();if(path.includes('/api/me/vip-channel/activations')){const channelToken=sessionStorage.getItem('zonguru_vip_channel_token')||'';if(channelToken)opt.headers['x-vip-channel-token']=channelToken;}const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
+async function api(path,opt={}){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';if(token())opt.headers.Authorization='Bearer '+token();const r=await fetch(API+path,opt);const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(T(d.message||'Request failed'));return d}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 
 let vipChannelItems=[],vipChannelFilter='all';
 let vipChannelBalanceUSDT=0;
-function showVipChannelLockModal(mode){
- const modal=document.getElementById('vipChannelLockModal');if(!modal)return;
- const setup=mode==='setup';document.getElementById('vipChannelPinSetup').style.display=setup?'block':'none';document.getElementById('vipChannelPinVerify').style.display=setup?'none':'block';
- document.getElementById('vipChannelLockTitle').textContent=T(setup?'Set VIP Channel Lock':'Unlock VIP Channel');
- document.getElementById('vipChannelLockDescription').textContent=T(setup?'Create a private 6-digit PIN to protect this page.':'Enter your 6-digit PIN to open the VIP Channel.');
- document.getElementById('vipChannelLockMessage').textContent='';
- ['vipChannelPinNew','vipChannelPinConfirm','vipChannelPinExisting'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
- modal.classList.add('show');
- setTimeout(()=>{const el=document.getElementById(setup?'vipChannelPinNew':'vipChannelPinExisting');if(el)el.focus()},80);
-}
-function closeVipChannelLockModal(){const modal=document.getElementById('vipChannelLockModal');if(modal)modal.classList.remove('show')}
-function setVipChannelLockMessage(message){const el=document.getElementById('vipChannelLockMessage');if(el)el.textContent=message||''}
 async function openVipChannel(){
- if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');return;}
- try{const status=await api('/api/me/vip-channel/status');showVipChannelLockModal(status.hasPin?'verify':'setup');}
- catch(e){const message=T(e.message||'Unable to open VIP Channel');if(typeof showToast==='function')showToast(message);else alert(message)}
+ if(!token()){location.href='login.html';return;}
+ showPage('vipChannelPage');
+ syncVipChannelProfile();
+ loadVipChannelContent();
 }
-function enterVipChannel(data){
- if(!data?.channelToken)throw Error('The VIP Channel unlock token was not returned.');
- sessionStorage.setItem('zonguru_vip_channel_token',data.channelToken);
- closeVipChannelLockModal();showPage('vipChannelPage');
- const pendingTitle=window._sweetHomePendingActivationTitle;
- if(pendingTitle){delete window._sweetHomePendingActivationTitle;setTimeout(()=>openVipChannelEntry(pendingTitle),120);}
-}
-async function setupVipChannelLock(){
- const pin=document.getElementById('vipChannelPinNew').value,confirmPin=document.getElementById('vipChannelPinConfirm').value;
- if(!/^\d{6}$/.test(pin)){setVipChannelLockMessage(T('PIN must contain exactly 6 digits.'));return}
- if(pin!==confirmPin){setVipChannelLockMessage(T('The PIN entries do not match.'));return}
- try{const data=await api('/api/me/vip-channel/pin/setup',{method:'POST',body:JSON.stringify({pin})});enterVipChannel(data)}
- catch(e){setVipChannelLockMessage(T(e.message||'Unable to save lock.'))}
-}
-async function verifyVipChannelLock(){
- const pin=document.getElementById('vipChannelPinExisting').value;
- if(!/^\d{6}$/.test(pin)){setVipChannelLockMessage(T('Enter your 6-digit PIN.'));return}
- try{const data=await api('/api/me/vip-channel/pin/verify',{method:'POST',body:JSON.stringify({pin})});enterVipChannel(data)}
- catch(e){setVipChannelLockMessage(T(e.message||'Incorrect PIN.'))}
-}
+function enterVipChannel(){return openVipChannel();}
 function openVipChannelSubPage(id){
  if(id==='accountPage'){showVipChannelProfile();return;}
  if(id==='messagesPage'){showPage('messagesPage');return;}
@@ -848,13 +800,10 @@ function showVipChannelProfile(){
  const accountCode=document.getElementById('profileInviteCode');
  if(profileCode&&accountCode)profileCode.textContent=accountCode.textContent;
 }
-function returnToVipChannel(){
- if(sessionStorage.getItem('zonguru_vip_channel_token')){showPage('vipChannelPage');return;}
- showPage('homePage');
-}
-function lockVipChannel(){sessionStorage.removeItem('zonguru_vip_channel_token');vipChannelItems=[];showPage('homePage')}
+function returnToVipChannel(){showPage('vipChannelPage')}
+function lockVipChannel(){vipChannelItems=[];showPage('homePage')}
 async function vipChannelApi(path){
- const headers={'Content-Type':'application/json','Authorization':'Bearer '+token(),'X-Vip-Channel-Token':sessionStorage.getItem('zonguru_vip_channel_token')||''};
+ const headers={'Content-Type':'application/json','Authorization':'Bearer '+token()};
  const response=await fetch(API+path,{method:'GET',headers,cache:'no-store'}),data=await response.json().catch(()=>({}));
  if(!response.ok||data.success===false)throw Error(data.message||T('Request failed'));
  return data;
@@ -865,18 +814,17 @@ async function loadVipChannelContent(){
  _vipChannelContentBusy=true;
  try{const data=await vipChannelApi('/api/me/vip-channel/content');vipChannelItems=Array.isArray(data.items)?data.items:[];renderVipChannelContent()}
  catch(e){
-  if(/lock expired|unlock again|invalid or expired token/i.test(String(e.message||''))){sessionStorage.removeItem('zonguru_vip_channel_token');openVipChannel();return}
   const gallery=document.getElementById('vipChannelGallery');if(gallery)gallery.innerHTML='<div class="vc-empty">'+esc(T(e.message||'Unable to load VIP Channel content.'))+'</div>';
  }finally{_vipChannelContentBusy=false;}
 }
 if(!window._sweetVipContentSyncTimer){
  window._sweetVipContentSyncTimer=setInterval(()=>{
-  if(document.hidden||!token()||!sessionStorage.getItem('zonguru_vip_channel_token'))return;
+  if(document.hidden||!token()||!document.getElementById('vipChannelPage')?.classList.contains('active'))return;
   loadVipChannelContent();
  },5000);
 }
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&token()&&sessionStorage.getItem('zonguru_vip_channel_token'))loadVipChannelContent();
+ if(!document.hidden&&token()&&document.getElementById('vipChannelPage')?.classList.contains('active'))loadVipChannelContent();
 });
 function syncVipChannelProfile(){
  let user={};try{user=JSON.parse(localStorage.getItem('zonguru_user')||'{}')}catch(e){}
@@ -1092,7 +1040,7 @@ function toggleDarkMode(){
  applyDarkMode();
 }
 function showPage(id){
- if(id==='vipChannelPage'&&!sessionStorage.getItem('zonguru_vip_channel_token')){openVipChannel();return;}
+
  if(id!=='withdrawPage'){const wp=document.getElementById('withdrawalPassword');if(wp)wp.value='';}
  document.body.classList.toggle('products-mode',id==='productsPage');
  document.body.classList.toggle('vip-channel-mode',id==='vipChannelPage');
@@ -1655,7 +1603,7 @@ async function saveProfile(){try{const current=JSON.parse(localStorage.getItem('
 function openHistory(type){showPage('transactionsPage');setHistoryFilter(type);setTimeout(()=>document.getElementById('transactionList')?.scrollIntoView({behavior:'smooth',block:'start'}),50)}
 async function changePassword(){const oldEl=document.getElementById('oldPassword'),newEl=document.getElementById('newPassword'),confirmEl=document.getElementById('confirmPassword');if(!oldEl?.value||!newEl?.value||!confirmEl?.value)return alert(T('Please enter current password, new password, and confirmation.'));if(newEl.value.length<6)return alert(T('New password must be at least 6 characters.'));if(newEl.value!==confirmEl.value)return alert(T('New password and confirmation do not match.'));if(newEl.value===oldEl.value)return alert(T('New password must be different from the current password.'));try{const d=await api('/api/auth/change-password',{method:'POST',body:JSON.stringify({currentPassword:oldEl.value,newPassword:newEl.value})});if(!d.passwordChanged)return alert(T('Password was not changed. Please try again.'));alert(T('Password changed successfully. Your new password is now active for future logins.'));oldEl.value='';newEl.value='';confirmEl.value='';}catch(e){alert(T(e.message||'Password change failed.'))}}
 async function changeWithdrawalPassword(){const oldEl=document.getElementById('oldWithdrawalPassword'),newEl=document.getElementById('newWithdrawalPasswordChange'),confirmEl=document.getElementById('confirmWithdrawalPasswordChange'),status=document.getElementById('withdrawalPasswordChangeStatus');if(!oldEl.value||!newEl.value||!confirmEl.value){status.textContent=T('Please fill in all fields.');return}if(newEl.value.length<6||newEl.value.length>128){status.textContent=T('New withdrawal password must be 6 to 128 characters.');return}if(newEl.value!==confirmEl.value){status.textContent=T('New withdrawal passwords do not match.');return}if(newEl.value===oldEl.value){status.textContent=T('New withdrawal password must be different.');return}status.textContent=T('Updating...');try{const d=await api('/api/me/change-withdrawal-password',{method:'POST',body:JSON.stringify({currentPassword:oldEl.value,newPassword:newEl.value,confirmPassword:confirmEl.value})});if(!d.passwordChanged)throw Error('Password was not changed.');status.textContent=T('Withdrawal password changed successfully.');oldEl.value='';newEl.value='';confirmEl.value='';}catch(e){status.textContent=T(e.message||'Unable to change withdrawal password.')}}
-function logout(){sessionStorage.removeItem('zonguru_vip_channel_token');localStorage.removeItem('zonguru_token');localStorage.removeItem('zonguru_user');location.href='login.html'}
+function logout(){localStorage.removeItem('zonguru_token');localStorage.removeItem('zonguru_user');location.href='login.html'}
 const tr={
 en:{'Bind bank account':'Bind bank account','Manage your saved bank accounts':'Manage your saved bank accounts','Select Currency':'Select Currency','Your account balance is stored in USDT. The selected currency is for display only.':'Your account balance is stored in USDT. The selected currency is for display only.','Withdrawal History':'Withdrawal History','Deposit History':'Deposit History','View all withdrawals':'View all withdrawals','View all deposits':'View all deposits','Edit Information':'Edit Information','Username, email and phone':'Username, email and phone','Profile Photo':'Profile Photo','Choose your own photo':'Choose your own photo','Settings':'Settings','Account preferences':'Account preferences','Password Change':'Password Change','Update your password':'Update your password','Customer Service':'Customer Service','Chat with support':'Chat with support','Logout':'Logout','Sign out of this account':'Sign out of this account','← Back to Account':'← Back to Account','All':'All','Withdrawal':'Withdrawal','Type your message...':'Type your message...','Send':'Send','Loading...':'Loading...','No messages yet.':'No messages yet.','No team members yet.':'No team members yet.','No transactions yet.':'No transactions yet.','No products available.':'No products available.','Current Password':'Current Password','New Password':'New Password','Change Password':'Change Password','Save Information':'Save Information','Remove Photo':'Remove Photo','Open Chat':'Open Chat','Change Language':'Change Language','Account Status':'Account Status','Photo ready':'Photo ready','Photo removed':'Photo removed','Available Balance':'Available Balance','Total Profit':'Total Profit','Account':'Account','Username':'Username','Currency':'Currency','Status':'Status','Active':'Active','Deposit':'Deposit','Withdraw':'Withdraw','Products':'Products','History':'History','Messages':'Messages','Home':'Home','Customer account':'Customer account','Balance USDT':'Balance USDT','Frozen Amount':'Frozen Amount','Credit Score':'Credit Score','Start Earning':'Start Earning','Invite Friends':'Invite Friends','Today Profit':'Today Profit','Secure Profit':'Secure Profit','Weekly Profit':'Weekly Profit','Monthly Profit':'Monthly Profit','Realtime Statistics':'Realtime Statistics','Total Online Users':'Total Online Users','Average User Optimization Volume':'Average User Optimization Volume','Optimize Needs Heatmap':'Optimize Needs Heatmap','Platform Promotion Optimization Quantity':'Platform Promotion Optimization Quantity','Choose your deposit method.':'Choose your deposit method.','Deposit Method':'Deposit Method','Crypto':'Crypto','Network':'Network','Deposit Address':'Deposit Address','Amount (USDT)':'Amount (USDT)','Note (optional)':'Note (optional)','Submit Deposit':'Submit Deposit','Method':'Method','Wallet Address':'Wallet Address','Bank Name':'Bank Name','Account Name':'Account Name','Account Number':'Account Number','Additional Details':'Additional Details','Submit Withdrawal':'Submit Withdrawal','Team':'Team'},
 es:{'Bind bank account':'Vincular cuenta bancaria','Manage your saved bank accounts':'Administrar cuentas bancarias guardadas','Select Currency':'Seleccionar moneda','Your account balance is stored in USDT. The selected currency is for display only.':'Tu saldo se almacena en USDT. La moneda seleccionada solo cambia la visualización.','Withdrawal History':'Historial de retiros','Deposit History':'Historial de depósitos','View all withdrawals':'Ver todos los retiros','View all deposits':'Ver todos los depósitos','Edit Information':'Editar información','Username, email and phone':'Usuario, correo y teléfono','Profile Photo':'Foto de perfil','Choose your own photo':'Elige tu propia foto','Settings':'Configuración','Account preferences':'Preferencias de cuenta','Password Change':'Cambiar contraseña','Update your password':'Actualizar tu contraseña','Customer Service':'Atención al cliente','Chat with support':'Chatear con soporte','Logout':'Cerrar sesión','Sign out of this account':'Salir de esta cuenta','← Back to Account':'← Volver a Cuenta','All':'Todos','Withdrawal':'Retiro','Type your message...':'Escribe tu mensaje...','Send':'Enviar','Loading...':'Cargando...','No messages yet.':'Aún no hay mensajes.','No team members yet.':'Aún no hay miembros del equipo.','No transactions yet.':'Aún no hay transacciones.','No products available.':'No hay productos disponibles.','Current Password':'Contraseña actual','New Password':'Nueva contraseña','Change Password':'Cambiar contraseña','Save Information':'Guardar información','Remove Photo':'Eliminar foto','Open Chat':'Abrir chat','Change Language':'Cambiar idioma','Account Status':'Estado de la cuenta','Photo ready':'Foto lista','Photo removed':'Foto eliminada','Available Balance':'Saldo disponible','Total Profit':'Beneficio total','Account':'Cuenta','Username':'Nombre de usuario','Currency':'Moneda','Status':'Estado','Active':'Activo','Deposit':'Depositar','Withdraw':'Retirar','Products':'Productos','History':'Historial','Messages':'Mensajes','Home':'Inicio','Customer account':'Cuenta del cliente','Balance USDT':'Saldo USDT','Frozen Amount':'Monto congelado','Credit Score':'Puntuación de crédito','Start Earning':'Comenzar a ganar','Invite Friends':'Invitar amigos','Today Profit':'Beneficio de hoy','Secure Profit':'Beneficio seguro','Weekly Profit':'Beneficio semanal','Monthly Profit':'Beneficio mensual','Realtime Statistics':'Estadísticas en tiempo real','Total Online Users':'Usuarios en línea','Average User Optimization Volume':'Volumen medio de optimización','Optimize Needs Heatmap':'Mapa de necesidades de optimización','Platform Promotion Optimization Quantity':'Cantidad de optimización promocional','Choose your deposit method.':'Elige tu método de depósito.','Deposit Method':'Método de depósito','Crypto':'Cripto','Network':'Red','Deposit Address':'Dirección de depósito','Amount (USDT)':'Cantidad (USDT)','Note (optional)':'Nota (opcional)','Submit Deposit':'Enviar depósito','Method':'Método','Wallet Address':'Dirección de billetera','Bank Name':'Nombre del banco','Account Name':'Nombre de la cuenta','Account Number':'Número de cuenta','Additional Details':'Detalles adicionales','Submit Withdrawal':'Enviar retiro','Team':'Equipo'},
