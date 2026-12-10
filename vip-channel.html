@@ -827,7 +827,8 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
 .home-vip-banner-track{display:flex;gap:10px;overflow:hidden;border-radius:12px;position:relative}
 .home-vip-banner-card{flex:0 0 100%;height:190px;overflow:hidden;border-radius:12px;background:#241324}
 .home-vip-banner-card img{width:100%;height:100%;object-fit:cover;display:block}
-.home-vip-speaker[hidden]{display:none!important}\n.home-vip-speaker{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 16px;padding:9px 14px;border:1px solid #9b773d;border-radius:11px;background:linear-gradient(110deg,#342714,#1a140c);color:#f1d28b;text-align:left;font-size:23px;cursor:pointer}
+.home-vip-speaker[hidden]{display:none!important}
+.home-vip-speaker{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 16px;padding:9px 14px;border:1px solid #9b773d;border-radius:11px;background:linear-gradient(110deg,#342714,#1a140c);color:#f1d28b;text-align:left;font-size:23px;cursor:pointer}
 .home-vip-speaker small{font-size:13px;font-weight:800;letter-spacing:.3px}
 .home-vip-event-title{display:flex;align-items:center;gap:9px;margin:16px 0 12px;color:#f6edf3;font-size:19px;font-weight:900}
 .home-vip-event-title span{font-size:22px}
@@ -1655,7 +1656,7 @@ function renderHomeVipMedia(){
  if(!media||!track||!eventSection||!eventGrid)return;
  const banners=vipChannelItems.filter(item=>item&&item.type==='banner').sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const entries=vipChannelItems.filter(item=>item&&item.type==='entry').sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
- media.hidden=!banners.length;
+ media.hidden=!banners.length;if(speaker)speaker.hidden=!banners.length;
  track.innerHTML=banners.map(item=>'<article class="home-vip-banner-card"><img loading="eager" decoding="async" src="'+esc(vipChannelImageSrc(item))+'" data-vc-image-id="'+esc(item.id||'')+'" alt="'+esc(item.title||'Banner')+'"></article>').join('');
  if(window.__homeVipBannerTimer){clearInterval(window.__homeVipBannerTimer);window.__homeVipBannerTimer=null;}
  if(banners.length>1){let index=0;window.__homeVipBannerTimer=setInterval(()=>{if(!track.isConnected){clearInterval(window.__homeVipBannerTimer);window.__homeVipBannerTimer=null;return;}index=(index+1)%track.children.length;track.scrollTo({left:track.clientWidth*index,behavior:'smooth'});},2500);}
