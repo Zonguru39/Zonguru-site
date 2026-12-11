@@ -1172,7 +1172,7 @@ async function loadNotifications(){
 }
 async function claimBonus(id){
  const buttons=document.querySelectorAll('[data-claim-bonus="'+id+'"]');buttons.forEach(b=>{b.disabled=true;b.textContent=T('Loading...')});
- try{const d=await api('/api/me/bonuses/'+encodeURIComponent(id)+'/claim',{method:'POST',body:JSON.stringify({})});if(d.user){localStorage.setItem('sweet_vip_user',JSON.stringify(d.user));if(typeof loadUser==='function')await loadUser();}await loadNotifications();if(typeof showToast==='function')showToast(T('Bonus claimed')+' · ;}
+ try{const d=await api('/api/me/bonuses/'+encodeURIComponent(id)+'/claim',{method:'POST',body:JSON.stringify({})});if(d.user){localStorage.setItem('sweet_vip_user',JSON.stringify(d.user));if(typeof loadUser==='function')await loadUser();}await loadNotifications();if(typeof showToast==='function')showToast(T('Bonus claimed')+' · '+String.fromCharCode(36)+Number(d.amountUSD??d.amountUSDT??0).toFixed(2)+' USD');}
  catch(e){await loadNotifications();if(typeof showToast==='function')showToast(T(e.message||'Bonus has expired'));else console.warn('Bonus claim failed',e.message);}
 }
 async function markNotificationRead(id){
