@@ -411,6 +411,9 @@ body.vip-channel-mode .vip-channel-page.active{display:block;min-height:100vh;pa
 .vip-channel-shell{max-width:760px;margin:0 auto;padding:0 2px 24px}
 .vc-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 12px;border-bottom:1px solid #493a20;color:#e5c27d}
 .vc-topbar strong{font-size:18px;letter-spacing:.3px}
+.vc-topbar .vc-brand-logo{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;margin:0!important;line-height:0}
+.vc-topbar .vc-brand-logo .brand-mark{display:block;width:112px;height:42px;max-width:100%;object-fit:contain;filter:none}
+@media(max-width:420px){.vc-topbar .vc-brand-logo .brand-mark{width:104px;height:39px}}
 .vc-topbar button,.vc-search-row button{border:1px solid #5c4827;background:#17130d;color:#e7c887;border-radius:11px;min-width:42px;height:40px;font-size:20px}
 .vc-search-row{display:flex;gap:8px;margin:12px 0}
 .vc-search-row input{flex:1;min-width:0;background:#171717;border:1px solid #59482c;border-radius:13px;color:#f5e6c8;padding:12px 14px;font-size:14px;outline:none}
@@ -959,7 +962,7 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
 <section class="page vip-channel-page" id="vipChannelPage">
  <div class="vip-channel-shell">  <header class="vc-topbar">
    <button type="button" onclick="vipStandaloneLogout()" aria-label="Logout">↪</button>
-   <strong>👑 <span data-i18n="VIP Channel Girl">VIP Channel Girl</span></strong>
+   <strong class="vc-brand-logo" aria-label="Sweet logo"><svg class="brand-mark" viewBox="0 0 720 260" role="img" aria-label="Sweet logo"><rect width="720" height="260" rx="30" fill="#5b0018"/><text x="360" y="177" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="170" font-weight="700" fill="#fff8ef">Sweet</text></svg></strong>
    <button type="button" class="vc-header-support" onclick="openChat()" aria-label="Customer Service" title="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.8A3.8 3.8 0 0 1 7.8 2h8.4A3.8 3.8 0 0 1 20 5.8v6.4a3.8 3.8 0 0 1-3.8 3.8H10l-5.5 4v-4.5A3.8 3.8 0 0 1 4 12.2V5.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="vip-channel-chat-badge" id="vipChannelChatBadge" style="display:none">0</span></button>
   </header>
   <section class="vc-area-intro" aria-label="Membership information">
