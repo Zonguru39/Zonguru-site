@@ -1125,6 +1125,83 @@ html.vip-channel-standalone body [role="button"]:focus-visible{
   html.vip-channel-standalone body.vip-profile-mode .top .brand .brand-word{font-size:24px!important}
 }
 </style>
+<style id="sweet-header-logo-tools-alignment-v5">
+/* Align the Sweet wordmark inside its own block and restore the original header tools. */
+html.vip-channel-standalone body .top .topbar{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:42px!important;overflow:visible!important}
+html.vip-channel-standalone body .top .brand{
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:116px!important;height:42px!important;max-width:calc(100% - 156px)!important;
+ min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ border-radius:8px!important;background:#5b0018!important;z-index:2!important;
+}
+html.vip-channel-standalone body .top .brand .brand-mark{display:none!important}
+html.vip-channel-standalone body .top .brand .brand-word{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:100%!important;height:100%!important;margin:0!important;padding:0 4px!important;
+ overflow:hidden!important;background:transparent!important;color:transparent!important;
+ font-size:0!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;
+}
+html.vip-channel-standalone body .top .brand .brand-word::after{
+ content:"Sweet";display:block!important;position:static!important;
+ color:#fff8ef!important;font-family:Georgia,"Times New Roman",serif!important;
+ font-size:27px!important;font-weight:700!important;line-height:1!important;
+ letter-spacing:0!important;white-space:nowrap!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools{
+ position:relative!important;inset:auto!important;z-index:4!important;
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ flex:0 0 auto!important;gap:5px!important;width:auto!important;max-width:calc(50% - 62px)!important;
+ margin:0 0 0 auto!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .tool{
+ display:grid!important;place-items:center!important;flex:0 0 34px!important;
+ width:34px!important;min-width:34px!important;height:34px!important;
+ padding:0!important;font-size:17px!important;line-height:1!important;
+}
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools{display:flex!important;visibility:visible!important}
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .lang-wrap{display:block!important;visibility:visible!important}
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .icon-tool{display:grid!important;visibility:visible!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar{
+ position:relative!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:5px!important;overflow:visible!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo{
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ width:116px!important;max-width:calc(100% - 150px)!important;height:42px!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ border-radius:7px!important;background:#5b0018!important;line-height:0!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo .brand-mark{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;object-fit:fill!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-header-support{
+ position:relative!important;z-index:4!important;flex:0 0 32px!important;
+ width:32px!important;min-width:32px!important;height:32px!important;
+ margin-left:auto!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools{
+ position:relative!important;z-index:4!important;display:flex!important;
+ align-items:center!important;justify-content:flex-end!important;flex:0 0 auto!important;
+ gap:4px!important;margin:0!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .lang-wrap{display:block!important}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .tool{
+ display:grid!important;place-items:center!important;flex:0 0 32px!important;
+ width:32px!important;min-width:32px!important;height:32px!important;
+ padding:0!important;font-size:15px!important;
+}
+@media(max-width:360px){
+ html.vip-channel-standalone body .top .brand,
+ html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo{
+  width:104px!important;height:38px!important;max-width:calc(100% - 138px)!important;
+ }
+ html.vip-channel-standalone body .top .brand .brand-word::after{font-size:24px!important}
+ html.vip-channel-standalone body .top .sweet-header-tools{gap:3px!important}
+}
+</style>
 </head>
 <body class="sweet-premium-app">
 
@@ -1244,7 +1321,7 @@ html.vip-channel-standalone body [role="button"]:focus-visible{
 <section class="page vip-channel-page" id="vipChannelPage">
  <div class="vip-channel-shell">  <header class="vc-topbar">
    <button type="button" onclick="vipStandaloneLogout()" aria-label="Logout">↪</button>
-   <strong class="vc-brand-logo" aria-label="Sweet logo"><svg class="brand-mark" viewBox="0 0 720 260" role="img" aria-label="Sweet logo"><rect width="720" height="260" rx="30" fill="#5b0018"/><text x="360" y="177" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="170" font-weight="700" fill="#fff8ef">Sweet</text></svg></strong>
+   <strong class="vc-brand-logo" aria-label="Sweet logo"><svg class="brand-mark" viewBox="0 0 720 260" role="img" aria-label="Sweet logo"><rect width="720" height="260" rx="30" fill="#5b0018"/><text x="360" y="190" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="170" font-weight="700" fill="#fff8ef">Sweet</text></svg></strong>
    <button type="button" class="vc-header-support" onclick="openChat()" aria-label="Customer Service" title="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.8A3.8 3.8 0 0 1 7.8 2h8.4A3.8 3.8 0 0 1 20 5.8v6.4a3.8 3.8 0 0 1-3.8 3.8H10l-5.5 4v-4.5A3.8 3.8 0 0 1 4 12.2V5.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="vip-channel-chat-badge" id="vipChannelChatBadge" style="display:none">0</span></button>
   </header>
   <section class="vc-area-intro" aria-label="Membership information">
