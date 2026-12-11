@@ -165,3 +165,39 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
 @media(prefers-reduced-motion:reduce){
   .sweet-premium-auth .sweet-auth-logo,.sweet-premium-auth .logo,.sweet-premium-auth .sweet-logo{animation:none!important;transform:none!important}
 }
+
+
+/* Desktop hover feedback for Sweet login and registration screens. */
+@media(hover:hover) and (pointer:fine){
+  .sweet-premium-auth button:not(:disabled),
+  .sweet-premium-auth .btn,
+  .sweet-premium-auth a.btn,
+  .sweet-premium-auth a.link,
+  .sweet-premium-auth a.support-login-link,
+  .sweet-premium-auth [role="button"]{
+    cursor:pointer!important;
+    transform-origin:center center!important;
+    transition:transform .18s cubic-bezier(.2,.8,.2,1),
+      box-shadow .18s ease,filter .18s ease,
+      background-color .18s ease,border-color .18s ease!important;
+  }
+  .sweet-premium-auth button:not(:disabled):hover,
+  .sweet-premium-auth .btn:hover,
+  .sweet-premium-auth a.btn:hover,
+  .sweet-premium-auth a.link:hover,
+  .sweet-premium-auth a.support-login-link:hover,
+  .sweet-premium-auth [role="button"]:hover{
+    transform:translateY(-2px) scale(1.045)!important;
+    filter:brightness(1.1) saturate(1.06)!important;
+    box-shadow:0 10px 24px rgba(0,0,0,.34),0 0 0 1px rgba(231,203,131,.22)!important;
+    position:relative;z-index:5;
+  }
+  .sweet-premium-auth button:not(:disabled):active,
+  .sweet-premium-auth .btn:active,
+  .sweet-premium-auth a.btn:active,
+  .sweet-premium-auth a.link:active,
+  .sweet-premium-auth a.support-login-link:active,
+  .sweet-premium-auth [role="button"]:active{
+    transform:translateY(0) scale(.985)!important;
+  }
+}
