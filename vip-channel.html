@@ -846,6 +846,112 @@ html.vip-channel-standalone body.vip-channel-hot-mode #vcServiceAreaPanel:not([h
 @media(max-width:420px){.home-vip-banner-card{height:170px}.home-vip-event-grid{gap:7px}.home-vip-event-item span{font-size:12px}}
 </style>
 <!-- sweet-vip-render-sync: 2026-12-10 -->
+
+<style id="sweet-premium-centered-brand-v2">
+/* Unified, full-bleed Sweet wordmark in both standalone channel and profile headers. */
+html.vip-channel-standalone body .top{
+  padding:10px 12px 12px!important;
+  min-height:108px!important;
+  display:flex!important;
+  align-items:center!important;
+  background:#080808!important;
+  overflow:hidden!important;
+}
+html.vip-channel-standalone body .top-inner{
+  width:100%!important;max-width:760px!important;min-width:0!important;margin:0 auto!important;
+}
+html.vip-channel-standalone body .top .topbar{
+  width:100%!important;min-width:0!important;min-height:84px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;margin:0!important;
+}
+html.vip-channel-standalone body .top .brand{
+  flex:1 1 auto!important;min-width:0!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;gap:0!important;
+}
+html.vip-channel-standalone body .top .brand .brand-mark{display:none!important}
+html.vip-channel-standalone body .top .brand .brand-word{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:clamp(210px,54vw,440px)!important;max-width:100%!important;
+  height:clamp(70px,18vw,112px)!important;min-width:0!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+  border-radius:10px!important;background:#5b0018!important;
+  color:#fff8ef!important;font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(30px,7.2vw,58px)!important;font-weight:700!important;
+  line-height:1!important;letter-spacing:.2px!important;white-space:nowrap!important;
+  text-align:center!important;padding:0 12px!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools{
+  flex:0 0 auto!important;margin-left:0!important;gap:5px!important;
+}
+html.vip-channel-standalone body.vip-profile-mode .top .topbar{
+  justify-content:space-between!important;
+}
+html.vip-channel-standalone body.vip-profile-mode .top .brand{
+  flex:1 1 auto!important;justify-content:center!important;
+}
+html.vip-channel-standalone body.vip-profile-mode .top .brand .brand-word{
+  content:normal!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) 44px!important;
+  align-items:center!important;gap:8px!important;
+  width:100%!important;min-height:104px!important;
+  box-sizing:border-box!important;padding:10px 12px!important;
+  overflow:hidden!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar>button{
+  width:42px!important;min-width:42px!important;height:42px!important;
+  box-sizing:border-box!important;justify-self:center!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:clamp(70px,18vw,112px)!important;margin:0!important;
+  overflow:hidden!important;line-height:0!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo .brand-mark{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:440px!important;max-height:112px!important;min-width:0!important;
+  object-fit:fill!important;flex:1 1 auto!important;filter:none!important;
+}
+html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools{
+  display:none!important;
+}
+@media(max-width:420px){
+  html.vip-channel-standalone body .top{min-height:94px!important;padding:8px 9px 10px!important}
+  html.vip-channel-standalone body .top .topbar{min-height:76px!important;gap:5px!important}
+  html.vip-channel-standalone body .top .brand .brand-word{
+    width:clamp(190px,54vw,260px)!important;height:72px!important;
+    font-size:clamp(29px,7.4vw,38px)!important;border-radius:9px!important;
+  }
+  html.vip-channel-standalone body .top .sweet-header-tools .tool{
+    width:34px!important;height:34px!important;min-width:34px!important;
+  }
+  html.vip-channel-standalone body.vip-channel-mode .vc-topbar{
+    grid-template-columns:38px minmax(0,1fr) 38px!important;
+    min-height:90px!important;gap:5px!important;padding:8px 8px!important;
+  }
+  html.vip-channel-standalone body.vip-channel-mode .vc-topbar>button{
+    width:36px!important;min-width:36px!important;height:36px!important;
+  }
+  html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo{
+    height:72px!important;
+  }
+  html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo .brand-mark{
+    max-height:72px!important;
+  }
+}
+@media(max-width:350px){
+  html.vip-channel-standalone body .top .brand .brand-word{
+    width:clamp(170px,52vw,205px)!important;height:64px!important;font-size:27px!important;
+  }
+  html.vip-channel-standalone body.vip-channel-mode .vc-topbar{min-height:82px!important}
+  html.vip-channel-standalone body.vip-channel-mode .vc-topbar .vc-brand-logo{height:64px!important}
+}
+</style>
+
 </head>
 <body class="sweet-premium-app">
 
