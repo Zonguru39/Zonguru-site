@@ -401,6 +401,7 @@ body.dark-mode .notification-security-warning{background:#3b2c1d;color:#fed7aa;b
 @media(max-width:520px){.notification-panel{top:62px;right:8px;width:calc(100vw - 16px)}}
 
 
+.vc-activation-error-toast{position:fixed;z-index:2147483001;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:calc(100vw - 36px);min-width:min(300px,calc(100vw - 36px));min-height:112px;padding:22px 26px;border:1px solid #fda4af;border-radius:17px;background:linear-gradient(145deg,#991b1b,#dc2626);color:#fff;font-weight:800;text-align:center;box-shadow:0 18px 60px #0009;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility .2s}.vc-activation-error-toast.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}.vc-activation-error-toast .error-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:50%;font-size:22px;font-weight:900;line-height:1}.vc-activation-error-toast .error-title{font-size:17px;line-height:1.25}.vc-activation-error-toast .error-message{font-size:13px;line-height:1.45;font-weight:600;color:#fee2e2;max-width:280px}
 .vc-activation-success-toast{position:fixed;z-index:2147483000;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:calc(100vw - 36px);min-height:66px;padding:18px 26px;border:1px solid #86efac;border-radius:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:900;font-size:17px;text-align:center;box-shadow:0 18px 60px #0008;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility .2s}.vc-activation-success-toast.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}.vc-activation-success-toast .check{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#fff;color:#16a34a;display:inline-flex;align-items:center;justify-content:center;font-size:19px}
 /* VIP Channel Girl — isolated black and gold theme */
 body.vip-channel-mode{background:#0b0b0b!important;color:#f1dfb9!important;padding-bottom:0!important}
@@ -1410,6 +1411,24 @@ function showVipChannelActivationCompleted(){
  const toast=document.getElementById('vcActivationSuccessToast');
  if(toast){toast.querySelector('span:last-child').textContent='Activation Successful';toast.classList.add('show');clearTimeout(window._vcActivationToastTimer);window._vcActivationToastTimer=setTimeout(()=>toast.classList.remove('show'),3200);}
 }
+function showVipChannelActivationError(){
+ let toast=document.getElementById('vcActivationErrorToast');
+ if(!toast){
+  toast=document.createElement('div');
+  toast.id='vcActivationErrorToast';
+  toast.className='vc-activation-error-toast';
+  toast.setAttribute('role','alert');
+  toast.setAttribute('aria-live','assertive');
+  toast.innerHTML='<span class="error-icon" aria-hidden="true">×</span><span class="error-title"></span><span class="error-message"></span>';
+  document.body.appendChild(toast);
+ }
+ const title=toast.querySelector('.error-title'),message=toast.querySelector('.error-message');
+ if(title)title.textContent=T('Insufficient Balance');
+ if(message)message.textContent=T('Your balance is not enough to activate.');
+ toast.classList.add('show');
+ clearTimeout(window._vcActivationErrorToastTimer);
+ window._vcActivationErrorToastTimer=setTimeout(()=>toast.classList.remove('show'),3500);
+}
 function showVipChannelActivationSuccess(){
  let toast=document.getElementById('vcActivationSuccessToast');
  if(!toast){toast=document.createElement('div');toast.id='vcActivationSuccessToast';toast.className='vc-activation-success-toast';toast.innerHTML='<span class="check">✓</span><span>Activation Successful</span>';document.body.appendChild(toast);}
@@ -1459,6 +1478,9 @@ async function activateVipChannelDemoOrder(){
     if(result)result.textContent='An activation is already in progress, but records could not refresh. Please reopen Activation Records.';
     console.warn('Refresh existing VIP Channel activation failed',refreshError);
    }
+  }else if(/insufficient balance/i.test(message)){
+   if(result)result.textContent='';
+   showVipChannelActivationError();
   }else{
    if(result)result.textContent=message;
    if(typeof showToast==='function')showToast(message);
@@ -2753,6 +2775,12 @@ Object.keys(vipChannelExtraTranslations).forEach(lang=>{vipChannelTranslations[l
 const vipChannelProfileTranslations={"en":{"VIP Member":"VIP Member"},"my":{"VIP Member":"VIP အဖွဲ့ဝင်"},"es":{"VIP Member":"Miembro VIP"},"pt":{"VIP Member":"Membro VIP"},"zh":{"VIP Member":"VIP 会员"},"ar":{"VIP Member":"عضو VIP"},"ur":{"VIP Member":"VIP ممبر"}};
 Object.keys(vipChannelProfileTranslations).forEach(lang=>{vipChannelTranslations[lang]=Object.assign({},vipChannelTranslations[lang]||{},vipChannelProfileTranslations[lang]);});
 Object.keys(vipChannelTranslations).forEach(lang=>{tr[lang]=Object.assign({},tr[lang]||{},vipChannelTranslations[lang]);});
+Object.assign(tr.en,{'Insufficient Balance':'Insufficient Balance','Your balance is not enough to activate.':'Your balance is not enough to activate.'});
+Object.assign(tr.es,{'Insufficient Balance':'Saldo insuficiente','Your balance is not enough to activate.':'Tu saldo no es suficiente para activar.'});
+Object.assign(tr.pt,{'Insufficient Balance':'Saldo insuficiente','Your balance is not enough to activate.':'Seu saldo não é suficiente para ativar.'});
+Object.assign(tr.ar,{'Insufficient Balance':'الرصيد غير كافٍ','Your balance is not enough to activate.':'رصيدك غير كافٍ للتفعيل.'});
+Object.assign(tr.my,{'Insufficient Balance':'လက်ကျန်ငွေ မလုံလောက်ပါ','Your balance is not enough to activate.':'Activation ပြုလုပ်ရန် သင့်လက်ကျန်ငွေ မလုံလောက်ပါ။'});
+Object.assign(tr.ur,{'Insufficient Balance':'ناکافی بیلنس','Your balance is not enough to activate.':'ایکٹیویشن کے لیے آپ کا بیلنس کافی نہیں ہے۔'});
 function T(key){const l=localStorage.getItem('sweet_vip_lang')||'en';return (tr[l]&&tr[l][key])||key;}
 
 function applyLang(){const l=localStorage.getItem('sweet_vip_lang')||'en',d=tr[l]||tr.en;document.querySelectorAll('[data-i18n]').forEach(e=>{if(d[e.dataset.i18n])e.textContent=d[e.dataset.i18n]});document.querySelectorAll('[data-i18n-placeholder]').forEach(e=>{if(d[e.dataset.i18nPlaceholder])e.placeholder=d[e.dataset.i18nPlaceholder]});document.querySelectorAll('[data-i18n-title]').forEach(e=>{if(d[e.dataset.i18nTitle])e.title=d[e.dataset.i18nTitle]});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(n=>{const raw=n.nodeValue,trim=raw.trim();if(d[trim]&&trim){n.nodeValue=raw.replace(trim,d[trim])}});document.documentElement.dir=l==='ar'?'rtl':'ltr'}function toggleLang(){langMenu.classList.toggle('show')}function setLang(l){localStorage.setItem('sweet_vip_lang',l);location.reload()}document.addEventListener('click',e=>{if(!document.querySelector('.lang-wrap').contains(e.target))langMenu.classList.remove('show')});
