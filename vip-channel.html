@@ -1202,12 +1202,109 @@ html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .to
  html.vip-channel-standalone body .top .sweet-header-tools{gap:3px!important}
 }
 </style>
+<style id="sweet-profile-logo-language-visibility-v6">
+/* Final profile/header correction: keep the real wordmark fully inside the logo and make language choices visible. */
+html.vip-channel-standalone body .top,
+html.vip-channel-standalone body.vip-profile-mode .top{
+ box-sizing:border-box!important;overflow:visible!important;
+}
+html.vip-channel-standalone body .top .topbar,
+html.vip-channel-standalone body.vip-profile-mode .top .topbar{
+ position:relative!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;overflow:visible!important;
+}
+html.vip-channel-standalone body .top .brand,
+html.vip-channel-standalone body.vip-profile-mode .top .brand{
+ position:absolute!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;z-index:2!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:116px!important;height:42px!important;
+ max-width:calc(100% - 112px)!important;min-width:0!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ border-radius:8px!important;background:#5b0018!important;
+}
+html.vip-channel-standalone body .top .brand .brand-mark,
+html.vip-channel-standalone body.vip-profile-mode .top .brand .brand-mark{display:none!important}
+html.vip-channel-standalone body .top .brand .brand-word,
+html.vip-channel-standalone body.vip-profile-mode .top .brand .brand-word{
+ position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:100%!important;height:100%!important;
+ margin:0!important;padding:0 4px!important;overflow:hidden!important;
+ color:#fff8ef!important;background:transparent!important;
+ font-family:Georgia,"Times New Roman",serif!important;font-size:27px!important;
+ font-weight:700!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;
+}
+html.vip-channel-standalone body .top .brand .brand-word::before,
+html.vip-channel-standalone body .top .brand .brand-word::after,
+html.vip-channel-standalone body.vip-profile-mode .top .brand .brand-word::before,
+html.vip-channel-standalone body.vip-profile-mode .top .brand .brand-word::after{content:none!important;display:none!important}
+html.vip-channel-standalone body .top .sweet-header-tools,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools{
+ position:relative!important;inset:auto!important;z-index:20!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;
+ width:auto!important;max-width:none!important;gap:4px!important;margin:0 0 0 auto!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .tool,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .tool{
+ position:relative!important;display:grid!important;visibility:visible!important;opacity:1!important;
+ place-items:center!important;flex:0 0 32px!important;width:32px!important;
+ min-width:32px!important;max-width:32px!important;height:32px!important;
+ margin:0!important;padding:0!important;font-size:16px!important;line-height:1!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .lang-wrap,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .lang-wrap{
+ position:static!important;display:block!important;visibility:visible!important;
+ flex:0 0 auto!important;overflow:visible!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .lang-menu,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .lang-menu{
+ position:fixed!important;top:58px!important;right:12px!important;left:auto!important;
+ z-index:2147483647!important;width:180px!important;max-width:calc(100vw - 24px)!important;
+ box-sizing:border-box!important;padding:7px!important;margin:0!important;
+ overflow:visible!important;border:1px solid #d8bd7d!important;border-radius:12px!important;
+ background:#fffaf0!important;color:#211b12!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.42)!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .lang-menu.show,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .lang-menu.show{
+ display:block!important;visibility:visible!important;opacity:1!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .lang-menu .lang-item,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .lang-menu .lang-item{
+ display:flex!important;align-items:center!important;gap:9px!important;
+ width:100%!important;min-height:42px!important;padding:10px 12px!important;
+ border:0!important;border-radius:8px!important;background:transparent!important;
+ color:#211b12!important;text-align:left!important;font-size:14px!important;
+ font-weight:700!important;line-height:1.3!important;white-space:nowrap!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .lang-menu .lang-item+ .lang-item,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .lang-menu .lang-item+ .lang-item{
+ border-top:1px solid #eadfca!important;
+}
+html.vip-channel-standalone body .top .sweet-header-tools .lang-menu .lang-item:active,
+html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .lang-menu .lang-item:active{
+ background:#f1e4c8!important;
+}
+@media(max-width:380px){
+ html.vip-channel-standalone body .top .brand,
+ html.vip-channel-standalone body.vip-profile-mode .top .brand{width:104px!important;height:38px!important}
+ html.vip-channel-standalone body .top .brand .brand-word,
+ html.vip-channel-standalone body.vip-profile-mode .top .brand .brand-word{font-size:24px!important}
+ html.vip-channel-standalone body .top .sweet-header-tools,
+ html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools{gap:3px!important}
+ html.vip-channel-standalone body .top .sweet-header-tools .tool,
+ html.vip-channel-standalone body.vip-profile-mode .top .sweet-header-tools .tool{
+  flex-basis:30px!important;width:30px!important;min-width:30px!important;max-width:30px!important;height:30px!important;
+ }
+}
+</style>
 </head>
 <body class="sweet-premium-app">
 
 <div class="notification-panel" id="notificationPanel" aria-hidden="true"><div class="notification-head"><b data-i18n="Notifications">Notifications</b><button type="button" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button></div><div id="notificationItems" class="notification-items"><div class="empty" data-i18n="Loading notifications">Loading notifications...</div></div></div>
 <header class="top"><div class="top-inner">
-<div class="topbar"><div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-label="Sweet logo"><defs><linearGradient id="zgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc542"/><stop offset=".52" stop-color="#ff7b19"/><stop offset="1" stop-color="#ff3e1d"/></linearGradient><linearGradient id="zgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35c6bd"/><stop offset="1" stop-color="#0796c7"/></linearGradient></defs><path d="M10 40C15 18 34 7 49 12c5 2 7 6 5 10-4 7-15 13-25 17-8 3-14 5-19 1Z" fill="url(#zgA)"/><path d="M33 31c7-3 15-8 19-15 7 6 9 15 5 25-3 8-10 13-18 15l-7-7c7-5 10-10 1-18Z" fill="url(#zgT)"/><path d="M36 38c6 3 11 7 13 13M40 31c7 3 12 6 15 12M44 24c6 2 11 5 15 10" fill="none" stroke="#087f91" stroke-width="3.2" stroke-linecap="round" opacity=".8"/></svg><span class="brand-word">Sweet Girl</span></div><div class="tools sweet-header-tools"><button class="tool icon-tool" type="button" onclick="openChat()" aria-label="Customer Service" title="Customer Service">💬<span class="chat-badge" id="chatBadge">0</span></button><div class="lang-wrap"><button class="tool icon-tool" type="button" onclick="toggleLang()" aria-label="Language" title="Language">🌐</button><div class="lang-menu" id="langMenu"><button class="lang-item" onclick="setLang('en')">🇬🇧 English</button><button class="lang-item" onclick="setLang('es')">🇪🇸 Español</button></div></div><button class="tool icon-tool notification-bell" id="notificationBell" type="button" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span></button></div><button class="top-menu" onclick="showPage('accountPage')">☰</button></div>
+<div class="topbar"><div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-label="Sweet logo"><defs><linearGradient id="zgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc542"/><stop offset=".52" stop-color="#ff7b19"/><stop offset="1" stop-color="#ff3e1d"/></linearGradient><linearGradient id="zgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35c6bd"/><stop offset="1" stop-color="#0796c7"/></linearGradient></defs><path d="M10 40C15 18 34 7 49 12c5 2 7 6 5 10-4 7-15 13-25 17-8 3-14 5-19 1Z" fill="url(#zgA)"/><path d="M33 31c7-3 15-8 19-15 7 6 9 15 5 25-3 8-10 13-18 15l-7-7c7-5 10-10 1-18Z" fill="url(#zgT)"/><path d="M36 38c6 3 11 7 13 13M40 31c7 3 12 6 15 12M44 24c6 2 11 5 15 10" fill="none" stroke="#087f91" stroke-width="3.2" stroke-linecap="round" opacity=".8"/></svg><span class="brand-word">Sweet</span></div><div class="tools sweet-header-tools"><button class="tool icon-tool" type="button" onclick="openChat()" aria-label="Customer Service" title="Customer Service">💬<span class="chat-badge" id="chatBadge">0</span></button><div class="lang-wrap"><button class="tool icon-tool" type="button" onclick="toggleLang()" aria-label="Language" title="Language">🌐</button><div class="lang-menu" id="langMenu"><button class="lang-item" onclick="setLang('en')">🇬🇧 English</button><button class="lang-item" onclick="setLang('es')">🇪🇸 Español</button></div></div><button class="tool icon-tool notification-bell" id="notificationBell" type="button" onclick="toggleNotifications()" aria-label="Notifications" title="Notifications">🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span></button></div><button class="top-menu" onclick="showPage('accountPage')">☰</button></div>
 <div class="live-activity" id="liveActivityTicker" aria-label="Sweet live activities">
   <div class="live-activity-head"><span class="live-activity-pulse"></span><span>LIVE ACTIVITIES</span></div>
   <div class="live-activity-window"><div class="live-activity-track" id="liveActivityTrack"><span class="live-activity-message">Loading recent activities...</span></div></div>
