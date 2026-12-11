@@ -1957,28 +1957,49 @@ async function loadUserProfitSummary(){
   displayBalance();
  }catch(e){console.warn('Profit summary is temporarily unavailable:',e.message)}
 }
-let _sweetAvatarLoaded=false,_sweetAvatarBusy=false,_sweetAvatarObjectUrl='',_sweetAvatarUserId='';
-function resetSweetAvatarForUser(userId){const nextId=String(userId||'');if(nextId===_sweetAvatarUserId)return;_sweetAvatarUserId=nextId;_sweetAvatarLoaded=false;_sweetAvatarBusy=false;if(_sweetAvatarObjectUrl){URL.revokeObjectURL(_sweetAvatarObjectUrl);_sweetAvatarObjectUrl='';}setAvatar('');}
+let _sweetAvatarLoaded=false,_sweetAvatarBusy=false,_sweetAvatarObjectUrl='',_sweetAvatarUserId='',_sweetAvatarRequestSeq=0;
+function resetSweetAvatarForUser(userId){
+ const nextId=String(userId||'');
+ if(nextId===_sweetAvatarUserId)return;
+ _sweetAvatarUserId=nextId;
+ _sweetAvatarRequestSeq++;
+ _sweetAvatarLoaded=false;
+ _sweetAvatarBusy=false;
+ if(_sweetAvatarObjectUrl){URL.revokeObjectURL(_sweetAvatarObjectUrl);_sweetAvatarObjectUrl='';}
+ setAvatar('');
+}
 async function loadUserAvatar(force=false){
  if(_sweetAvatarBusy||(_sweetAvatarLoaded&&!force))return;
+ const requestedUserId=_sweetAvatarUserId;
+ const requestedToken=token();
+ if(!requestedUserId||!requestedToken){setAvatar('');_sweetAvatarLoaded=true;return;}
+ const requestSeq=++_sweetAvatarRequestSeq;
  _sweetAvatarBusy=true;
+ const stillSameAccount=()=>requestSeq===_sweetAvatarRequestSeq&&requestedUserId===_sweetAvatarUserId&&requestedToken===token();
  try{
-  const url=API+'/api/me/avatar?user='+encodeURIComponent(_sweetAvatarUserId)+(force?'&refresh='+Date.now():'');
-  const response=await fetch(url,{headers:{Authorization:'Bearer '+token(),'Cache-Control':'no-store'},cache:'no-store'});
+  const url=API+'/api/me/avatar?refresh='+Date.now();
+  const response=await fetch(url,{headers:{Authorization:'Bearer '+requestedToken,'Cache-Control':'no-cache','Pragma':'no-cache'},cache:'no-store'});
+  if(!stillSameAccount())return;
   if(response.status===404){setAvatar('');_sweetAvatarLoaded=true;return;}
   if(!response.ok)throw new Error('Profile photo request failed ('+response.status+')');
   const contentType=String(response.headers.get('content-type')||'').toLowerCase();
   if(contentType.includes('application/json')){
-   const data=await response.json();setAvatar(data.avatarUrl||'');_sweetAvatarLoaded=true;return;
+   const data=await response.json();
+   if(!stillSameAccount())return;
+   setAvatar(data.avatarUrl||'');_sweetAvatarLoaded=true;return;
   }
   const blob=await response.blob();
+  if(!stillSameAccount())return;
   if(!blob.size)throw new Error('Profile photo is empty');
   const nextUrl=URL.createObjectURL(blob),previousUrl=_sweetAvatarObjectUrl;
   _sweetAvatarObjectUrl=nextUrl;setAvatar(nextUrl);
-  if(previousUrl)setTimeout(()=>URL.revokeObjectURL(previousUrl),1500);
+  if(previousUrl)URL.revokeObjectURL(previousUrl);
   _sweetAvatarLoaded=true;
- }catch(error){console.warn('Sweet profile photo could not load:',error.message);}
- finally{_sweetAvatarBusy=false;}
+ }catch(error){
+  if(stillSameAccount()){setAvatar('');console.warn('Sweet profile photo could not load:',error.message);}
+ }finally{
+  if(requestSeq===_sweetAvatarRequestSeq)_sweetAvatarBusy=false;
+ }
 }
 let _profileRetryTimer=null,_profileLoadBusy=false;
 async function loadUser(opts={}){if(_profileLoadBusy)return;_profileLoadBusy=true;try{const d=await api('/api/me');const u=d.user||d;resetSweetAvatarForUser(u.id||u._id||token());const name=u.username||'User';const accountNameEl=document.getElementById('vipAccountUsername');if(accountNameEl)accountNameEl.textContent=name;const accountCreditEl=document.getElementById('vipAccountCredit');if(accountCreditEl)accountCreditEl.textContent=Number(u.creditScore??0).toFixed(0);const serverCurrency='USD';accountCurrency='USD';localStorage.setItem('sweet_vip_currency','USD');const currentBalance=Number(u.balance||0);const selectedBalance=Number.isFinite(currentBalance)?currentBalance:0;window._walletBalances=u.balances||{};const nextState=[selectedBalance,u.currency,u.frozenAmount,u.creditScore,u.vipLevel,u.totalProfit,u.todayProfit,u.securityProfit,u.weeklyProfit,u.monthlyProfit].map(v=>String(v??0)).join('|');const changed=_lastServerState!==''&&_lastServerState!==nextState;
