@@ -3487,6 +3487,22 @@ function applyLang(){const l=localStorage.getItem('sweet_vip_lang')||'en',d=tr[l
 function updateChatBadge(n){const count=Number(n||0);['chatBadge','vipChannelChatBadge'].forEach(id=>{const b=document.getElementById(id);if(!b)return;if(count>0){b.textContent=count>99?'99+':count;b.style.display='block'}else{b.style.display='none'}})}
 let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
+let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
+async function sendSweetVipPresence(){
+ if(!token()||_sweetVipPresenceBusy)return;
+ _sweetVipPresenceBusy=true;
+ try{await api('/api/me/presence',{method:'POST',body:'{}'});}
+ catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
+ finally{_sweetVipPresenceBusy=false;}
+}
+function startSweetVipPresence(){
+ if(_sweetVipPresenceTimer)return;
+ if(token())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+}
+startSweetVipPresence();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+
 function openChat(){const panel=document.getElementById('chat');if(!panel){console.error('Customer Service chat panel is missing');return}panel.classList.add('show');panel.style.display='flex';panel.style.visibility='visible';panel.style.opacity='1';panel.style.zIndex='10050';panel.setAttribute('aria-hidden','false');const body=document.getElementById('chatBody');if(body&&!token())body.innerHTML='<div class="msg admin">Please sign in to use Customer Service.</div>';else loadChat();const input=document.getElementById('chatInput');if(input)setTimeout(()=>input.focus(),80)}
 function closeSupportChoice(){const modal=document.getElementById('supportChoice');if(modal)modal.classList.remove('show')}
 function chooseTelegramSupport(event){if(event){event.preventDefault();event.stopPropagation()}const url=String(telegramSupportUrl||'https://t.me/Zonguru_support');closeSupportChoice();window.location.href=url}
