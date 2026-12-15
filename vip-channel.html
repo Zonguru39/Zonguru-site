@@ -2155,7 +2155,7 @@ const vipChannelImageUrls=new Map(),vipChannelImageLoading=new Set();
 let vipChannelImageObserver=null;
 const vipChannelImagePlaceholder='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 function vipChannelImageSrc(item){const id=String(item.id||'');const cached=vipChannelImageUrls.get(id);if(cached)return cached;const inline=String(item.image||'');return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,/i.test(inline)?inline:vipChannelImagePlaceholder;}
-const vipChannelImageQueue=[];let vipChannelImageActive=0;
+const vipChannelImageQueue=[];let vipChannelImageActive=0;const VIP_CHANNEL_IMAGE_CONCURRENCY=8;
 function loadVipChannelImageElement(element){
  const id=String(element?.dataset?.vcImageId||'');if(!id)return;
  const cached=vipChannelImageUrls.get(id);
@@ -2166,7 +2166,7 @@ function loadVipChannelImageElement(element){
  processVipChannelImageQueue();
 }
 function processVipChannelImageQueue(){
- while(vipChannelImageActive<3&&vipChannelImageQueue.length){
+ while(vipChannelImageActive<VIP_CHANNEL_IMAGE_CONCURRENCY&&vipChannelImageQueue.length){
   const {id}=vipChannelImageQueue.shift();vipChannelImageActive++;
   (async()=>{
    let timer=null;
@@ -2190,7 +2190,7 @@ function watchVipChannelImages(){
  if(!('IntersectionObserver' in window)){nodes.forEach(loadVipChannelImageElement);return;}
  if(!vipChannelImageObserver)vipChannelImageObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{if(!entry.isIntersecting)return;vipChannelImageObserver.unobserve(entry.target);loadVipChannelImageElement(entry.target);});
- },{rootMargin:'450px 0px',threshold:0.01});
+ },{rootMargin:'900px 0px',threshold:0.01});
  nodes.forEach(node=>{
   const cached=vipChannelImageUrls.get(String(node.dataset.vcImageId||''));
   if(cached){if(node.tagName==='VIDEO')node.poster=cached;else node.src=cached;}
