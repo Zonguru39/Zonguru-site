@@ -3526,7 +3526,7 @@ function sendQuickSupport(topic){
   agent:"I would like to speak with a customer service agent."
  };
  const message=prompts[String(topic||"")];
- if(message){_quickSupportMenuVisible=false;sendChat(message,null,{quickSupport:true});}
+ if(message){sendChat(message,null,{quickSupport:true});}
 }
 function closeChat(){const panel=document.getElementById('chat');if(panel){panel.classList.remove('show');panel.style.removeProperty('display');panel.style.removeProperty('visibility');panel.style.removeProperty('opacity');panel.style.removeProperty('z-index');panel.setAttribute('aria-hidden','true')}}
 function appendChatNotice(message,kind='admin'){const body=document.getElementById('chatBody');if(!body)return;const node=document.createElement('div');node.className='msg '+kind;node.textContent=message;body.appendChild(node);body.scrollTop=body.scrollHeight}
