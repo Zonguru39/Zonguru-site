@@ -2143,7 +2143,7 @@ async function activateVipChannelDemoOrder(){
  try{
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choice:vipChannelDemoChoice})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  vipChannelDraftOrderNumber=d.activation.activationId||d.activation.orderNumber;const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+d.activation.activationId||d.activation.orderNumber;
+  vipChannelDraftOrderNumber=d.activation.activationId||d.activation.orderNumber;const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(d.activation.activationId||d.activation.orderNumber);
   await loadVipChannelActivations();
  }catch(e){
   const message=e.message||'Activation failed.';
