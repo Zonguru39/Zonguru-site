@@ -1534,7 +1534,7 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
 .vc-booking-card strong{position:absolute;z-index:2;left:8px;right:8px;bottom:9px;color:#fff;font-size:14px;line-height:1.2;text-shadow:0 2px 5px #000}
 .vc-booking-card .vc-entry-daily,.vc-booking-card .vc-entry-interval{position:absolute;z-index:3;left:7px;right:7px;color:#ff8eaa;font-size:clamp(9px,2.6vw,13px);font-weight:900;line-height:1.15;text-shadow:0 1px 4px #260013;white-space:nowrap;overflow:hidden}
 .vc-booking-card .vc-entry-daily{top:9px;text-align:right}.vc-booking-card .vc-entry-interval{bottom:34px;text-align:left}
-.vc-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.vc-bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 .vc-bottom-nav button[data-vc-nav="booking"]{color:#e9a0b7}.vc-bottom-nav button[data-vc-nav="booking"] span{color:#f18aa9}
 .vc-bottom-nav button.vc-nav-center{align-self:start;justify-self:center;width:68px;height:68px;margin-top:-25px;border:3px solid #271421;border-radius:50%;background:linear-gradient(135deg,#e95d9b,#f1a45e);box-shadow:0 5px 18px #0009;color:#fff}
 .vc-bottom-nav button.vc-nav-center span{display:grid;place-items:center;width:100%;height:100%;font-family:Georgia,serif;font-size:37px;font-weight:900;color:#fff}
@@ -1696,6 +1696,7 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
  <nav class="vc-bottom-nav" aria-label="VIP Channel navigation">
   <button type="button" class="active" data-vc-nav="home" onclick="setVipChannelFilter('all')"><span>⌂</span><small data-i18n="Home">Home</small></button>
   <button type="button" data-vc-nav="booking" onclick="openVipChannelBooking()"><span>◷</span><small data-i18n="Booking">Booking</small></button>
+  <button type="button" data-vc-nav="hot" onclick="setVipChannelFilter('hot')"><span>♧</span><small data-i18n="Hot">Hot</small></button>
   <button type="button" class="vc-nav-center" data-vc-nav="sweet" onclick="setVipChannelFilter('all')" aria-label="Sweet Home"><span>S</span></button>
   <button type="button" data-vc-nav="videos" onclick="openVipChannelVideos()"><span>▶</span><small data-i18n="Video">Video</small></button>
   <button type="button" data-vc-nav="profile" onclick="openVipChannelProfile()"><span>♙</span><small data-i18n="Profile">Profile</small></button>
