@@ -1513,15 +1513,14 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
 .sweet-txn-copy:active{opacity:.65}
 </style>
 <style id="sweet-booking-favorites-ui">
-/* Booking-only styles. Home activation cards keep their original CSS unchanged. */
+/* Booking view styles are scoped to the Booking page only; Home cards are untouched. */
 .vc-gallery-favorites-row{display:flex;justify-content:flex-end;margin:10px 2px 4px}
 .vc-gallery-favorites-button{border:1px solid #c58d65;border-radius:999px;padding:8px 16px;background:linear-gradient(135deg,#3a1728,#1b1018);color:#ff9bb7;font-size:13px;font-weight:800;box-shadow:0 4px 14px #0006}
 .vc-gallery-favorites-button.active{background:linear-gradient(135deg,#d95b83,#f2a36e);color:#210d18}
-.vc-entry .vc-entry-daily,.vc-entry .vc-entry-interval{display:none!important}
-.vc-booking-overlay{display:none;position:fixed;z-index:2147481400;inset:0;overflow:auto;padding:env(safe-area-inset-top) 12px calc(94px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#32152b 0%,#160817 58%,#09050b 100%);color:#f8e8f0}
-.vc-booking-overlay.show{display:block}.vc-booking-shell{width:100%;max-width:980px;margin:0 auto}
-.vc-booking-head{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:10px;padding:12px 2px 16px;background:linear-gradient(#1c0b1b 80%,transparent);text-align:center}
-.vc-booking-head strong{font-size:21px;color:#f6d8e6}.vc-booking-head button{width:40px;height:40px;border:1px solid #77506a;border-radius:12px;background:#251323;color:#f8d8e8;font-size:28px}
+.vip-channel-shell.vc-booking-view>:not(.vc-topbar):not(.vc-booking-page){display:none!important}
+.vc-booking-page{display:none;padding:8px 0 24px}
+.vip-channel-shell.vc-booking-view>.vc-booking-page{display:block!important}
+.vc-booking-title{display:flex;align-items:center;gap:9px;margin:12px 0 16px;color:#f1dfb9;font-size:19px;font-weight:900}
 .vc-booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
 .vc-booking-card{position:relative;min-width:0;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 9px 8px 13px;overflow:hidden;border:1px solid #5b4829;border-radius:12px;background:linear-gradient(135deg,#1c1a16,#0f0f0f);color:#e8d0a0;text-align:left}
 .vc-booking-card img{width:62px;height:58px;flex:0 0 62px;object-fit:cover;border-radius:8px;background:#27221a}
@@ -1688,6 +1687,10 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
    <div id="vipChannelVideoPlayer" class="vc-video-player" style="display:none"></div>
    <div id="vipChannelVideoList" class="vc-video-list"><div class="vc-video-empty">No videos have been added yet.</div></div>
   </section>
+  <section id="vipChannelBookingPage" class="vc-booking-page" aria-label="Booking" hidden>
+   <h2 class="vc-booking-title" data-i18n="Booking">Booking</h2>
+   <div id="vipChannelBookingGrid" class="vc-booking-grid"><div class="vc-empty">Loading booking items…</div></div>
+  </section>
  </div>
  <nav class="vc-bottom-nav" aria-label="VIP Channel navigation">
   <button type="button" data-vc-nav="booking" onclick="openVipChannelBooking()"><span>◷</span><small data-i18n="Booking">Booking</small></button>
@@ -1698,12 +1701,6 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
  </nav>
 </section>
 
-<div id="vipChannelBookingOverlay" class="vc-booking-overlay" role="dialog" aria-modal="true" aria-label="Booking">
- <div class="vc-booking-shell">
-  <header class="vc-booking-head"><button type="button" onclick="closeVipChannelBooking()" aria-label="Back">‹</button><strong data-i18n="Booking">Booking</strong><span></span></header>
-  <div id="vipChannelBookingGrid" class="vc-booking-grid"><div class="vc-empty">Loading booking items…</div></div>
- </div>
-</div>
 <div id="vipChannelEventOrder" class="vc-event-order-overlay" role="dialog" aria-modal="true" aria-label="Limited-Time Event demo order"><div class="vc-event-order-shell"><header class="vc-event-order-top"><button type="button" onclick="closeVipChannelEventOrder()" aria-label="Back">‹</button><strong id="vcEventOrderTitle">Limited-Time Event</strong><button type="button" onclick="openVipChannelDemoRecords()" aria-label="Activation records" style="font-size:13px">Activation records</button></header><div class="vc-event-order-id"><span id="vcEventOrderNumber">Order ID —</span><span id="vcActivationCountdown">Ready</span></div><div class="vc-event-order-grid" id="vcEventOrderChoices"><button type="button" class="vc-event-order-choice active" data-choice="Pure" onclick="selectVipChannelDemoChoice('Pure')">Pure</button><button type="button" class="vc-event-order-choice" data-choice="Sexy" onclick="selectVipChannelDemoChoice('Sexy')">Sexy</button><button type="button" class="vc-event-order-choice" data-choice="Cute" onclick="selectVipChannelDemoChoice('Cute')">Cute</button><button type="button" class="vc-event-order-choice" data-choice="Fetish" onclick="selectVipChannelDemoChoice('Fetish')">Fetish</button></div><div class="vc-event-order-footer"><div class="vc-event-order-points"><label for="vcEventOrderPoints">Points (USD)</label><input id="vcEventOrderPoints" type="number" min="0" step="1" value="" placeholder="Enter amount" oninput="updateVipChannelDemoOrderSummary()"></div><div class="vc-event-order-summary"><span id="vcEventOrderCount">Total 1 item</span><span id="vcEventOrderSum">Amount $0.00 USD</span><span id="vcEventOrderBalance">Balance 0.00</span></div><div class="vc-event-order-actions"><button type="button" class="vc-event-order-delete" onclick="clearVipChannelDemoOrder()" aria-label="Delete">🗑</button><button type="button" class="vc-event-order-activate" onclick="activateVipChannelDemoOrder()">Activation</button></div><div class="vc-event-order-note">Activation duration: 5 minutes</div><div class="vc-event-order-result" id="vcEventOrderResult" role="status"></div></div></div></div>
 
 
@@ -2067,6 +2064,7 @@ function setVipChannelSection(section){
  if(vipChannelFilter!=='hot')setVipChannelFilter('hot');
 }
 function setVipChannelFilter(filter){
+ closeVipChannelBooking();
  vipChannelFilter=filter||'all';
  const isHot=vipChannelFilter==='hot';
  document.body.classList.toggle('vip-channel-hot-mode',isHot);
@@ -2273,6 +2271,7 @@ function renderVipChannelVideos(){
 
 function toggleVipChannelVideoSound(video){video.muted=!video.muted;video.controls=!video.muted;}
 function openVipChannelVideos(){
+ closeVipChannelBooking();
  if(vipChannelFilter!=='all'&&vipChannelFilter!=='favorites')setVipChannelFilter('all');
  renderVipChannelVideos();
  document.querySelectorAll('[data-vc-nav]').forEach(button=>button.classList.toggle('active',button.dataset.vcNav==='videos'));
@@ -2488,12 +2487,18 @@ function renderVipChannelBooking(){
  watchVipChannelImages();
 }
 function openVipChannelBooking(){
+ const shell=document.querySelector('#vipChannelPage .vip-channel-shell');
+ const bookingPage=document.getElementById('vipChannelBookingPage');
+ if(shell)shell.classList.add('vc-booking-view');
+ if(bookingPage)bookingPage.hidden=false;
  renderVipChannelBooking();
- document.getElementById('vipChannelBookingOverlay')?.classList.add('show');
  document.querySelectorAll('[data-vc-nav]').forEach(button=>button.classList.toggle('active',button.dataset.vcNav==='booking'));
 }
 function closeVipChannelBooking(){
- document.getElementById('vipChannelBookingOverlay')?.classList.remove('show');
+ const shell=document.querySelector('#vipChannelPage .vip-channel-shell');
+ const bookingPage=document.getElementById('vipChannelBookingPage');
+ if(shell)shell.classList.remove('vc-booking-view');
+ if(bookingPage)bookingPage.hidden=true;
  document.querySelectorAll('[data-vc-nav]').forEach(button=>button.classList.toggle('active',button.dataset.vcNav==='home'&&vipChannelFilter==='all'));
 }
 
