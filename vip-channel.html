@@ -1513,29 +1513,29 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
 .sweet-txn-copy:active{opacity:.65}
 </style>
 <style id="sweet-booking-favorites-ui">
-/* Reversible UI layer for Booking and combined Favorites */
+/* Booking-only styles. Home activation cards keep their original CSS unchanged. */
 .vc-gallery-favorites-row{display:flex;justify-content:flex-end;margin:10px 2px 4px}
 .vc-gallery-favorites-button{border:1px solid #c58d65;border-radius:999px;padding:8px 16px;background:linear-gradient(135deg,#3a1728,#1b1018);color:#ff9bb7;font-size:13px;font-weight:800;box-shadow:0 4px 14px #0006}
 .vc-gallery-favorites-button.active{background:linear-gradient(135deg,#d95b83,#f2a36e);color:#210d18}
-.vc-entries{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.vc-entry{position:relative;display:block;width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1.12/1;padding:0;overflow:hidden;border:1px solid #75542e;border-radius:14px;background:#160d16;color:#fff}
-.vc-entry img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0}
-.vc-entry:after,.vc-booking-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,4,14,.12) 0%,transparent 35%,rgba(12,4,12,.78) 100%);pointer-events:none}
-.vc-entry strong{position:absolute;z-index:2;left:8px;right:8px;bottom:9px;color:#fff;font-size:14px;line-height:1.2;text-align:center;text-shadow:0 2px 5px #000}
-.vc-entry-daily,.vc-entry-interval{position:absolute;z-index:3;left:7px;right:7px;color:#ff8eaa;font-size:clamp(9px,2.6vw,13px);font-weight:900;line-height:1.15;text-shadow:0 1px 4px #260013;white-space:nowrap;overflow:hidden}
-.vc-entry-daily{top:9px;text-align:right}.vc-entry-interval{bottom:34px;text-align:left}
+.vc-entry .vc-entry-daily,.vc-entry .vc-entry-interval{display:none!important}
 .vc-booking-overlay{display:none;position:fixed;z-index:2147481400;inset:0;overflow:auto;padding:env(safe-area-inset-top) 12px calc(94px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#32152b 0%,#160817 58%,#09050b 100%);color:#f8e8f0}
 .vc-booking-overlay.show{display:block}.vc-booking-shell{width:100%;max-width:980px;margin:0 auto}
 .vc-booking-head{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:10px;padding:12px 2px 16px;background:linear-gradient(#1c0b1b 80%,transparent);text-align:center}
 .vc-booking-head strong{font-size:21px;color:#f6d8e6}.vc-booking-head button{width:40px;height:40px;border:1px solid #77506a;border-radius:12px;background:#251323;color:#f8d8e8;font-size:28px}
-.vc-booking-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.vc-booking-card{position:relative;display:block;min-width:0;width:100%;aspect-ratio:1.12/1;overflow:hidden;padding:0;border:1px solid #75506b;border-radius:14px;background:#160d16;color:#fff;text-align:center}
-.vc-booking-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vc-booking-card strong{position:absolute;z-index:2;left:8px;right:8px;bottom:9px;color:#fff;font-size:14px;line-height:1.2;text-shadow:0 2px 5px #000}
-.vc-booking-card .vc-entry-daily,.vc-booking-card .vc-entry-interval{position:absolute;z-index:3;left:7px;right:7px;color:#ff8eaa;font-size:clamp(9px,2.6vw,13px);font-weight:900;line-height:1.15;text-shadow:0 1px 4px #260013;white-space:nowrap;overflow:hidden}
-.vc-booking-card .vc-entry-daily{top:9px;text-align:right}.vc-booking-card .vc-entry-interval{bottom:34px;text-align:left}
-@media(min-width:700px){.vc-entries,.vc-booking-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.vc-entry,.vc-booking-card{aspect-ratio:1.35/1}.vc-entry strong,.vc-booking-card strong{font-size:18px;bottom:14px}.vc-entry-daily,.vc-entry-interval,.vc-booking-card .vc-entry-daily,.vc-booking-card .vc-entry-interval{font-size:16px;left:14px;right:14px}}
-@media(max-width:380px){.vc-entries,.vc-booking-grid{gap:8px}.vc-entry strong,.vc-booking-card strong{font-size:12px}.vc-entry-daily,.vc-entry-interval,.vc-booking-card .vc-entry-daily,.vc-booking-card .vc-entry-interval{font-size:9px}}
+.vc-booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.vc-booking-card{position:relative;min-width:0;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 9px 8px 13px;overflow:hidden;border:1px solid #5b4829;border-radius:12px;background:linear-gradient(135deg,#1c1a16,#0f0f0f);color:#e8d0a0;text-align:left}
+.vc-booking-card img{width:62px;height:58px;flex:0 0 62px;object-fit:cover;border-radius:8px;background:#27221a}
+.vc-booking-card strong{font-size:14px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.vc-booking-card .vc-entry-daily,.vc-booking-card .vc-entry-interval{position:absolute;z-index:2;left:8px;right:8px;color:#ff8eaa;font-size:10px;font-weight:900;line-height:1.1;text-shadow:0 1px 4px #260013;white-space:nowrap;overflow:hidden;pointer-events:none}
+.vc-booking-card .vc-entry-daily{top:3px;text-align:right}.vc-booking-card .vc-entry-interval{bottom:3px;text-align:left}
+@media(min-width:700px){
+ html.vip-channel-standalone body.vip-channel-mode .vc-booking-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 26px}
+ html.vip-channel-standalone body.vip-channel-mode .vc-booking-card{min-height:100px;padding:14px 18px}
+ html.vip-channel-standalone body.vip-channel-mode .vc-booking-card strong{font-size:17px}
+ html.vip-channel-standalone body.vip-channel-mode .vc-booking-card img{width:82px;height:76px;flex-basis:82px}
+ .vc-booking-card .vc-entry-daily,.vc-booking-card .vc-entry-interval{font-size:12px;left:14px;right:14px}
+}
+@media(max-width:380px){.vc-booking-grid{gap:8px}.vc-booking-card{padding-left:9px}.vc-booking-card img{width:54px;height:54px;flex-basis:54px}.vc-booking-card strong{font-size:12px}.vc-booking-card .vc-entry-daily,.vc-booking-card .vc-entry-interval{font-size:9px}}
 </style>
 
 </head>
