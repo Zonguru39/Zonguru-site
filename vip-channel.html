@@ -1494,7 +1494,24 @@ html.vip-channel-standalone body.vip-channel-mode .vc-topbar .sweet-vc-tools .la
 }
 </style>
 
-</head>
+<style id="sweet-user-copy-controls">
+/* Sweet user pages: block selection/copy gestures everywhere except Customer Service chat. */
+html.sweet-copy-locked,html.sweet-copy-locked body,html.sweet-copy-locked body *{
+ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
+}
+html.sweet-copy-locked body input,html.sweet-copy-locked body textarea,html.sweet-copy-locked body [contenteditable="true"]{
+ -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;
+}
+html.sweet-copy-locked #chat,html.sweet-copy-locked #chat *,
+html.sweet-copy-locked .sweet-cs-copy-allowed,html.sweet-copy-locked .sweet-cs-copy-allowed *{
+ -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;
+}
+html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!important}
+.sweet-txn-id-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sweet-txn-copy{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;min-width:1.15em;padding:0;margin:0;border:0;background:transparent;color:currentColor;vertical-align:middle;cursor:pointer;touch-action:manipulation}
+.sweet-txn-copy svg{display:block;width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sweet-txn-copy:active{opacity:.65}
+</style></head>
 <body class="sweet-premium-app">
 
 <div class="notification-panel" id="notificationPanel" aria-hidden="true"><div class="notification-head"><b data-i18n="Notifications">Notifications</b><button type="button" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button></div><div id="notificationItems" class="notification-items"><div class="empty" data-i18n="Loading notifications">Loading notifications...</div></div></div>
@@ -3036,7 +3053,7 @@ function renderTransactions(){
   const statusLabel=status==='approved'?'Success':status==='rejected'?'Rejected':status==='pending'?'Pending':status;
   const method=String(t.method||'').toUpperCase(),id=String(t.transactionId||t._id||t.id||'');
   const date=t.createdAt?new Date(t.createdAt).toLocaleString():'';
-  return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">'+(isDeposit?'↙':'↗')+'</span><span>'+(isDeposit?'Deposit':'Withdrawal')+'</span></div><span class="sweet-fund-status" style="--status-color:'+color+'">'+esc(statusLabel)+'</span></div><div class="sweet-fund-record-id">'+esc(id?'ID · '+id:'Transaction')+(method?' · '+esc(method):'')+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="'+(isDeposit?'credit':'debit')+'">'+sign+esc(money(amount,cur))+'</strong></div>'+(status==='rejected'&&reason?'<div class="sweet-fund-reason"><b>Admin reason</b><span>'+esc(reason)+'</span></div>':'')+'</article>';
+  return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">'+(isDeposit?'↙':'↗')+'</span><span>'+(isDeposit?'Deposit':'Withdrawal')+'</span></div><span class="sweet-fund-status" style="--status-color:'+color+'">'+esc(statusLabel)+'</span></div><div class="sweet-fund-record-id sweet-txn-id-line">'+(id?'ID · '+esc(id)+' <button type="button" class="sweet-txn-copy" data-copy-id="'+esc(id)+'" aria-label="Copy transaction ID" title="Copy transaction ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button>':'Transaction')+(method?' · '+esc(method):'')+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="'+(isDeposit?'credit':'debit')+'">'+sign+esc(money(amount,cur))+'</strong></div>'+(status==='rejected'&&reason?'<div class="sweet-fund-reason"><b>Admin reason</b><span>'+esc(reason)+'</span></div>':'')+'</article>';
  }).join(''):'<div class="sweet-fund-empty">No '+(historyFilter==='all'?'fund records':historyFilter+' records')+' yet.</div>'):'';
  activationEl.innerHTML=showActivations?(cachedActivations.length?cachedActivations.map(renderActivationCard).join(''):'<div class="sweet-fund-empty">No activation history yet.</div>'):'';
  if(showSpins){renderSpinHistoryCards(true)}else if(spinEl){spinEl.style.display='none'}
@@ -3729,4 +3746,27 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 
 
 <script src="./vip-hot-profiles.js?v=6" defer></script>
-<script src="./sweet-branding.js?v=1" defer></script><script src="./sweet-premium.js?v=1" defer></script></body></html>
+<script src="./sweet-branding.js?v=1" defer></script><script src="./sweet-premium.js?v=1" defer></script><script id="sweet-user-copy-guard">
+(function(){
+ const root=document.documentElement;
+ root.classList.add('sweet-copy-locked');
+ const inCustomerService=target=>!!(target&&target.closest&&target.closest('#chat,.sweet-cs-copy-allowed'));
+ document.addEventListener('copy',function(e){if(!inCustomerService(e.target)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('cut',function(e){if(!inCustomerService(e.target)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('contextmenu',function(e){if(!inCustomerService(e.target)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('selectstart',function(e){if(!inCustomerService(e.target)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('dragstart',function(e){if(!inCustomerService(e.target)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('dblclick',function(e){if(!inCustomerService(e.target)){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('click',function(e){
+  const btn=e.target&&e.target.closest?e.target.closest('.sweet-txn-copy'):null;
+  if(!btn)return;
+  e.preventDefault();e.stopPropagation();
+  const value=btn.getAttribute('data-copy-id')||'';
+  if(!value)return;
+  const fallback=()=>{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}area.remove();if(ok)btn.setAttribute('aria-label','Copied');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(()=>btn.setAttribute('aria-label','Copied')).catch(fallback)}else fallback();
+ },true);
+ document.addEventListener('touchstart',function(e){if(!inCustomerService(e.target)&&e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+ document.addEventListener('gesturestart',function(e){if(!inCustomerService(e.target))e.preventDefault()},{passive:false});
+})();
+</script></body></html>
