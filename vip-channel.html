@@ -2486,7 +2486,7 @@ function vipChannelEntryCard(item,booking=false){
 }
 function renderVipChannelBooking(){
  const host=document.getElementById('vipChannelBookingGrid');if(!host)return;
- const entries=vipChannelItems.filter(item=>item&&item.type==='entry'&&item.active!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const entries=vipChannelItems.filter(item=>item&&item.type==='entry');
  host.innerHTML=entries.length?entries.map(item=>vipChannelEntryCard(item,true)).join(''):'<div class="vc-empty">No booking items have been added yet.</div>';
  host.querySelectorAll('[data-booking-entry]').forEach(button=>button.addEventListener('click',()=>openVipChannelEntry(button.dataset.bookingEntry)));
  watchVipChannelImages();
