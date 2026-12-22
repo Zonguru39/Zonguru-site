@@ -3873,9 +3873,11 @@ async function activateVipChannelDemoOrder(){
   const durationSeconds=vipChannelPageDurationSeconds;
   vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
   updateVipChannelActivationCountdown();
-  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choice:vipChannelDemoChoice})});
+  const choices=[...vipChannelDemoChoices];
+  if(!choices.length)throw new Error('Choose at least one activation item.');
+  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  vipChannelDraftOrderNumber=d.activation.activationId||d.activation.orderNumber;const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(d.activation.activationId||d.activation.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
   await loadVipChannelActivations();
  }catch(e){
   const message=e.message||'Activation failed.';
@@ -5584,9 +5586,11 @@ async function activateVipChannelDemoOrder(){
   const durationSeconds=vipChannelPageDurationSeconds;
   vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
   updateVipChannelActivationCountdown();
-  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choice:vipChannelDemoChoice})});
+  const choices=[...vipChannelDemoChoices];
+  if(!choices.length)throw new Error('Choose at least one activation item.');
+  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  vipChannelDraftOrderNumber=d.activation.activationId||d.activation.orderNumber;const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(d.activation.activationId||d.activation.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
   await loadVipChannelActivations();
  }catch(e){
   const message=e.message||'Activation failed.';
