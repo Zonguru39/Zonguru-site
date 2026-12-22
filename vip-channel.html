@@ -2060,6 +2060,9 @@ function openVipChannelEntry(title){
  vipChannelDemoChoice='Pure';selectVipChannelDemoChoice('Pure');updateVipChannelDemoOrderSummary();
  const overlay=document.getElementById('vipChannelEventOrder');if(overlay)overlay.classList.add('show');
  if(!vipChannelActiveActivation)startVipChannelPageCountdown();
+ if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
+ vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
+ updateVipChannelActivationCountdown();
  vipChannelDraftOrderNumber=vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||createVipChannelDraftOrderNumber();
  const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+vipChannelDraftOrderNumber;
  loadVipChannelActivations().catch(e=>{const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='Order ready. Activation status could not refresh: '+(e.message||'Network error');});
