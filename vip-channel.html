@@ -2078,7 +2078,7 @@ function selectVipChannelDemoChoice(choice){
 function updateVipChannelDemoOrderSummary(){
  const v=Math.max(0,Number(document.getElementById('vcEventOrderPoints')?.value||0)),n=vipChannelDemoChoices.length,total=v*n;
  const count=document.getElementById('vcEventOrderCount'),sum=document.getElementById('vcEventOrderSum'),bal=document.getElementById('vcEventOrderBalance');
- if(count)count.textContent="Total "+n+" item"+(n===1?"":"s");if(sum)sum.textContent="Amount "+total.toFixed(2)+" USD";if(bal)bal.textContent="Balance "+vipChannelBalanceUSDT.toFixed(2)+" USD";
+ if(count)count.textContent="Total "+n+" item"+(n===1?"":"s");if(sum)sum.textContent="Sum "+total.toFixed(2)+" USD";if(bal)bal.textContent="Balance "+vipChannelBalanceUSDT.toFixed(2)+" USD";
 }
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
