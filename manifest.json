@@ -1,1 +1,20 @@
-{"name":"Zonguru","short_name":"Zonguru","start_url":"/Zonguru-site/","scope":"/Zonguru-site/","display":"standalone","theme_color":"#4f46e5","background_color":"#17112b","icons":[{"src":"/Zonguru-site/zonguru-icon.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "/",
+  "name": "Sweet",
+  "short_name": "Sweet",
+  "description": "Sweet platform app",
+  "start_url": "/login.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#171112",
+  "background_color": "#171112",
+  "icons": [
+    {
+      "src": "/zonguru-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
