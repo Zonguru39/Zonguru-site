@@ -3,7 +3,7 @@
   "name": "Sweet",
   "short_name": "Sweet",
   "description": "Sweet platform app",
-  "start_url": "/login.html",
+  "start_url": "/dashboard.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
