@@ -11,7 +11,7 @@
   "background_color": "#171112",
   "icons": [
     {
-      "src": "/zonguru-icon.svg",
+      "src": "/sweet-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
