@@ -1,0 +1,9 @@
+{
+  "appId": "com.zonguru.sweet",
+  "appName": "Sweet",
+  "webDir": "www",
+  "server": {
+    "url": "https://zonguru-vip-channel.onrender.com/vip-channel-login.html",
+    "cleartext": false
+  }
+}
