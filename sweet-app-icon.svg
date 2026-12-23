@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".48" stop-color="#e9bd55"/><stop offset="1" stop-color="#9b6b1c"/></linearGradient>
+ <radialGradient id="bg"><stop stop-color="#302315"/><stop offset="1" stop-color="#080808"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="13" y="13" width="486" height="486" rx="100" fill="none" stroke="url(#gold)" stroke-width="9"/>
+<path d="M326 132c-26-26-65-39-112-31-74 12-125 77-122 151 2 58 36 107 86 132-28-26-43-61-40-101 5-62 51-111 111-119 25-4 50 1 70 12-10-17-6-34 7-44z" fill="url(#gold)" opacity=".96"/>
+<text x="256" y="348" text-anchor="middle" font-family="Georgia,serif" font-size="258" font-weight="bold" font-style="italic" fill="url(#gold)" filter="url(#glow)">S</text>
+<path d="M116 378c78 47 199 48 282-13" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round" filter="url(#glow)"/>
+<path d="m390 136 9 23 24 9-24 9-9 24-9-24-24-9 24-9z" fill="#fff0ae"/>
+<circle cx="132" cy="124" r="8" fill="#fff0ae"/><circle cx="382" cy="340" r="6" fill="#e8bf65"/>
+</svg>
