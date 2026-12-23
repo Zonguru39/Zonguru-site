@@ -1511,7 +1511,24 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
 .sweet-txn-copy{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;min-width:1.15em;padding:0;margin:0;border:0;background:transparent;color:currentColor;vertical-align:middle;cursor:pointer;touch-action:manipulation}
 .sweet-txn-copy svg{display:block;width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sweet-txn-copy:active{opacity:.65}
-</style></head>
+</style>
+<link rel="manifest" href="/manifest.json"><link rel="icon" type="image/svg+xml" href="/sweet-app-icon.svg"><meta name="theme-color" content="#5b0018"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sweet"><meta name="mobile-web-app-capable" content="yes"><script src="/sweet-install.js" defer></script>
+<style id="sweet-download-center-styles">
+.sweet-download-overlay{display:none;position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,.78);padding:18px;align-items:center;justify-content:center}
+.sweet-download-overlay.open{display:flex}
+.sweet-download-dialog{position:relative;width:min(100%,480px);max-height:90vh;overflow:auto;border:1px solid #9b7840;border-radius:22px;padding:24px 20px;background:linear-gradient(155deg,#25151a,#100d10);color:#f4e7c8;box-shadow:0 22px 70px #000b}
+.sweet-download-close{position:absolute;right:12px;top:8px;width:38px;height:38px;border:0;border-radius:50%;background:#38252a;color:#f4e7c8;font-size:27px;cursor:pointer}
+.sweet-download-icon{width:64px;height:64px;margin:0 auto 12px;border-radius:16px;overflow:hidden}
+.sweet-download-icon img{width:100%;height:100%;display:block}
+.sweet-download-dialog h2{text-align:center;margin:0 28px 8px;font-size:21px;color:#f1d89e}
+.sweet-download-intro{text-align:center;color:#c9bda6;font-size:13px;line-height:1.5;margin:0 0 17px}
+.sweet-install-primary{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(100deg,#d9b967,#f0d48d);color:#21190d;font-size:15px;font-weight:900;cursor:pointer}
+.sweet-download-platforms{display:grid;gap:13px;margin-top:19px}
+.sweet-download-platforms section{display:grid;grid-template-columns:105px 1fr;gap:10px;font-size:12px;line-height:1.5}
+.sweet-download-platforms b{color:#e9cd8c}.sweet-download-platforms span{color:#d2c8b6}
+.sweet-download-note{margin:18px 0 0;color:#a99e8e;font-size:11px;line-height:1.5;text-align:center}
+</style>
+</head>
 <body class="sweet-premium-app">
 
 <div class="notification-panel" id="notificationPanel" aria-hidden="true"><div class="notification-head"><b data-i18n="Notifications">Notifications</b><button type="button" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button></div><div id="notificationItems" class="notification-items"><div class="empty" data-i18n="Loading notifications">Loading notifications...</div></div></div>
@@ -1737,6 +1754,7 @@ html.sweet-copy-locked img{-webkit-user-drag:none!important;user-drag:none!impor
     <button class="account-action" onclick="openAccountDetail('password')">🔐 <span data-i18n="Password Change">Password Change</span><span data-i18n="Update your password">Update your password</span></button>
     <button class="account-action" onclick="openChat()">💬 <span data-i18n="Customer Service">Customer Service</span><span data-i18n="Chat with support">Chat with support</span></button>
     <button class="account-action logout" type="button" style="color:#fff" onclick="window.vipStandaloneLogout()">⎋ <span data-i18n="Logout">Logout</span><span style="color:#fff9" data-i18n="Sign out of this account">Sign out of this account</span></button>
+    <button class="account-action sweet-download-profile-action" type="button" onclick="window.openSweetDownloadCenter && window.openSweetDownloadCenter()">⬇ <span>Download Sweet App</span><span>Install on Android, iPhone &amp; Desktop</span></button>
   </div>
 </div>
 </section>
