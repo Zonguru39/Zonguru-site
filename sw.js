@@ -1,19 +1,25 @@
-const CACHE="zonguru-v5";
-const CORE=["/","/index.html","/login.html","/register.html","/manifest.json"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("zonguru-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{
- if(e.request.method!=="GET")return;
- const url=new URL(e.request.url);
- // Never cache API responses or authenticated requests. They are user-specific.
- if(url.origin!==self.location.origin || url.pathname.includes("/api/") ||
-    e.request.headers.has("Authorization") || e.request.headers.has("X-Vip-Channel-Token")){
-  e.respondWith(fetch(e.request,{cache:"no-store"}));
+const CACHE="zonguru-v6";
+const appUrl=(path)=>new URL(path,self.registration.scope).toString();
+const CORE=["","index.html","login.html","register.html","manifest.json","sweet-app-icon.svg"].map(appUrl);
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("zonguru-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",event=>{
+ const request=event.request;
+ if(request.method!=="GET")return;
+ const url=new URL(request.url);
+ if(url.origin!==self.location.origin || url.pathname.includes("/api/") || request.headers.has("Authorization") || request.headers.has("X-Vip-Channel-Token")){
+  event.respondWith(fetch(request,{cache:"no-store"}));
   return;
  }
- if(url.origin===self.location.origin && (url.pathname.endsWith(".html")||url.pathname.endsWith("manifest.json"))){
-  e.respondWith(fetch(e.request,{cache:"no-store"}).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r}).catch(()=>caches.match(e.request)));
+ if(request.mode==="navigate" || /\.html$/.test(url.pathname) || /manifest\.json$/.test(url.pathname)){
+  event.respondWith(fetch(request,{cache:"no-store"}).then(response=>{
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
+   return response;
+  }).catch(()=>caches.match(request).then(cached=>cached||caches.match(appUrl("login.html")))));
   return;
  }
- e.respondWith(caches.match(e.request).then(x=>x||fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(k=>k.put(e.request,c));}return r}).catch(()=>x)));
+ event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
+  if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
+  return response;
+ })));
 });
