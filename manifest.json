@@ -3,15 +3,15 @@
   "name": "Sweet",
   "short_name": "Sweet",
   "description": "Sweet platform app",
-  "start_url": "/dashboard.html",
-  "scope": "/",
+  "start_url": "./dashboard.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "theme_color": "#171112",
   "background_color": "#171112",
   "icons": [
     {
-      "src": "/sweet-app-icon.svg",
+      "src": "./sweet-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
