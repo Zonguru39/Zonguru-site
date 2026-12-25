@@ -2106,14 +2106,14 @@ function updateVipChannelDemoOrderSummary(){
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 // Keep failed-pending orders in progress in the user history until the backend timer settles them.
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const pending=['active','failed_pending','success_pending'].includes(String(r.status||'')),failed=r.status==='failed',statusLabel=pending?'Order Progressing':failed?'FAILED':'SUCCESSFUL';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=pending?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=pending?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=pending?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(pending?'background:#facc15;color:#422006':failed?'background:#ef4444;color:#fff':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line sweet-txn-id-line"><b>Global Order ID</b> '+esc(r.orderNumber||'—')+' <button type="button" class="sweet-txn-copy" data-copy-id="'+esc(r.orderNumber||'')+'" aria-label="Copy global order ID" title="Copy global order ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(pending?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -2155,7 +2155,7 @@ function updateVipChannelActivationCountdown(){
  if(el)el.textContent='Countdown to Close '+mins+':'+secs;
  if(vipChannelGlobalOrder){const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+String(vipChannelGlobalOrder.orderId);}
  if(vipChannelActiveActivation){
-  const activeLeft=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());
+  const activeLeft=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));
   const am=String(Math.floor(activeLeft/60000)).padStart(2,'0'),as=String(Math.floor((activeLeft%60000)/1000)).padStart(2,'0');
   document.querySelectorAll('[data-activation-countdown]').forEach(node=>{if(String(node.getAttribute('data-activation-countdown'))===String(vipChannelActiveActivation._id))node.textContent=activeLeft>0?am+':'+as:'Completing…';});
   if(activeLeft<=0&&!window._vcActivationSettlementRequested){window._vcActivationSettlementRequested=true;loadVipChannelActivations().finally(()=>{window._vcActivationSettlementRequested=false;});}
@@ -2167,8 +2167,8 @@ async function loadVipChannelActivations(){
  const previousActiveId=vipChannelActiveActivation?String(vipChannelActiveActivation._id):'';
  vipChannelActiveActivation=d.active||null;
  if(previousActiveId&&!vipChannelActiveActivation)showVipChannelActivationCompleted();
- renderVipChannelDemoRecords(d.items||[]);
  await syncVipChannelGlobalOrder().catch(e=>console.warn('Global order initial sync failed',e));
+ renderVipChannelDemoRecords(d.items||[]);
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -3834,13 +3834,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -3876,7 +3876,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
@@ -5551,13 +5551,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -5593,7 +5593,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
@@ -7267,13 +7267,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -7309,7 +7309,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
@@ -8984,13 +8984,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -9026,7 +9026,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
@@ -10701,13 +10701,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -10743,7 +10743,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
@@ -12418,13 +12418,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -12460,7 +12460,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
@@ -14135,13 +14135,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -14177,7 +14177,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
@@ -15852,13 +15852,13 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
-function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+function activationDate(v){try{return new Date(v).toLocaleString(undefined,{timeZone:'UTC'})+' UTC'}catch{return ''}}
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
   const active=r.status==='active',statusLabel=active?'Order in Progress':'Successful';
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
-  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
+  const remaining=active?Math.max(0,new Date(r.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs)):0;
   const countdown=active?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
   return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(active?'background:#facc15;color:#422006':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+'</div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(active?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
@@ -15894,7 +15894,7 @@ function showVipChannelActivationSuccess(){
 function updateVipChannelActivationCountdown(){
  const el=document.getElementById('vcActivationCountdown');if(!el)return;
  let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
+ if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-(Date.now()+vipChannelServerOffsetMs));}
  else{
   if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
   left=vipChannelPageCountdownEndsAt-Date.now();
