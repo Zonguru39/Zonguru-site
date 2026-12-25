@@ -2102,6 +2102,7 @@ function clearVipChannelDemoOrder(){const points=document.getElementById('vcEven
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
 function closeVipChannelDemoRecords(){document.getElementById('vipChannelDemoRecords')?.classList.remove('show');}
 function activationDate(v){try{return new Date(v).toLocaleString()}catch{return ''}}
+// Keep failed-pending orders in progress in the user history until the backend timer settles them.
 function renderVipChannelDemoRecords(items=[]){
  const host=document.getElementById('vcEventDemoRecordList');if(!host)return;
  host.innerHTML=items.length?items.map(r=>{
