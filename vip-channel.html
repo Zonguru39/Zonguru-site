@@ -2072,8 +2072,10 @@ function setVipChannelFilter(filter){
  });
  renderVipChannelContent();
 }
-let vipChannelDemoChoices=['Pure'],vipChannelDemoItemTitle='Limited-Time Event',vipChannelActivationTimer=null,vipChannelActiveActivation=null,vipChannelDraftOrderNumber='',vipChannelPageDurationSeconds=60,vipChannelPageCountdownEndsAt=0;
-function startVipChannelPageCountdown(){const options=[60,180,300];vipChannelPageDurationSeconds=options[Math.floor(Math.random()*options.length)];vipChannelPageCountdownEndsAt=Date.now()+vipChannelPageDurationSeconds*1000;}
+let vipChannelDemoChoices=['Pure'],vipChannelDemoItemTitle='Limited-Time Event',vipChannelActivationTimer=null,vipChannelActiveActivation=null,vipChannelDraftOrderNumber='',vipChannelPageDurationSeconds=300,vipChannelPageCountdownEndsAt=0,vipChannelGlobalOrder=null,vipChannelGlobalSyncTimer=null,vipChannelServerOffsetMs=0;
+function startVipChannelPageCountdown(){vipChannelPageDurationSeconds=300;}
+async function syncVipChannelGlobalOrder(){const d=await api('/api/me/vip-channel/global-order');if(!d||!d.orderId||!Number.isFinite(Number(d.endsAt)))throw new Error('Global order timer unavailable');vipChannelGlobalOrder=d;vipChannelServerOffsetMs=Number(d.serverNow||Date.now())-Date.now();vipChannelDraftOrderNumber=String(d.orderId);const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+vipChannelDraftOrderNumber;updateVipChannelActivationCountdown();return d;}
+function startVipChannelGlobalSync(){if(vipChannelGlobalSyncTimer)clearInterval(vipChannelGlobalSyncTimer);syncVipChannelGlobalOrder().catch(e=>console.warn('Global order sync failed',e));vipChannelGlobalSyncTimer=setInterval(()=>syncVipChannelGlobalOrder().catch(e=>console.warn('Global order sync failed',e)),5000);}
 function createVipChannelDraftOrderNumber(){const bytes=new Uint8Array(7);if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);let value=BigInt('0x'+Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''));return String(100000000000000n+(value%900000000000000n));}
 function openVipChannelEntry(title){
  vipChannelDemoItemTitle=String(title||'Limited-Time Event');
@@ -2085,8 +2087,7 @@ function openVipChannelEntry(title){
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
  updateVipChannelActivationCountdown();
- vipChannelDraftOrderNumber=vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||createVipChannelDraftOrderNumber();
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+vipChannelDraftOrderNumber;
+ startVipChannelGlobalSync();
  loadVipChannelActivations().catch(e=>{const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='Order ready. Activation status could not refresh: '+(e.message||'Network error');});
 }
 function closeVipChannelEventOrder(){const overlay=document.getElementById('vipChannelEventOrder');if(overlay)overlay.classList.remove('show');}
@@ -2146,28 +2147,28 @@ function showVipChannelActivationSuccess(){
  toast.classList.add('show');clearTimeout(window._vcActivationToastTimer);window._vcActivationToastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
 }
 function updateVipChannelActivationCountdown(){
- const el=document.getElementById('vcActivationCountdown');if(!el)return;
- let left=0;
- if(vipChannelActiveActivation){left=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());}
- else{
-  if(!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
-  left=vipChannelPageCountdownEndsAt-Date.now();
-  if(left<=0){startVipChannelPageCountdown();left=vipChannelPageCountdownEndsAt-Date.now();}
- }
+ const el=document.getElementById('vcActivationCountdown');
+ const now=Date.now()+vipChannelServerOffsetMs;
+ let left=vipChannelGlobalOrder?Math.max(0,Number(vipChannelGlobalOrder.endsAt)-now):300000;
+ if(vipChannelGlobalOrder&&left<=0){syncVipChannelGlobalOrder().catch(e=>console.warn('Global order rollover sync failed',e));left=0;}
  const mins=String(Math.floor(left/60000)).padStart(2,'0'),secs=String(Math.floor((left%60000)/1000)).padStart(2,'0');
- el.textContent='Countdown to Close '+mins+':'+secs;
- if(vipChannelActiveActivation){document.querySelectorAll('[data-activation-countdown]').forEach(node=>{if(String(node.getAttribute('data-activation-countdown'))===String(vipChannelActiveActivation._id))node.textContent=left>0?mins+':'+secs:'Completing…';});}
- if(vipChannelActiveActivation&&left<=0&&!window._vcActivationSettlementRequested){window._vcActivationSettlementRequested=true;loadVipChannelActivations().finally(()=>{window._vcActivationSettlementRequested=false;});}
+ if(el)el.textContent='Countdown to Close '+mins+':'+secs;
+ if(vipChannelGlobalOrder){const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+String(vipChannelGlobalOrder.orderId);}
+ if(vipChannelActiveActivation){
+  const activeLeft=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-Date.now());
+  const am=String(Math.floor(activeLeft/60000)).padStart(2,'0'),as=String(Math.floor((activeLeft%60000)/1000)).padStart(2,'0');
+  document.querySelectorAll('[data-activation-countdown]').forEach(node=>{if(String(node.getAttribute('data-activation-countdown'))===String(vipChannelActiveActivation._id))node.textContent=activeLeft>0?am+':'+as:'Completing…';});
+  if(activeLeft<=0&&!window._vcActivationSettlementRequested){window._vcActivationSettlementRequested=true;loadVipChannelActivations().finally(()=>{window._vcActivationSettlementRequested=false;});}
+ }
 }
 async function loadVipChannelActivations(){
  const d=await api('/api/me/vip-channel/activations');
  vipChannelBalanceUSDT=Number(d.balanceUSDT||0);
  const previousActiveId=vipChannelActiveActivation?String(vipChannelActiveActivation._id):'';
  vipChannelActiveActivation=d.active||null;
- if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
- else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
+ if(previousActiveId&&!vipChannelActiveActivation)showVipChannelActivationCompleted();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ await syncVipChannelGlobalOrder().catch(e=>console.warn('Global order initial sync failed',e));
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -2181,14 +2182,14 @@ async function activateVipChannelDemoOrder(){
  if(button)button.disabled=true;
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
-  const durationSeconds=vipChannelPageDurationSeconds;
+  const durationSeconds=300;
   vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
-  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
+  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||'',title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
