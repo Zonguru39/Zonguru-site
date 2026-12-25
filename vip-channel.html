@@ -2115,7 +2115,7 @@ function renderVipChannelDemoRecords(items=[]){
   const amount=Number(r.displayAmount||0),profit=Number(r.profitUSDT||0);
   const remaining=pending?Math.max(0,new Date(r.completesAt).getTime()-Date.now()):0;
   const countdown=pending?String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0'):'';
-  return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(pending?'background:#facc15;color:#422006':failed?'background:#ef4444;color:#fff':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line sweet-txn-id-line"><b>Order Number</b> '+esc(r.activationId||r.orderNumber)+' <button type="button" class="sweet-txn-copy" data-copy-id="'+esc(r.activationId||r.orderNumber)+'" aria-label="Copy activation ID" title="Copy activation ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(pending?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
+  return '<article class="vc-event-record-card"><span class="vc-event-record-status" style="'+(pending?'background:#facc15;color:#422006':failed?'background:#ef4444;color:#fff':'background:#68d7ac;color:#15392b')+'">'+statusLabel+'</span><div class="vc-event-record-line sweet-txn-id-line"><b>Global Order ID</b> '+esc(r.orderNumber||'—')+' <button type="button" class="sweet-txn-copy" data-copy-id="'+esc(r.orderNumber||'')+'" aria-label="Copy global order ID" title="Copy global order ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div><div class="vc-event-record-line"><b>Activation content</b> <span class="vc-event-record-content">'+esc((r.title||'VIP Channel Activation')+' '+(r.choice||''))+'</span></div><div class="vc-event-record-line"><b>Amount</b> <span class="vc-event-record-points">'+esc(money(amount,r.currency||'USDT'))+'</span></div><div class="vc-event-record-line"><b>Activation time</b> '+esc(activationDate(r.startedAt))+'</div>'+(pending?'<div class="vc-event-record-line"><b>Time remaining</b> <span class="vc-event-record-points" data-activation-countdown="'+esc(r._id)+'">'+countdown+'</span></div>':'<div class="vc-event-record-line"><b>Completed at</b> '+esc(activationDate(r.completedAt))+'</div>')+'<div class="vc-event-record-value">'+statusLabel+'</div></article>';
  }).join(''):'<div style="padding:22px;text-align:center;color:#bda4bb">No activation records yet.</div>';
 }
 function showVipChannelActivationCompleted(){
@@ -2181,15 +2181,11 @@ async function activateVipChannelDemoOrder(){
  if(!Number.isFinite(amount)||amount<=0){if(result)result.textContent='Enter a valid amount.';return;}
  if(button)button.disabled=true;
  try{
-  if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
-  const durationSeconds=300;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
-  updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
-  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||'',title:vipChannelDemoItemTitle,choices})});
+  const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',title:vipChannelDemoItemTitle,choices})});
+  if(d.globalOrder){vipChannelGlobalOrder=d.globalOrder;vipChannelServerOffsetMs=Number(d.globalOrder.serverNow||Date.now())-Date.now();vipChannelDraftOrderNumber=String(d.globalOrder.orderId||'');updateVipChannelActivationCountdown();}
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
