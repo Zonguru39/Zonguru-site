@@ -3064,6 +3064,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -3076,7 +3077,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=!failed&&profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'background:#ff5268;color:#ffffff!important;font-weight:900;display:inline-flex;align-items:center;justify-content:center;min-width:86px;min-height:30px;letter-spacing:.3px;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id sweet-txn-id-line">'+esc(id?'Activation ID · '+id:title)+(id?' <button type="button" class="sweet-txn-copy" data-copy-id="'+esc(id)+'" aria-label="Copy activation ID" title="Copy activation ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button>':'')+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'background:#ff5268;color:#ffffff!important;font-weight:900;display:inline-flex;align-items:center;justify-content:center;min-width:86px;min-height:30px;letter-spacing:.3px;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id sweet-txn-id-line">'+esc(id?'Activation ID · '+id:title)+(id?' <button type="button" class="sweet-txn-copy" data-copy-id="'+esc(id)+'" aria-label="Copy activation ID" title="Copy activation ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button>':'')+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -4795,6 +4796,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -4807,7 +4809,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -6512,6 +6514,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -6524,7 +6527,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -8228,6 +8231,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -8240,7 +8244,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -9945,6 +9949,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -9957,7 +9962,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -11662,6 +11667,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -11674,7 +11680,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -13379,6 +13385,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -13391,7 +13398,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -15096,6 +15103,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -15108,7 +15116,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
@@ -16813,6 +16821,7 @@ function renderActivationCard(a){
  const completed=status==='completed';
  const failed=status==='failed';
  const failedPending=status==='failed_pending';
+ const failedAmount=failed||failedPending;
  const amount=Number(a.displayAmount??a.amountUSDT??0);
  const currency=String(a.currency||'USDT').toUpperCase();
  const date=a.startedAt?new Date(a.startedAt).toLocaleString():'';
@@ -16825,7 +16834,7 @@ function renderActivationCard(a){
  const details=(choice?' · '+esc(choice):'')+(rate?' · '+rate+'% profit':'');
  const profitLine=profit>0?'<div class="sweet-fund-record-id" style="margin:7px 0 0;color:#f1c77d">Expected profit: '+esc(money(profit,'USDT'))+'</div>':'';
  const completedLine=completed&&a.completedAt?'<div class="sweet-fund-record-id" style="margin:7px 0 0">Completed: '+esc(new Date(a.completedAt).toLocaleString())+'</div>':'';
- return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failed?' style="color:#ff5268;font-weight:900"':'')+'>'+esc(money(failed?-Math.abs(amount):amount,currency))+'</strong></div>'+profitLine+completedLine+'</article>';
+ return '<article class="sweet-fund-record"><div class="sweet-fund-record-top"><div class="sweet-fund-record-kind"><span class="sweet-fund-record-icon">⚡</span><span>Activation</span></div><span class="sweet-fund-status" style="--status-color:'+statusColor+';'+(failed?'color:#ff5268;font-weight:900;':'')+'">'+statusLabel+'</span></div><div class="sweet-fund-record-id">'+esc(id?'Activation ID · '+id:title)+esc(details)+'</div><div class="sweet-fund-record-bottom"><time>'+esc(date)+'</time><strong class="debit"'+(failedAmount?' style="color:#ff5268!important;font-weight:900"':'')+'>'+esc(failedAmount?('-'+money(Math.abs(amount),'USD')):money(amount,'USD'))+'</strong></div>'+profitLine+completedLine+'</article>';
 }
 function renderTransactions(){
  const el=document.getElementById('transactionList'),activationEl=document.getElementById('activationHistoryList'),spinEl=document.getElementById('spinHistoryList');
