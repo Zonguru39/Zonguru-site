@@ -2076,7 +2076,7 @@ let vipChannelDemoChoices=['Pure'],vipChannelDemoItemTitle='Limited-Time Event',
 function startVipChannelPageCountdown(){vipChannelPageDurationSeconds=300;}
 async function syncVipChannelGlobalOrder(){const d=await api('/api/me/vip-channel/global-order');if(!d||!d.orderId||!Number.isFinite(Number(d.endsAt)))throw new Error('Global order timer unavailable');vipChannelGlobalOrder=d;vipChannelServerOffsetMs=Number(d.serverNow||Date.now())-Date.now();vipChannelDraftOrderNumber=String(d.orderId);const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+vipChannelDraftOrderNumber;updateVipChannelActivationCountdown();return d;}
 function startVipChannelGlobalSync(){if(vipChannelGlobalSyncTimer)clearInterval(vipChannelGlobalSyncTimer);syncVipChannelGlobalOrder().catch(e=>console.warn('Global order sync failed',e));vipChannelGlobalSyncTimer=setInterval(()=>syncVipChannelGlobalOrder().catch(e=>console.warn('Global order sync failed',e)),5000);}
-function createVipChannelDraftOrderNumber(){const bytes=new Uint8Array(7);if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);let value=BigInt('0x'+Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''));return String(100000000000000n+(value%900000000000000n));}
+function createVipChannelDraftOrderNumber(){return String(vipChannelGlobalOrder?.orderId||'');}
 function openVipChannelEntry(title){
  vipChannelDemoItemTitle=String(title||'Limited-Time Event');
  const header=document.getElementById('vcEventOrderTitle');if(header)header.textContent=vipChannelDemoItemTitle;
@@ -3830,7 +3830,100 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
  document.addEventListener('touchstart',function(e){if(!inCustomerService(e.target)&&e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
  document.addEventListener('gesturestart',function(e){if(!inCustomerService(e.target))e.preventDefault()},{passive:false});
 })();
-</script></body></html>+total.toFixed(2)+' USD';
+</script><script id="sweet-global-order-authority">
+(function(){
+ if(window.__sweetGlobalOrderAuthorityInstalled)return;
+ window.__sweetGlobalOrderAuthorityInstalled=true;
+ let syncInFlight=false,rolloverSyncPending=false;
+ const validOrder=d=>!!d&&/^\\d{10}$/.test(String(d.orderId||''))&&Number.isFinite(Number(d.startsAt))&&Number.isFinite(Number(d.endsAt))&&Number.isFinite(Number(d.serverNow))&&Number(d.endsAt)>Number(d.startsAt);
+ const paintOrder=()=>{
+  const el=document.getElementById('vcEventOrderNumber');
+  const id=String(vipChannelGlobalOrder?.orderId||'');
+  if(el)el.textContent=/^\\d{10}$/.test(id)?'Order ID '+id:'Order ID syncing…';
+ };
+ window.syncVipChannelGlobalOrder=async function(){
+  if(syncInFlight)return vipChannelGlobalOrder;
+  syncInFlight=true;
+  try{
+   const d=await api('/api/me/vip-channel/global-order');
+   if(!validOrder(d))throw new Error('Invalid global order response');
+   vipChannelGlobalOrder=d;
+   vipChannelServerOffsetMs=Number(d.serverNow)-Date.now();
+   vipChannelDraftOrderNumber=String(d.orderId);
+   paintOrder();
+   window.updateVipChannelActivationCountdown();
+   return d;
+  }finally{syncInFlight=false;}
+ };
+ window.startVipChannelGlobalSync=function(){
+  if(vipChannelGlobalSyncTimer)clearInterval(vipChannelGlobalSyncTimer);
+  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
+  window.syncVipChannelGlobalOrder().catch(e=>console.warn('Global order sync failed',e));
+  vipChannelGlobalSyncTimer=setInterval(()=>window.syncVipChannelGlobalOrder().catch(e=>console.warn('Global order sync failed',e)),5000);
+  vipChannelActivationTimer=setInterval(()=>window.updateVipChannelActivationCountdown(),1000);
+ };
+ window.startVipChannelPageCountdown=function(){vipChannelPageDurationSeconds=300;vipChannelPageCountdownEndsAt=0;};
+ window.createVipChannelDraftOrderNumber=function(){return String(vipChannelGlobalOrder?.orderId||'');};
+ window.updateVipChannelActivationCountdown=function(){
+  const el=document.getElementById('vcActivationCountdown');
+  if(!validOrder(vipChannelGlobalOrder)){
+   if(el)el.textContent='Countdown syncing…';
+   paintOrder();
+   if(!syncInFlight)window.syncVipChannelGlobalOrder().catch(e=>console.warn('Global order countdown sync failed',e));
+   return;
+  }
+  const now=Date.now()+vipChannelServerOffsetMs;
+  let left=Math.max(0,Number(vipChannelGlobalOrder.endsAt)-now);
+  const mins=String(Math.floor(left/60000)).padStart(2,'0');
+  const secs=String(Math.floor((left%60000)/1000)).padStart(2,'0');
+  if(el)el.textContent='Countdown to Close '+mins+':'+secs;
+  paintOrder();
+  if(left<=0&&!rolloverSyncPending){
+   rolloverSyncPending=true;
+   window.syncVipChannelGlobalOrder().catch(e=>console.warn('Global order rollover sync failed',e)).finally(()=>{rolloverSyncPending=false;});
+  }
+  if(vipChannelActiveActivation){
+   const activeLeft=Math.max(0,new Date(vipChannelActiveActivation.completesAt).getTime()-now);
+   const am=String(Math.floor(activeLeft/60000)).padStart(2,'0');
+   const as=String(Math.floor((activeLeft%60000)/1000)).padStart(2,'0');
+   document.querySelectorAll('[data-activation-countdown]').forEach(node=>{
+    if(String(node.getAttribute('data-activation-countdown'))===String(vipChannelActiveActivation._id))node.textContent=activeLeft>0?am+':'+as:'Completing…';
+   });
+   if(activeLeft<=0&&!window._vcActivationSettlementRequested){
+    window._vcActivationSettlementRequested=true;
+    Promise.resolve(window.loadVipChannelActivations()).finally(()=>{window._vcActivationSettlementRequested=false;});
+   }
+  }
+ };
+ const originalLoad=window.loadVipChannelActivations;
+ if(typeof originalLoad==='function'){
+  window.loadVipChannelActivations=async function(){
+   const result=await originalLoad.apply(this,arguments);
+   try{await window.syncVipChannelGlobalOrder();}catch(e){console.warn('Global order refresh after records load failed',e);}
+   vipChannelDraftOrderNumber=String(vipChannelGlobalOrder?.orderId||'');
+   paintOrder();
+   window.updateVipChannelActivationCountdown();
+   return result;
+  };
+ }
+ const originalActivate=window.activateVipChannelDemoOrder;
+ if(typeof originalActivate==='function'){
+  window.activateVipChannelDemoOrder=async function(){
+   const result=document.getElementById('vcEventOrderResult');
+   try{await window.syncVipChannelGlobalOrder();}
+   catch(e){if(result)result.textContent='Global timer is syncing. Please try again.';return;}
+   vipChannelDraftOrderNumber=String(vipChannelGlobalOrder.orderId);
+   const outcome=await originalActivate.apply(this,arguments);
+   try{await window.syncVipChannelGlobalOrder();}catch(e){console.warn('Global order refresh after activation failed',e);}
+   vipChannelDraftOrderNumber=String(vipChannelGlobalOrder?.orderId||'');
+   paintOrder();
+   return outcome;
+  };
+ }
+ window.startVipChannelGlobalSync();
+})();
+</script>
+</body></html>+total.toFixed(2)+' USD';
  if(bal)bal.textContent='Balance 
 function clearVipChannelDemoOrder(){const points=document.getElementById('vcEventOrderPoints');if(points)points.value='';updateVipChannelDemoOrderSummary();const result=document.getElementById('vcEventOrderResult');if(result)result.textContent='';}
 function openVipChannelDemoRecords(){loadVipChannelActivations().then(()=>document.getElementById('vipChannelDemoRecords')?.classList.add('show')).catch(e=>{const host=document.getElementById('vcEventDemoRecordList');if(host)host.textContent=e.message;});}
@@ -3896,7 +3989,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -3911,13 +4004,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
@@ -5614,7 +5707,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -5629,13 +5722,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
@@ -7331,7 +7424,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -7346,13 +7439,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
@@ -9049,7 +9142,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -9064,13 +9157,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
@@ -10767,7 +10860,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -10782,13 +10875,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
@@ -12485,7 +12578,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -12500,13 +12593,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
@@ -14203,7 +14296,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -14218,13 +14311,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
@@ -15921,7 +16014,7 @@ async function loadVipChannelActivations(){
  if(previousActiveId&&!vipChannelActiveActivation){showVipChannelActivationCompleted();startVipChannelPageCountdown();}
  else if(!vipChannelActiveActivation&&!vipChannelPageCountdownEndsAt)startVipChannelPageCountdown();
  renderVipChannelDemoRecords(d.items||[]);
- const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelActiveActivation?.activationId||vipChannelActiveActivation?.orderNumber||vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber());
+ const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||vipChannelDraftOrderNumber||'');
  updateVipChannelActivationCountdown();
  if(vipChannelActivationTimer)clearInterval(vipChannelActivationTimer);
  vipChannelActivationTimer=setInterval(updateVipChannelActivationCountdown,1000);
@@ -15936,13 +16029,13 @@ async function activateVipChannelDemoOrder(){
  try{
   if(!vipChannelPageDurationSeconds)startVipChannelPageCountdown();
   const durationSeconds=vipChannelPageDurationSeconds;
-  vipChannelPageCountdownEndsAt=Date.now()+durationSeconds*1000;
+  vipChannelPageCountdownEndsAt=0;
   updateVipChannelActivationCountdown();
   const choices=[...vipChannelDemoChoices];
   if(!choices.length)throw new Error('Choose at least one activation item.');
   const d=await api('/api/me/vip-channel/activations',{method:'POST',body:JSON.stringify({amount,currency:'USD',durationSeconds,orderNumber:vipChannelDraftOrderNumber||createVipChannelDraftOrderNumber(),title:vipChannelDemoItemTitle,choices})});
   showVipChannelActivationSuccess();if(result)result.textContent='';
-  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=first?.activationId||first?.orderNumber||vipChannelDraftOrderNumber;const order=document.getElementById('vcEventOrderNumber');if(order&&first)order.textContent='Order ID '+(first.activationId||first.orderNumber);
+  const first=d.activation||d.activations?.[0];vipChannelDraftOrderNumber=String(d.globalOrder?.orderId||first?.orderNumber||vipChannelGlobalOrder?.orderId||'');const order=document.getElementById('vcEventOrderNumber');if(order)order.textContent='Order ID '+(vipChannelGlobalOrder?.orderId||d.globalOrder?.orderId||first?.orderNumber||'Syncing…');
   await loadVipChannelActivations();
   await loadTransactions();
  }catch(e){
