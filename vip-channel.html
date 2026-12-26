@@ -3835,11 +3835,11 @@ document.addEventListener('DOMContentLoaded',()=>{applyDarkMode();loadTelegramSu
  if(window.__sweetGlobalOrderAuthorityInstalled)return;
  window.__sweetGlobalOrderAuthorityInstalled=true;
  let syncInFlight=false,rolloverSyncPending=false;
- const validOrder=d=>!!d&&/^\\d{10}$/.test(String(d.orderId||''))&&Number.isFinite(Number(d.startsAt))&&Number.isFinite(Number(d.endsAt))&&Number.isFinite(Number(d.serverNow))&&Number(d.endsAt)>Number(d.startsAt);
+ const validOrder=d=>!!d&&/^[0-9]{10}$/.test(String(d.orderId||''))&&Number.isFinite(Number(d.startsAt))&&Number.isFinite(Number(d.endsAt))&&Number.isFinite(Number(d.serverNow))&&Number(d.endsAt)>Number(d.startsAt);
  const paintOrder=()=>{
   const el=document.getElementById('vcEventOrderNumber');
   const id=String(vipChannelGlobalOrder?.orderId||'');
-  if(el)el.textContent=/^\\d{10}$/.test(id)?'Order ID '+id:'Order ID syncing…';
+  if(el)el.textContent=/^[0-9]{10}$/.test(id)?'Order ID '+id:'Order ID syncing…';
  };
  window.syncVipChannelGlobalOrder=async function(){
   if(syncInFlight)return vipChannelGlobalOrder;
