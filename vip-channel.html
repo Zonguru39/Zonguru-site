@@ -3560,7 +3560,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -3568,11 +3568,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -5385,7 +5389,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -5393,11 +5397,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -7103,7 +7111,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -7111,11 +7119,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -8820,7 +8832,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -8828,11 +8840,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -10538,7 +10554,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -10546,11 +10562,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -12256,7 +12276,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -12264,11 +12284,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -13974,7 +13998,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -13982,11 +14006,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -15692,7 +15720,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -15700,11 +15728,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
@@ -17410,7 +17442,7 @@ let telegramSupportUrl='https://t.me/Zonguru_support';
 async function loadTelegramSupportUrl(){const link=document.getElementById('telegramCsLink');if(link)link.href=telegramSupportUrl}
 let _sweetVipPresenceTimer=null,_sweetVipPresenceBusy=false;
 async function sendSweetVipPresence(){
- if(!token()||_sweetVipPresenceBusy)return;
+ if(!token()||document.hidden||!document.hasFocus()||_sweetVipPresenceBusy)return;
  _sweetVipPresenceBusy=true;
  try{await api('/api/me/presence',{method:'POST',body:'{}'});}
  catch(e){console.warn('Sweet VIP online status heartbeat failed:',e.message);}
@@ -17418,11 +17450,15 @@ async function sendSweetVipPresence(){
 }
 function startSweetVipPresence(){
  if(_sweetVipPresenceTimer)return;
- if(token())sendSweetVipPresence();
- _sweetVipPresenceTimer=setInterval(()=>{if(token())sendSweetVipPresence();else{clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null}},30000);
+ if(token()&&!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ _sweetVipPresenceTimer=setInterval(()=>{
+  if(!token()){clearInterval(_sweetVipPresenceTimer);_sweetVipPresenceTimer=null;return;}
+  if(!document.hidden&&document.hasFocus())sendSweetVipPresence();
+ },30000);
 }
 startSweetVipPresence();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus()&&token())sendSweetVipPresence()});
+window.addEventListener('focus',()=>{if(!document.hidden&&token())sendSweetVipPresence()});
 
 let _quickSupportMenuVisible=false;
 let _quickSupportMenuPosition='bottom';
